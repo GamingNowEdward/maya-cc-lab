@@ -1,0 +1,24 @@
+[
+  {
+    "id": "bypass",
+    "bypass": true
+  },
+  {
+    "id": "neutral",
+    "attrs": {
+      "lightness_mode": 1,
+      "adv_exposure_mode": 0,
+      "adv_brightness": 1.0,
+      "saturation": 0.0
+    }
+  },
+  {
+    "id": "sat_0p7_level_2",
+    "attrs": {
+      "lightness_mode": 1,
+      "adv_exposure_mode": 0,
+      "adv_brightness": 2.0,
+      "saturation": -0.3
+    }
+  }
+]

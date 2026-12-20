@@ -1,0 +1,648 @@
+#!/usr/bin/env python
+"""Renderer specifications, case validation, layout and dry-run planning.
+
+This module is pure stdlib and never imports Maya. It is shared by the offline
+CLI, the mayapy scene builder, the 24-patch extractor and the unit tests.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+import os
+import re
+from pathlib import Path
+
+RENDERERS = ("arnold", "redshift", "vray")
+DEFAULT_TILE_WIDTH = 256
+DEFAULT_TILE_HEIGHT = 160
+MAX_ATLAS_DIM = 8192
+MAX_CASES = 256
+PATCH_COUNT = 24
+CASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+
+LAYOUT_SCHEMA = "maya_cc_render_layout_v1"
+PLAN_SCHEMA = "maya_cc_render_dry_run_plan_v1"
+CELLS_SCHEMA = "maya_cc_render_cells_v1"
+SYNTHETIC_META_SCHEMA = "synthetic_cc24_v1"
+BUILD_REPORT_SCHEMA = "maya_cc_render_build_report_v1"
+
+# Native adapter settings distilled from the read-only historical research.
+# Order in neutral/probe dicts is the write order: mode switches come first.
+RENDERER_SPECS = {
+    "arnold": {
+        "cc_node": "aiColorCorrect",
+        "material_node": "aiFlat",
+        "plugin": "mtoa",
+        "cc_input": "input",
+        "cc_output": "outColor",
+        "material_input": "color",
+        "material_output": "outColor",
+        "mode_priority": (),
+        "neutral": {
+            "multiply": [1.0, 1.0, 1.0],
+            "exposure": 0.0,
+            "add": [0.0, 0.0, 0.0],
+            "gamma": 1.0,
+            "contrast": 1.0,
+            "contrastPivot": 0.18,
+            "saturation": 1.0,
+            "hueShift": 0.0,
+        },
+        "probe": {
+            "saturation": 0.7,
+            "exposure": 1.0,
+        },
+        "matched_semantics": (
+            "saturation=0.7 and exposure=+1 EV (2x linear gain = L2); "
+            "plain aiColorCorrect, no compensation nodes"
+        ),
+    },
+    "redshift": {
+        "cc_node": "RedshiftColorCorrection",
+        "material_node": "RedshiftMaterial",
+        "plugin": "redshift4maya",
+        "cc_input": "input",
+        "cc_output": "outColor",
+        "material_input": "emission_color",
+        "material_output": "outColor",
+        "mode_priority": ("xsiMode", "updatedMode"),
+        "neutral": {
+            "xsiMode": False,
+            "updatedMode": True,
+            "level": 1.0,
+            "gamma": 1.0,
+            "contrast": 0.5,
+            "saturation": 1.0,
+            "hue": 0.0,
+        },
+        "probe": {
+            "xsiMode": False,
+            "updatedMode": True,
+            "level": 2.0,
+            "gamma": 1.0,
+            "contrast": 0.5,
+            "saturation": 0.7,
+            "hue": 0.0,
+        },
+        "matched_semantics": (
+            "xsiMode=false, updatedMode=true first; level=2.0 (L2) and "
+            "saturation=0.7 (S=.7); plain RedshiftColorCorrection"
+        ),
+    },
+    "vray": {
+        "cc_node": "VRayColorCorrection",
+        "material_node": "VRayLightMtl",
+        "plugin": "vrayformaya",
+        "cc_input": "texture_map",
+        "cc_output": "outColor",
+        "material_input": "color",
+        "material_output": "outColor",
+        "mode_priority": ("lightness_mode", "adv_exposure_mode"),
+        "neutral": {
+            "lightness_mode": 1,
+            "adv_exposure_mode": 0,
+            "adv_brightness": 1.0,
+            "saturation": 0.0,
+        },
+        "probe": {
+            "lightness_mode": 1,
+            "adv_exposure_mode": 0,
+            "adv_brightness": 2.0,
+            "saturation": -0.3,
+        },
+        "matched_semantics": (
+            "lightness_mode=1, adv_exposure_mode=0 first; advanced gain "
+            "adv_brightness=2.0 (L2) and saturation=-0.3 (V-Ray offset, "
+            "S=.7); plain VRayColorCorrection"
+        ),
+    },
+}
+
+
+class SpecError(ValueError):
+    """Invalid input, metadata or layout."""
+
+
+def load_json_strict(path):
+    """Load JSON while rejecting non-finite NaN/Infinity constants."""
+
+    def reject_constant(token):
+        raise SpecError("non-finite JSON constant not allowed: %s" % token)
+
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            return json.load(handle, parse_constant=reject_constant)
+    except SpecError:
+        raise
+    except Exception as exc:
+        raise SpecError("cannot load JSON %s: %s" % (path, exc)) from exc
+
+
+def _require_int(value, where, minimum=0):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise SpecError("%s must be an integer" % where)
+    if value < minimum:
+        raise SpecError("%s must be >= %d" % (where, minimum))
+    return value
+
+
+def _require_number(value, where):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise SpecError("%s must be a number" % where)
+    value = float(value)
+    if not math.isfinite(value):
+        raise SpecError("%s must be finite" % where)
+    return value
+
+
+def validate_native_value(value, where):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        if "\x00" in value:
+            raise SpecError("%s contains NUL" % where)
+        return value
+    if isinstance(value, (int, float)):
+        number = float(value)
+        if not math.isfinite(number):
+            raise SpecError("%s must be finite" % where)
+        return value
+    if isinstance(value, list):
+        if len(value) not in (2, 3, 4):
+            raise SpecError("%s tuple must have 2-4 numeric entries" % where)
+        out = []
+        for index, item in enumerate(value):
+            if isinstance(item, bool) or not isinstance(item, (int, float)):
+                raise SpecError("%s[%d] must be numeric" % (where, index))
+            number = float(item)
+            if not math.isfinite(number):
+                raise SpecError("%s[%d] must be finite" % (where, index))
+            out.append(item)
+        return out
+    raise SpecError("%s unsupported value type: %s" % (where, type(value).__name__))
+
+
+def validate_cases(doc, renderer=None):
+    if renderer is not None and renderer not in RENDERERS:
+        raise SpecError("unsupported renderer: %r" % (renderer,))
+    if not isinstance(doc, list) or not doc:
+        raise SpecError("cases JSON must be a non-empty ordered list")
+    if len(doc) > MAX_CASES:
+        raise SpecError("cases list exceeds %d entries" % MAX_CASES)
+    cases = []
+    seen = set()
+    for index, item in enumerate(doc):
+        if not isinstance(item, dict):
+            raise SpecError("case %d must be an object" % index)
+        keys = set(item.keys())
+        case_id = item.get("id")
+        if not isinstance(case_id, str) or not CASE_ID_RE.match(case_id):
+            raise SpecError("case %d id must match %s" % (index, CASE_ID_RE.pattern))
+        if case_id in seen:
+            raise SpecError("duplicate case id: %s" % case_id)
+        if keys == {"id", "bypass"}:
+            if item["bypass"] is not True:
+                raise SpecError("case %s bypass must be boolean true" % case_id)
+            case = {"id": case_id, "bypass": True}
+        elif keys == {"id", "attrs"}:
+            attrs = item["attrs"]
+            if not isinstance(attrs, dict):
+                raise SpecError("case %s attrs must be an object" % case_id)
+            clean = {}
+            for attr_name, value in attrs.items():
+                if not isinstance(attr_name, str) or not attr_name or "\x00" in attr_name:
+                    raise SpecError("case %s attribute name must be non-empty" % case_id)
+                clean[attr_name] = validate_native_value(
+                    value, "case %s attr %s" % (case_id, attr_name))
+            case = {"id": case_id, "attrs": clean}
+        else:
+            raise SpecError(
+                "case %s must be exactly {id, attrs} or {id, bypass:true}; got %r"
+                % (case_id, sorted(keys)))
+        seen.add(case_id)
+        cases.append(case)
+    return cases
+
+
+def ordered_attrs(renderer, attrs):
+    """Return (attr, value) pairs with mode switches first, rest in input order."""
+    spec = RENDERER_SPECS[renderer]
+    priority = list(spec["mode_priority"])
+    names = [name for name in priority if name in attrs]
+    names += [name for name in attrs if name not in names]
+    return [(name, attrs[name]) for name in names]
+
+
+def cases_for_renderer(renderer):
+    if renderer not in RENDERERS:
+        raise SpecError("unsupported renderer: %r" % (renderer,))
+    spec = RENDERER_SPECS[renderer]
+    return [
+        {"id": "bypass", "bypass": True},
+        {"id": "neutral", "attrs": copy.deepcopy(spec["neutral"])},
+        {"id": "sat_0p7_level_2", "attrs": copy.deepcopy(spec["probe"])},
+    ]
+
+
+def validate_texture_meta(meta, require_colors=False):
+    if not isinstance(meta, dict):
+        raise SpecError("texture metadata must be an object")
+    cols = _require_int(meta.get("cols"), "texture cols", 1)
+    rows = _require_int(meta.get("rows"), "texture rows", 1)
+    if cols * rows != PATCH_COUNT:
+        raise SpecError(
+            "patch grid must total exactly %d patches; got %dx%d" % (
+                PATCH_COUNT, cols, rows))
+    center_fraction = _require_number(meta.get("center_fraction"), "center_fraction")
+    if not (0.0 < center_fraction <= 1.0):
+        raise SpecError("center_fraction must be in (0, 1]")
+    patch_px = meta.get("patch_px", 40)
+    patch_px = _require_int(patch_px, "patch_px", 1)
+    out = {
+        "cols": cols,
+        "rows": rows,
+        "center_fraction": center_fraction,
+        "patch_px": patch_px,
+        "patch_count": cols * rows,
+    }
+    colors = meta.get("colors")
+    if colors is not None or require_colors:
+        if not isinstance(colors, list) or len(colors) != cols * rows:
+            raise SpecError("colors must be a list of %d RGB triples" % (cols * rows))
+        clean_colors = []
+        for index, triple in enumerate(colors):
+            if not isinstance(triple, (list, tuple)) or len(triple) != 3:
+                raise SpecError("colors[%d] must be an RGB triple" % index)
+            clean_colors.append([
+                _require_number(value, "colors[%d][%d]" % (index, channel))
+                for channel, value in enumerate(triple)
+            ])
+        out["colors"] = clean_colors
+    if "schema" in meta:
+        if meta["schema"] != SYNTHETIC_META_SCHEMA:
+            raise SpecError("unsupported texture metadata schema: %r" % meta["schema"])
+    if "color_space" in meta and meta["color_space"] != "ACEScg":
+        raise SpecError("texture color_space must be ACEScg")
+    out["color_space"] = "ACEScg"
+    return out
+
+
+def validate_layout(meta):
+    if not isinstance(meta, dict):
+        raise SpecError("layout metadata must be an object")
+    if meta.get("schema") != LAYOUT_SCHEMA:
+        raise SpecError("layout schema must be %s" % LAYOUT_SCHEMA)
+    renderer = meta.get("renderer")
+    if renderer not in RENDERERS:
+        raise SpecError("layout renderer must be one of %r" % (RENDERERS,))
+    resolution = meta.get("resolution")
+    if not isinstance(resolution, dict):
+        raise SpecError("layout resolution must be an object")
+    width = _require_int(resolution.get("width"), "resolution.width", 1)
+    height = _require_int(resolution.get("height"), "resolution.height", 1)
+    if width > MAX_ATLAS_DIM or height > MAX_ATLAS_DIM:
+        raise SpecError("layout resolution exceeds %d" % MAX_ATLAS_DIM)
+    patch_grid = meta.get("patch_grid")
+    if not isinstance(patch_grid, dict):
+        raise SpecError("layout patch_grid must be an object")
+    grid_meta = validate_texture_meta({
+        "cols": patch_grid.get("cols"),
+        "rows": patch_grid.get("rows"),
+        "center_fraction": patch_grid.get("center_fraction"),
+    })
+    if "patch_count" in patch_grid:
+        if (isinstance(patch_grid["patch_count"], bool)
+                or patch_grid["patch_count"] != PATCH_COUNT):
+            raise SpecError("layout patch_grid.patch_count must be %d" % PATCH_COUNT)
+    tiles_raw = meta.get("tiles")
+    if not isinstance(tiles_raw, list) or not tiles_raw:
+        raise SpecError("layout tiles must be a non-empty list")
+    if len(tiles_raw) > MAX_CASES:
+        raise SpecError("layout tiles exceed %d entries" % MAX_CASES)
+    tiles = []
+    seen = set()
+    for index, tile in enumerate(tiles_raw):
+        if not isinstance(tile, dict):
+            raise SpecError("tile %d must be an object" % index)
+        case_id = tile.get("case_id", tile.get("tile_key"))
+        if not isinstance(case_id, str) or not CASE_ID_RE.match(case_id):
+            raise SpecError("tile %d case_id invalid" % index)
+        if case_id in seen:
+            raise SpecError("duplicate tile case_id: %s" % case_id)
+        seen.add(case_id)
+        bypass = tile.get("bypass", False)
+        if not isinstance(bypass, bool):
+            raise SpecError("tile %s bypass must be boolean" % case_id)
+        attrs = tile.get("attrs")
+        if attrs is not None:
+            if not isinstance(attrs, dict):
+                raise SpecError("tile %s attrs must be an object or null" % case_id)
+            for name, value in attrs.items():
+                if not isinstance(name, str) or not name:
+                    raise SpecError("tile %s attr name invalid" % case_id)
+                validate_native_value(value, "tile %s attr %s" % (case_id, name))
+        pixel_rect = tile.get("pixel_rect")
+        if not isinstance(pixel_rect, dict):
+            raise SpecError("tile %s pixel_rect must be an object" % case_id)
+        x = _require_int(pixel_rect.get("x"), "tile %s x" % case_id, 0)
+        y = _require_int(pixel_rect.get("y"), "tile %s y" % case_id, 0)
+        tw = _require_int(pixel_rect.get("width"), "tile %s width" % case_id, 1)
+        th = _require_int(pixel_rect.get("height"), "tile %s height" % case_id, 1)
+        if tw < grid_meta["cols"] or th < grid_meta["rows"]:
+            raise SpecError(
+                "tile %s is too small for %dx%d patch grid" % (
+                    case_id, grid_meta["cols"], grid_meta["rows"]))
+        if x + tw > width or y + th > height:
+            raise SpecError("tile %s pixel_rect outside resolution" % case_id)
+        for previous in tiles:
+            p = previous["pixel_rect"]
+            if (x < p["x"] + p["width"] and p["x"] < x + tw
+                    and y < p["y"] + p["height"] and p["y"] < y + th):
+                raise SpecError("tile %s overlaps tile %s" % (
+                    case_id, previous["case_id"]))
+        tiles.append({
+            "tile_index": _require_int(tile.get("tile_index", index),
+                                       "tile %s tile_index" % case_id, 0),
+            "case_id": case_id,
+            "bypass": bypass,
+            "attrs": copy.deepcopy(attrs),
+            "pixel_rect": {"x": x, "y": y, "width": tw, "height": th},
+        })
+    out = copy.deepcopy(meta)
+    out.pop("tile_key", None)
+    out["renderer"] = renderer
+    out["resolution"] = {"width": width, "height": height}
+    out["patch_grid"] = {
+        "cols": grid_meta["cols"],
+        "rows": grid_meta["rows"],
+        "center_fraction": grid_meta["center_fraction"],
+        "patch_count": PATCH_COUNT,
+    }
+    out["tiles"] = tiles
+    return out
+
+
+def colorchecker_crop(tile_rect, patch_row, patch_col, cols, rows, center_fraction):
+    """Center crop inside one patch cell; top-left origin, matching research data."""
+    x0 = _require_int(tile_rect["x"], "tile x", 0)
+    y0 = _require_int(tile_rect["y"], "tile y", 0)
+    tw = _require_int(tile_rect["width"], "tile width", 1)
+    th = _require_int(tile_rect["height"], "tile height", 1)
+    cols = _require_int(cols, "cols", 1)
+    rows = _require_int(rows, "rows", 1)
+    patch_row = _require_int(patch_row, "patch_row", 0)
+    patch_col = _require_int(patch_col, "patch_col", 0)
+    if patch_row >= rows or patch_col >= cols:
+        raise SpecError("patch index outside grid")
+    center_fraction = _require_number(center_fraction, "center_fraction")
+    if not (0.0 < center_fraction <= 1.0):
+        raise SpecError("center_fraction must be in (0, 1]")
+    cx0 = int(round(patch_col * float(tw) / cols))
+    cx1 = int(round((patch_col + 1) * float(tw) / cols))
+    cy0 = int(round(patch_row * float(th) / rows))
+    cy1 = int(round((patch_row + 1) * float(th) / rows))
+    cell_w = max(1, cx1 - cx0)
+    cell_h = max(1, cy1 - cy0)
+    crop_w = min(cell_w, max(1, int(round(cell_w * center_fraction))))
+    crop_h = min(cell_h, max(1, int(round(cell_h * center_fraction))))
+    x = x0 + cx0 + (cell_w - crop_w) // 2
+    y = y0 + cy0 + (cell_h - crop_h) // 2
+    return x, y, crop_w, crop_h
+
+
+def choose_grid(count, tile_w, tile_h, max_dim=MAX_ATLAS_DIM):
+    count = _require_int(count, "count", 1)
+    tile_w = _require_int(tile_w, "tile_w", 1)
+    tile_h = _require_int(tile_h, "tile_h", 1)
+    best = None
+    for cols in range(1, count + 1):
+        rows = int(math.ceil(float(count) / cols))
+        if cols * tile_w > max_dim or rows * tile_h > max_dim:
+            continue
+        area = cols * rows
+        aspect = (cols * tile_w) / float(rows * tile_h)
+        score = (area, abs(math.log(aspect / 1.5)) if aspect > 0 else 99.0)
+        if best is None or score < best[0]:
+            best = (score, cols, rows)
+    if best is None:
+        raise SpecError(
+            "cannot fit %d tiles of %dx%d within %d px" % (
+                count, tile_w, tile_h, max_dim))
+    return best[1], best[2]
+
+
+def build_layout(renderer, cases, tile_w, tile_h, patch_meta, tag=None,
+                 texture_name="synthetic_cc24.exr", scene_name="scene.ma"):
+    if renderer not in RENDERERS:
+        raise SpecError("unsupported renderer: %r" % (renderer,))
+    spec = RENDERER_SPECS[renderer]
+    cases = validate_cases(cases, renderer=renderer)
+    grid_meta = validate_texture_meta(patch_meta)
+    tile_w = _require_int(tile_w, "tile_width", 1)
+    tile_h = _require_int(tile_h, "tile_height", 1)
+    cols, rows = choose_grid(len(cases), tile_w, tile_h)
+    width = cols * tile_w
+    height = rows * tile_h
+    if width > MAX_ATLAS_DIM or height > MAX_ATLAS_DIM:
+        raise SpecError("atlas dimensions exceed %d: %dx%d" % (
+            MAX_ATLAS_DIM, width, height))
+    tiles = []
+    for index, case in enumerate(cases):
+        use_cc = not bool(case.get("bypass", False))
+        tiles.append({
+            "tile_index": index,
+            "case_id": case["id"],
+            "bypass": not use_cc,
+            "attrs": copy.deepcopy(case.get("attrs")) if use_cc else None,
+            "pixel_rect": {
+                "x": (index % cols) * tile_w,
+                "y": (index // cols) * tile_h,
+                "width": tile_w,
+                "height": tile_h,
+            },
+        })
+    return {
+        "schema": LAYOUT_SCHEMA,
+        "renderer": renderer,
+        "tag": tag or ("cc_grid_%s" % renderer),
+        "cc_node_type": spec["cc_node"],
+        "material_node_type": spec["material_node"],
+        "mode_priority": list(spec["mode_priority"]),
+        "scene_file": scene_name,
+        "texture": {"file": texture_name, "color_space": "ACEScg"},
+        "resolution": {
+            "width": width,
+            "height": height,
+            "tile_width": tile_w,
+            "tile_height": tile_h,
+            "grid_cols": cols,
+            "grid_rows": rows,
+        },
+        "patch_grid": {
+            "cols": grid_meta["cols"],
+            "rows": grid_meta["rows"],
+            "center_fraction": grid_meta["center_fraction"],
+            "patch_count": PATCH_COUNT,
+        },
+        "camera": {
+            "transform": "cc_ortho",
+            "shape": "cc_orthoShape",
+            "orthographic": True,
+            "orthographicWidth": float(width),
+            "orthographicHeight": float(height),
+        },
+        "tiles": tiles,
+    }
+
+
+def _tail_inside(path, root):
+    norm_path = os.path.normcase(os.path.realpath(str(path)))
+    norm_root = os.path.normcase(os.path.realpath(str(root)))
+    try:
+        return os.path.commonpath([norm_root, norm_path]) == norm_root
+    except ValueError:
+        return False
+
+
+def repo_root():
+    return Path(__file__).resolve().parents[2]
+
+
+def ensure_allowed_output_path(path, root=None):
+    """Allow new generated files only under repo outputs/ or outside the repo."""
+    root = Path(root).resolve() if root is not None else repo_root()
+    target = Path(path).expanduser().resolve()
+    if _tail_inside(target, root):
+        outputs = (root / "outputs").resolve()
+        if target == outputs or not _tail_inside(target, outputs):
+            raise SpecError(
+                "refusing generated output inside repository source; "
+                "use outputs/ or a caller temporary directory: %s" % target)
+    return target
+
+
+def bundled_data_dir():
+    return repo_root() / "data" / "render"
+
+
+def bundled_cases_path(renderer):
+    if renderer not in RENDERERS:
+        raise SpecError("unsupported renderer: %r" % (renderer,))
+    return bundled_data_dir() / ("cases_%s.json" % renderer)
+
+
+def bundled_texture_meta_path():
+    return bundled_data_dir() / "synthetic_cc24.json"
+
+
+def load_bundled_cases(renderer):
+    return validate_cases(load_json_strict(bundled_cases_path(renderer)), renderer)
+
+
+def make_plan(renderer="all", out_dir=None, cases_override=None,
+              mayapy="<path-to-mayapy>", render_exe="<path-to-Render.exe>",
+              oiiotool="<path-to-oiiotool>",
+              tile_width=DEFAULT_TILE_WIDTH, tile_height=DEFAULT_TILE_HEIGHT):
+    """Build a deterministic zero-write dry-run plan (also usable by other tools)."""
+    selected = list(RENDERERS) if renderer == "all" else [renderer]
+    for item in selected:
+        if item not in RENDERERS:
+            raise SpecError("unsupported renderer: %r" % (item,))
+    if cases_override is not None and len(selected) != 1:
+        raise SpecError("custom cases can only be planned for one renderer")
+    patch_meta = validate_texture_meta(
+        load_json_strict(bundled_texture_meta_path()), require_colors=False)
+    plans = []
+    for item in selected:
+        spec = RENDERER_SPECS[item]
+        cases = (validate_cases(cases_override, renderer=item)
+                 if cases_override is not None else cases_for_renderer(item))
+        layout = build_layout(
+            item, cases, tile_width, tile_height, patch_meta)
+        if out_dir is not None:
+            run_dir = out_dir if len(selected) == 1 else "%s/%s" % (out_dir, item)
+        else:
+            run_dir = "<out-dir>" if len(selected) == 1 else "<out-dir>/%s" % item
+        detailed_cases = []
+        for case in cases:
+            role = "control" if case["id"] in ("bypass", "neutral") else "probe"
+            if case.get("bypass"):
+                note = "bypass control: file.outColor -> material input; no CC node"
+            elif case["id"] == "neutral":
+                note = "neutral control: native CC node with identity parameters"
+            else:
+                note = "matched S=.7 L2 plain probe: native CC node; no helper nodes"
+            detailed_cases.append({
+                "id": case["id"],
+                "role": role,
+                "bypass": bool(case.get("bypass", False)),
+                "attrs": copy.deepcopy(case.get("attrs")),
+                "note": note,
+            })
+        plans.append({
+            "renderer": item,
+            "node": {
+                "cc": spec["cc_node"],
+                "material": spec["material_node"],
+                "plugin": spec["plugin"],
+                "cc_input": spec["cc_input"],
+                "cc_output": spec["cc_output"],
+                "material_input": spec["material_input"],
+                "material_output": spec["material_output"],
+                "mode_priority": list(spec["mode_priority"]),
+            },
+            "matched_semantics": spec["matched_semantics"],
+            "cases": detailed_cases,
+            "layout": layout,
+            "commands": {
+                "build": [
+                    "python", "-B", "-m", "cc_lab.render", "--renderer", item,
+                    "--build", "--mayapy", mayapy,
+                    "--out-dir", run_dir,
+                ],
+                "render_batch": [
+                    render_exe, "-r", item,
+                    "-cam", layout["camera"]["shape"],
+                    "-s", "1", "-e", "1",
+                    "-im", "%s/render/%s_raw" % (run_dir, item),
+                    "%s/scene.ma" % run_dir,
+                ],
+                "extract": [
+                    "python", "-B", "-m", "cc_lab.render.extract",
+                    "--exr", "<rendered.exr>",
+                    "--metadata", "%s/layout.json" % run_dir,
+                    "--oiio", oiiotool,
+                    "--output", "%s/cells.json" % run_dir,
+                ],
+            },
+        })
+    return {
+        "schema": PLAN_SCHEMA,
+        "dry_run": True,
+        "live_tested": False,
+        "zero_write_by_default": True,
+        "controls": {
+            "bypass": "file.outColor -> unlit material input; no CC node created",
+            "neutral": "native CC node with explicit neutral/identity attributes",
+        },
+        "probe_goal": (
+            "matched S=.7 L2 plain probes for aiColorCorrect, "
+            "RedshiftColorCorrection and VRayColorCorrection vs both controls"
+        ),
+        "renderers": plans,
+        "instructions": [
+            "Dry run is the default; it launches no Maya/renderer and writes nothing.",
+            "Build a scene explicitly with --build --mayapy <local mayapy> "
+            "--out-dir <outputs/... or caller temp>; an isolated MAYA_APP_DIR "
+            "is created inside the output directory.",
+            "Render with your local Render.exe using the printed command; "
+            "do not run renderers from this toolkit.",
+            "If Arnold batch authorization fails, use Maya 2024's official "
+            "Render Sequence with abortOnLicenseFail=TRUE; never disable "
+            "license checks or accept watermarked output.",
+            "Extract 24 patch centers with cc_lab.render.extract, explicit "
+            "layout.json metadata and optionally a local OIIO executable.",
+        ],
+    }

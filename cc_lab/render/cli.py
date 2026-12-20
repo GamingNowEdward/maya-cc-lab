@@ -1,0 +1,423 @@
+#!/usr/bin/env python
+"""Command line entry point for ``python -B -m cc_lab.render``.
+
+Default mode is a zero-write dry-run that works in a clean clone without Maya,
+a renderer, or OIIO. ``--build`` explicitly runs the bundled Maya scene builder
+through a caller-supplied mayapy binary inside an isolated profile. This
+toolkit never launches Render.exe, maya.exe or any GUI/renderer.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from .exr_io import write_synthetic_texture
+from .specs import (
+    DEFAULT_TILE_HEIGHT,
+    DEFAULT_TILE_WIDTH,
+    RENDERER_SPECS,
+    RENDERERS,
+    SpecError,
+    bundled_cases_path,
+    bundled_texture_meta_path,
+    ensure_allowed_output_path,
+    load_json_strict,
+    make_plan,
+    validate_cases,
+    validate_texture_meta,
+)
+
+BUILDER_SCRIPT = Path(__file__).with_name("maya_build.py")
+
+
+class CliError(RuntimeError):
+    pass
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="python -B -m cc_lab.render",
+        description=(
+            "Portable Maya 2024 CC render experiment planner/builder.\n"
+            "Default: safe dry-run (no Maya, renderer, network or file writes)."
+        ),
+        epilog=(
+            "Examples:\n"
+            "  python -B -m cc_lab.render\n"
+            "  python -B -m cc_lab.render --renderer redshift --json\n"
+            "  python -B -m cc_lab.render --build --renderer redshift "
+            "--mayapy <path-to-mayapy> --out-dir outputs/render/redshift\n"
+            "  python -B -m cc_lab.render.extract --exr <render.exr> "
+            "--metadata <out-dir>/layout.json --oiio <path-to-oiiotool>\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--dry-run", action="store_true",
+        help="print the deterministic plan and write nothing (default)")
+    mode.add_argument(
+        "--build", action="store_true",
+        help="explicitly launch caller-supplied mayapy to build scene(s); "
+             "requires --mayapy and --out-dir")
+    parser.add_argument(
+        "--renderer", choices=("all",) + RENDERERS, default="all",
+        help="renderer plan/build target (default: all for dry-run)")
+    parser.add_argument(
+        "--json", action="store_true",
+        help="print machine-readable JSON plan or build result")
+    parser.add_argument(
+        "--mayapy", default=None,
+        help="explicit local Maya 2024 mayapy executable (required for --build)")
+    parser.add_argument(
+        "--out-dir", default=None,
+        help="generated output directory under ignored outputs/ or caller temp")
+    parser.add_argument(
+        "--cases", default=None,
+        help="optional custom cases JSON for a single renderer (read-only)")
+    parser.add_argument(
+        "--plugin-path", default=None,
+        help="optional explicit renderer plugin file if load by name fails")
+    parser.add_argument(
+        "--render-exe", default=None,
+        help="optional local Render.exe path substituted into printed commands")
+    parser.add_argument(
+        "--oiio", default=None,
+        help="optional local oiiotool path substituted into printed commands")
+    parser.add_argument(
+        "--tile-width", type=int, default=DEFAULT_TILE_WIDTH)
+    parser.add_argument(
+        "--tile-height", type=int, default=DEFAULT_TILE_HEIGHT)
+    parser.add_argument(
+        "--timeout", type=float, default=600.0,
+        help="mayapy build timeout in seconds (default: 600)")
+    return parser
+
+
+def _json_dump(doc):
+    return json.dumps(doc, indent=2, allow_nan=False)
+
+
+def _print_plan_human(plan):
+    print("Maya CC render toolkit - DRY RUN (default)")
+    print("No Maya, renderer, OIIO, network or installation is used here; "
+          "nothing is written.")
+    print("Live testing scope: offline planning/tests only; real rendering is "
+          "performed by the user.")
+    print("Goal: matched S=.7 L2 plain probes on 3 native CC nodes vs controls "
+          "(bypass: no CC; neutral: identity CC).")
+    for entry in plan["renderers"]:
+        node = entry["node"]
+        layout = entry["layout"]
+        res = layout["resolution"]
+        print("")
+        print("Renderer: %s" % entry["renderer"])
+        print("  native CC: %s (%s -> %s); material: %s (%s -> %s)" % (
+            node["cc"], node["cc_input"], node["cc_output"],
+            node["material"], node["material_input"], node["material_output"]))
+        print("  mode switches (written first): %s" % (
+            ", ".join(node["mode_priority"]) or "(none)"))
+        print("  matched probe: %s" % entry["matched_semantics"])
+        for case in entry["cases"]:
+            attrs = case["attrs"]
+            attr_text = ("(no CC node; bypass=true)" if case["bypass"]
+                         else json.dumps(attrs, separators=(", ", ": ")))
+            print("  case %-16s %-7s %s" % (
+                case["id"], case["role"], attr_text))
+        print("  grid: %d cases, %dx%d tiles of %dx%d, atlas %dx%d, 24 patches"
+              % (len(entry["cases"]), res["grid_cols"], res["grid_rows"],
+                 res["tile_width"], res["tile_height"],
+                 res["width"], res["height"]))
+        commands = entry["commands"]
+        print("  build:   %s" % " ".join(commands["build"]))
+        print("  render:  %s" % " ".join(commands["render_batch"]))
+        print("  extract: %s" % " ".join(commands["extract"]))
+    print("")
+    for line in plan["instructions"]:
+        print("- %s" % line)
+
+
+def _resolve_cases_override(args):
+    if not args.cases:
+        return None
+    path = Path(args.cases).resolve()
+    if not path.is_file():
+        raise CliError("custom cases file missing: %s" % path)
+    return load_json_strict(path)
+
+
+def run_dry_run(args):
+    cases_override = _resolve_cases_override(args)
+    if cases_override is not None and args.renderer == "all":
+        raise CliError("--cases requires a single renderer choice")
+    out_label = args.out_dir.replace("\\", "/") if args.out_dir else None
+    plan = make_plan(
+        renderer=args.renderer,
+        out_dir=out_label,
+        cases_override=cases_override,
+        mayapy=args.mayapy or "<path-to-mayapy>",
+        render_exe=args.render_exe or "<path-to-Render.exe>",
+        oiiotool=args.oiio or "<path-to-oiiotool>",
+        tile_width=args.tile_width,
+        tile_height=args.tile_height,
+    )
+    if args.json:
+        print(_json_dump(plan))
+    else:
+        _print_plan_human(plan)
+    return 0
+
+
+def _preflight_build(args, selected):
+    if not args.mayapy:
+        raise CliError("--build requires an explicit --mayapy path")
+    mayapy = Path(args.mayapy).resolve()
+    if not mayapy.is_file():
+        raise CliError("mayapy executable not found: %s" % mayapy)
+    if not args.out_dir:
+        raise CliError("--build requires --out-dir (outputs/... or caller temp)")
+    if args.tile_width < 1 or args.tile_height < 1:
+        raise CliError("tile dimensions must be positive")
+    if args.timeout <= 0:
+        raise CliError("--timeout must be positive")
+    if args.cases and len(selected) != 1:
+        raise CliError("--cases requires a single renderer choice")
+    plugin_path = None
+    if args.plugin_path:
+        plugin_path = Path(args.plugin_path).resolve()
+        if not plugin_path.is_file():
+            raise CliError("explicit plugin path missing: %s" % plugin_path)
+    out_root = ensure_allowed_output_path(args.out_dir)
+    if out_root.exists() and not out_root.is_dir():
+        raise CliError("--out-dir is not a directory: %s" % out_root)
+    cases_override = None
+    if args.cases:
+        cases_path = Path(args.cases).resolve()
+        if not cases_path.is_file():
+            raise CliError("custom cases file missing: %s" % cases_path)
+        cases_override = load_json_strict(cases_path)
+    meta_path = bundled_texture_meta_path().resolve()
+    meta_doc = load_json_strict(meta_path)
+    validate_texture_meta(meta_doc, require_colors=True)
+    entries = []
+    for renderer in selected:
+        run_dir = out_root if len(selected) == 1 else out_root / renderer
+        ensure_allowed_output_path(run_dir)
+        if run_dir.exists() and not run_dir.is_dir():
+            raise CliError("run output is not a directory: %s" % run_dir)
+        cases_path = (Path(args.cases).resolve() if args.cases
+                      else bundled_cases_path(renderer).resolve())
+        cases = validate_cases(
+            cases_override if cases_override is not None
+            else load_json_strict(cases_path), renderer=renderer)
+        targets = {
+            "scene": run_dir / "scene.ma",
+            "layout": run_dir / "layout.json",
+            "report": run_dir / "build_report.json",
+            "texture": run_dir / "synthetic_cc24.exr",
+            "log": run_dir / "build.log",
+        }
+        for label, target in targets.items():
+            if target.exists():
+                raise CliError(
+                    "refusing to overwrite existing %s: %s" % (label, target))
+        entries.append({
+            "renderer": renderer,
+            "run_dir": run_dir,
+            "cases_path": cases_path,
+            "cases": cases,
+            "meta_path": meta_path,
+            "meta_doc": meta_doc,
+            "targets": targets,
+            "plugin_path": plugin_path,
+        })
+    return {
+        "mayapy": mayapy,
+        "out_root": out_root,
+        "entries": entries,
+    }
+
+
+def _tail(path, limit=2400):
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    return text[-limit:]
+
+
+def _commands_for_run(run_dir, renderer, mayapy, args, camera_shape):
+    render_exe = args.render_exe or "<path-to-Render.exe>"
+    oiiotool = args.oiio or "<path-to-oiiotool>"
+    run_posix = run_dir.as_posix()
+    return {
+        "build": [
+            "python", "-B", "-m", "cc_lab.render",
+            "--renderer", renderer, "--build",
+            "--mayapy", str(mayapy),
+            "--out-dir", str(run_dir),
+        ],
+        "render_batch": [
+            render_exe, "-r", renderer, "-cam", camera_shape,
+            "-s", "1", "-e", "1",
+            "-im", "%s/render/%s_raw" % (run_posix, renderer),
+            "%s/scene.ma" % run_posix,
+        ],
+        "extract": [
+            "python", "-B", "-m", "cc_lab.render.extract",
+            "--exr", "<rendered.exr>",
+            "--metadata", "%s/layout.json" % run_posix,
+            "--oiio", oiiotool,
+            "--output", "%s/cells.json" % run_posix,
+        ],
+    }
+
+
+def run_build(args):
+    selected = list(RENDERERS) if args.renderer == "all" else [args.renderer]
+    try:
+        preflight = _preflight_build(args, selected)
+    except SpecError as exc:
+        raise CliError(str(exc)) from exc
+    mayapy = preflight["mayapy"]
+    built = []
+    for entry in preflight["entries"]:
+        run_dir = entry["run_dir"]
+        renderer = entry["renderer"]
+        targets = entry["targets"]
+        try:
+            run_dir.mkdir(parents=True, exist_ok=True)
+            profile_dir = run_dir / "profile"
+            (profile_dir / "2024").mkdir(parents=True, exist_ok=True)
+            tmp_dir = run_dir / "tmp"
+            tmp_dir.mkdir(parents=True, exist_ok=True)
+            project_dir = run_dir / "project"
+            project_dir.mkdir(parents=True, exist_ok=True)
+            (run_dir / "render").mkdir(parents=True, exist_ok=True)
+            write_synthetic_texture(targets["texture"], entry["meta_doc"])
+            env = os.environ.copy()
+            env["MAYA_APP_DIR"] = str(profile_dir.resolve())
+            env["MAYA_PROJECTS_DIR"] = str(project_dir.resolve())
+            env["TEMP"] = str(tmp_dir.resolve())
+            env["TMP"] = str(tmp_dir.resolve())
+            env["TMPDIR"] = str(tmp_dir.resolve())
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+            env["MAYA_SKIP_USERSETUP_PY"] = "1"
+            command = [
+                str(mayapy), "-B", str(BUILDER_SCRIPT.resolve()),
+                "--renderer", renderer,
+                "--cases", str(entry["cases_path"]),
+                "--texture", str(targets["texture"].resolve()),
+                "--texture-meta", str(entry["meta_path"]),
+                "--out-dir", str(run_dir.resolve()),
+                "--tile-width", str(args.tile_width),
+                "--tile-height", str(args.tile_height),
+            ]
+            if entry["plugin_path"] is not None:
+                command.extend(["--plugin-path", str(entry["plugin_path"])])
+            timed_out = False
+            spawn_error = None
+            returncode = None
+            with open(targets["log"], "xb") as log_handle:
+                log_handle.write(("COMMAND " + json.dumps(command) + "\n").encode("utf-8"))
+                try:
+                    proc = subprocess.run(
+                        command, cwd=str(run_dir), env=env,
+                        stdout=log_handle, stderr=subprocess.STDOUT,
+                        timeout=float(args.timeout))
+                    returncode = proc.returncode
+                except subprocess.TimeoutExpired:
+                    timed_out = True
+                    log_handle.write(b"\n[TIMEOUT]\n")
+                except OSError as exc:
+                    spawn_error = repr(exc)
+                    log_handle.write(("\n[SPAWN_ERROR] %r\n" % (exc,)).encode("utf-8"))
+            if timed_out or spawn_error or returncode != 0:
+                raise CliError(
+                    "mayapy build failed renderer=%s rc=%r timed_out=%s "
+                    "spawn=%r log=%s tail=%s" % (
+                        renderer, returncode, timed_out, spawn_error,
+                        targets["log"], _tail(targets["log"])))
+            for label in ("scene", "layout", "report"):
+                if not targets[label].is_file():
+                    raise CliError(
+                        "builder did not create %s: %s" % (label, targets[label]))
+            build_report = load_json_strict(targets["report"])
+            if build_report.get("status") != "built":
+                raise CliError(
+                    "build_report status is not built: %r" % (
+                        build_report.get("status"),))
+            layout_doc = load_json_strict(targets["layout"])
+            camera_shape = (layout_doc.get("camera") or {}).get(
+                "shape", "cc_orthoShape")
+            commands = _commands_for_run(
+                run_dir, renderer, mayapy, args, camera_shape)
+            built.append({
+                "renderer": renderer,
+                "out_dir": str(run_dir),
+                "scene": str(targets["scene"]),
+                "layout": str(targets["layout"]),
+                "build_report": str(targets["report"]),
+                "synthetic_texture": str(targets["texture"]),
+                "build_log": str(targets["log"]),
+                "returncode": returncode,
+                "commands": commands,
+            })
+        except CliError:
+            raise
+        except (SpecError, OSError) as exc:
+            raise CliError("build failed renderer=%s: %s" % (renderer, exc)) from exc
+    result = {
+        "dry_run": False,
+        "live_scope": "standalone mayapy scene build only; no renderer launched",
+        "isolated_profile": True,
+        "runs": built,
+        "instructions": [
+            "Run the printed render_batch command locally with your own "
+            "Render.exe and explicit paths; this toolkit does not launch it.",
+            "For Arnold license authorization failures, use Maya 2024 official "
+            "Render Sequence while keeping abortOnLicenseFail=TRUE and license "
+            "checks enabled; never accept watermarked output.",
+            "After rendering, run the printed extract command with the actual "
+            "EXR path and explicit --oiio executable for real renderer EXR.",
+        ],
+    }
+    if args.json:
+        print(_json_dump(result))
+    else:
+        print("BUILD COMPLETE (scene build only; no renderer launched)")
+        for item in built:
+            print("renderer=%s" % item["renderer"])
+            print("  scene:  %s" % item["scene"])
+            print("  layout: %s" % item["layout"])
+            print("  report: %s" % item["build_report"])
+            print("  render:  %s" % " ".join(item["commands"]["render_batch"]))
+            print("  extract: %s" % " ".join(item["commands"]["extract"]))
+        print("")
+        for line in result["instructions"]:
+            print("- %s" % line)
+    return 0
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if args.build:
+            return run_build(args)
+        return run_dry_run(args)
+    except (CliError, SpecError, OSError) as exc:
+        print("ERROR: %s" % exc, file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print("ERROR: %s" % exc, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

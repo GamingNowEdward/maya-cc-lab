@@ -1,0 +1,30 @@
+[
+  {
+    "id": "bypass",
+    "bypass": true
+  },
+  {
+    "id": "neutral",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.0,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 1.0,
+      "hue": 0.0
+    }
+  },
+  {
+    "id": "sat_0p7_level_2",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 2.0,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 0.7,
+      "hue": 0.0
+    }
+  }
+]

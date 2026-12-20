@@ -1,0 +1,5055 @@
+{
+  "schema": "maya_cc_native_registry_v1",
+  "source_schema": "cc_native_attribute_inventory_v1",
+  "baseline_commit": "ee28f4c",
+  "source_generated_utc": "2026-12-19T06:59:54.171998+00:00",
+  "maya_version": "2024",
+  "maya_api_version": 20240200,
+  "plugins": {
+    "mtoa": {
+      "loaded": true,
+      "version": "5.5.6.2"
+    },
+    "redshift4maya": {
+      "loaded": true,
+      "version": "2027.1.0"
+    },
+    "vrayformaya": {
+      "loaded": true,
+      "version": "7"
+    }
+  },
+  "evidence_policy": "Maya native attribute metadata/readback only; no render or pixel evidence; readback-response probes are DG/getAttr readback only.",
+  "enum_parsing_note": "Maya listEnum uses label=id tokens for non-contiguous IDs and increments IDs for following bare labels.",
+  "common_parameters_config": {
+    "gain": {
+      "type": "rgb",
+      "neutral": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "combine": "multiply"
+    },
+    "offset": {
+      "type": "rgb",
+      "neutral": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "combine": "add"
+    },
+    "gamma": {
+      "type": "float",
+      "neutral": 1.0,
+      "combine": "single"
+    },
+    "contrast": {
+      "type": "float",
+      "neutral": 1.0,
+      "combine": "single"
+    },
+    "contrast_pivot": {
+      "type": "float",
+      "neutral": null,
+      "combine": "single"
+    },
+    "saturation": {
+      "type": "float",
+      "neutral": 1.0,
+      "combine": "single"
+    },
+    "hue": {
+      "type": "float",
+      "neutral": 0.0,
+      "combine": "single"
+    }
+  },
+  "nodes": {
+    "aiColorCorrect": {
+      "node_type": "aiColorCorrect",
+      "plugin": "mtoa",
+      "plugin_version_observed": "5.5.6.2",
+      "config_file": "aiColorCorrect.json",
+      "attribute_count": 40,
+      "type_counts": {
+        "float3": 5,
+        "float": 26,
+        "bool": 5,
+        "string": 1,
+        "byte": 1,
+        "message": 1,
+        "enum": 1
+      },
+      "inherited_base_attributes": [
+        "binMembership",
+        "caching",
+        "frozen",
+        "isHistoricallyInteresting",
+        "message",
+        "nodeState"
+      ],
+      "mode_switch_groups": {},
+      "mode_switch_attributes": [],
+      "mode_combination_count": 1,
+      "config_contract": {
+        "declared_renderer": "arnold",
+        "declared_input": "input",
+        "declared_output": "outColor",
+        "declared_target_modes": [
+          "default"
+        ]
+      },
+      "attributes": {
+        "add": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "addR",
+            "addG",
+            "addB"
+          ],
+          "role": "color_compound_control",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "offset",
+              "encoding": "identity_rgb",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "addB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "add"
+          ],
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": []
+        },
+        "addG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "add"
+          ],
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": []
+        },
+        "addR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "add"
+          ],
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": []
+        },
+        "alphaAdd": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": -1.0,
+            "soft_max": 1.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "alpha_control",
+          "config_references": []
+        },
+        "alphaIsLuminance": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "alpha_control",
+          "config_references": []
+        },
+        "alphaMultiply": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": 10.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "alpha_control",
+          "config_references": []
+        },
+        "binMembership": {
+          "query_type": "typed",
+          "getattr_type": "string",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": false,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": true
+          },
+          "default_declared": null,
+          "default_effective": null,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "caching": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "contrast": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": 0.0,
+            "soft_max": 10.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "contrast",
+              "encoding": "identity_float",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "contrastPivot": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.18000000715255737,
+          "default_effective": 0.18000000715255737,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": 0.0,
+            "soft_max": 1.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "contrast_pivot",
+              "encoding": "identity_float",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "exposure": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": -10.0,
+            "soft_max": 10.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "gain",
+              "encoding": "pow2_stops",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "frozen": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "gamma": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": null,
+            "soft_min": 0.0,
+            "soft_max": 10.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "gamma",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                null
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "hueShift": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": -1.0,
+            "soft_max": 1.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "hue",
+              "encoding": "hue_degrees",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "input": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "inputR",
+            "inputG",
+            "inputB"
+          ],
+          "role": "signal_input_color",
+          "config_references": [
+            {
+              "role": "config.input"
+            }
+          ]
+        },
+        "inputA": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "hidden_alpha_input",
+          "config_references": []
+        },
+        "inputB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "input"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "inputG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "input"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "inputR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "input"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "invert": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "mask_or_invert_control",
+          "config_references": []
+        },
+        "invertAlpha": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "alpha_control",
+          "config_references": []
+        },
+        "isHistoricallyInteresting": {
+          "query_type": "byte",
+          "getattr_type": "byte",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 2.0,
+          "default_effective": 2,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 255.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "mask": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "mask_or_invert_control",
+          "config_references": []
+        },
+        "message": {
+          "query_type": "message",
+          "getattr_type": "message",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": null,
+          "default_effective": null,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "multiply": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_effective": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "multiplyR",
+            "multiplyG",
+            "multiplyB"
+          ],
+          "role": "color_compound_control",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "gain",
+              "encoding": "identity_rgb",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "multiplyB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "multiply"
+          ],
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": []
+        },
+        "multiplyG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "multiply"
+          ],
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": []
+        },
+        "multiplyR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "multiply"
+          ],
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": []
+        },
+        "nodeState": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Normal",
+              "1": "HasNoEffect",
+              "2": "Blocking",
+              "8": "Waiting-Normal",
+              "9": "Waiting-HasNoEffect",
+              "10": "Waiting-Blocking"
+            },
+            "labels": [
+              "Normal",
+              "HasNoEffect",
+              "Blocking",
+              "Waiting-Normal=8",
+              "Waiting-HasNoEffect",
+              "Waiting-Blocking"
+            ],
+            "contiguous_from_zero": false,
+            "raw_list": [
+              "Normal:HasNoEffect:Blocking:Waiting-Normal=8:Waiting-HasNoEffect:Waiting-Blocking"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "outAlpha": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "signal_output_alpha",
+          "config_references": []
+        },
+        "outColor": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "outColorR",
+            "outColorG",
+            "outColorB"
+          ],
+          "role": "signal_output_color",
+          "config_references": [
+            {
+              "role": "config.output"
+            }
+          ]
+        },
+        "outColorB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outColorG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outColorR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outTransparency": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "outTransparencyR",
+            "outTransparencyG",
+            "outTransparencyB"
+          ],
+          "role": "signal_output_transparency",
+          "config_references": []
+        },
+        "outTransparencyB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outTransparency"
+          ],
+          "children": null,
+          "role": "signal_output_transparency",
+          "config_references": []
+        },
+        "outTransparencyG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outTransparency"
+          ],
+          "children": null,
+          "role": "signal_output_transparency",
+          "config_references": []
+        },
+        "outTransparencyR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outTransparency"
+          ],
+          "children": null,
+          "role": "signal_output_transparency",
+          "config_references": []
+        },
+        "saturation": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": null,
+            "soft_min": 0.0,
+            "soft_max": 10.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "saturation",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                null
+              ],
+              "writable": true
+            }
+          ]
+        }
+      }
+    },
+    "RedshiftColorCorrection": {
+      "node_type": "RedshiftColorCorrection",
+      "plugin": "redshift4maya",
+      "plugin_version_observed": "2027.1.0",
+      "config_file": "RedshiftColorCorrection.json",
+      "attribute_count": 24,
+      "type_counts": {
+        "string": 4,
+        "bool": 4,
+        "float": 11,
+        "float3": 2,
+        "byte": 1,
+        "message": 1,
+        "enum": 1
+      },
+      "inherited_base_attributes": [
+        "binMembership",
+        "caching",
+        "frozen",
+        "isHistoricallyInteresting",
+        "message",
+        "nodeState"
+      ],
+      "mode_switch_groups": {
+        "xsiMode": [
+          "xsiMode"
+        ],
+        "updatedMode": [
+          "updatedMode"
+        ]
+      },
+      "mode_switch_attributes": [
+        "updatedMode",
+        "xsiMode"
+      ],
+      "mode_combination_count": 4,
+      "config_contract": {
+        "declared_renderer": "redshift",
+        "declared_input": "input",
+        "declared_output": "outColor",
+        "declared_target_modes": [
+          "default"
+        ]
+      },
+      "attributes": {
+        "binMembership": {
+          "query_type": "typed",
+          "getattr_type": "string",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": false,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": true
+          },
+          "default_declared": null,
+          "default_effective": null,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "caching": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "contrast": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.5,
+          "default_effective": 0.5,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": 0.0,
+            "soft_max": 1.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "contrast",
+              "encoding": "scale2_float",
+              "range": [
+                0.0,
+                1.0
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "updated",
+              "parameter": "contrast",
+              "encoding": "scale2_float",
+              "range": [
+                0.0,
+                1.0
+              ],
+              "writable": false
+            }
+          ]
+        },
+        "frozen": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "gamma": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 100.0,
+            "soft_min": 0.0,
+            "soft_max": 4.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "gamma",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                100.0
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "updated",
+              "parameter": "gamma",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                100.0
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "hue": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 360.0,
+            "soft_min": 0.0,
+            "soft_max": 360.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "hue",
+              "encoding": "hue_degrees",
+              "range": [
+                0.0,
+                360.0
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "updated",
+              "parameter": "hue",
+              "encoding": "hue_degrees",
+              "range": [
+                0.0,
+                360.0
+              ],
+              "writable": false
+            }
+          ]
+        },
+        "input": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "inputR",
+            "inputG",
+            "inputB"
+          ],
+          "role": "signal_input_color",
+          "config_references": [
+            {
+              "role": "config.input"
+            }
+          ]
+        },
+        "inputB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "input"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "inputG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "input"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "inputR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "input"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "isHistoricallyInteresting": {
+          "query_type": "byte",
+          "getattr_type": "byte",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 2.0,
+          "default_effective": 2,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 255.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "level": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": 0.0,
+            "soft_max": 1.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "gain",
+              "encoding": "broadcast_float",
+              "range": null,
+              "writable": true
+            },
+            {
+              "role": "config.param",
+              "mode": "updated",
+              "parameter": "gain",
+              "encoding": "broadcast_float",
+              "range": null,
+              "writable": true
+            }
+          ]
+        },
+        "message": {
+          "query_type": "message",
+          "getattr_type": "message",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": null,
+          "default_effective": null,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "nodeState": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Normal",
+              "1": "HasNoEffect",
+              "2": "Blocking",
+              "8": "Waiting-Normal",
+              "9": "Waiting-HasNoEffect",
+              "10": "Waiting-Blocking"
+            },
+            "labels": [
+              "Normal",
+              "HasNoEffect",
+              "Blocking",
+              "Waiting-Normal=8",
+              "Waiting-HasNoEffect",
+              "Waiting-Blocking"
+            ],
+            "contiguous_from_zero": false,
+            "raw_list": [
+              "Normal:HasNoEffect:Blocking:Waiting-Normal=8:Waiting-HasNoEffect:Waiting-Blocking"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "outApiClassification": {
+          "query_type": "typed",
+          "getattr_type": "string",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": true
+          },
+          "default_declared": null,
+          "default_effective": "drawdb/shader/utility/RedshiftColorCorrection:texture/other:rendernode/redshift/shader/utility:swatch/File",
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "template_metadata_string",
+          "config_references": []
+        },
+        "outApiType": {
+          "query_type": "typed",
+          "getattr_type": "string",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": true
+          },
+          "default_declared": null,
+          "default_effective": "RedshiftColorCorrection",
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "template_metadata_string",
+          "config_references": []
+        },
+        "outColor": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "outColorR",
+            "outColorG",
+            "outColorB"
+          ],
+          "role": "signal_output_color",
+          "config_references": [
+            {
+              "role": "config.output"
+            }
+          ]
+        },
+        "outColorB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 1.0,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outColorG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 1.0,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outColorR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 1.0,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "saturation": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 65536.0,
+            "soft_min": 0.0,
+            "soft_max": 1.0
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "default",
+              "parameter": "saturation",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                65536.0
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "updated",
+              "parameter": "saturation",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                65536.0
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "shaderNodeTemplate": {
+          "query_type": "typed",
+          "getattr_type": "string",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": true
+          },
+          "default_declared": null,
+          "default_effective": "RSColorCorrection",
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "template_metadata_string",
+          "config_references": []
+        },
+        "updatedMode": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": true,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "mode_switch",
+          "config_references": [
+            {
+              "role": "config.when",
+              "mode": "default",
+              "value": false
+            },
+            {
+              "role": "config.when",
+              "mode": "updated",
+              "value": true
+            }
+          ]
+        },
+        "xsiMode": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "mode_switch",
+          "config_references": [
+            {
+              "role": "config.when",
+              "mode": "default",
+              "value": false
+            },
+            {
+              "role": "config.when",
+              "mode": "updated",
+              "value": false
+            }
+          ]
+        }
+      }
+    },
+    "VRayColorCorrection": {
+      "node_type": "VRayColorCorrection",
+      "plugin": "vrayformaya",
+      "plugin_version_observed": "7",
+      "config_file": "VRayColorCorrection.json",
+      "attribute_count": 58,
+      "type_counts": {
+        "float": 32,
+        "enum": 8,
+        "float3": 7,
+        "bool": 7,
+        "string": 1,
+        "byte": 1,
+        "message": 1,
+        "long": 1
+      },
+      "inherited_base_attributes": [
+        "binMembership",
+        "caching",
+        "frozen",
+        "isHistoricallyInteresting",
+        "message",
+        "nodeState"
+      ],
+      "mode_switch_groups": {
+        "lightness_mode": [
+          "lightness_mode"
+        ],
+        "adv_exposure_mode": [
+          "adv_exposure_mode"
+        ],
+        "rgb_flags": [
+          "adv_use_blue",
+          "adv_use_green",
+          "adv_use_red"
+        ]
+      },
+      "mode_switch_attributes": [
+        "adv_exposure_mode",
+        "adv_use_blue",
+        "adv_use_green",
+        "adv_use_red",
+        "lightness_mode"
+      ],
+      "mode_combination_count": 6,
+      "config_contract": {
+        "declared_renderer": "vray",
+        "declared_input": "texture_map",
+        "declared_output": "outColor",
+        "declared_target_modes": [
+          "advanced_gain",
+          "standard"
+        ]
+      },
+      "attributes": {
+        "adv_base": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.009999999776482582,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.derived",
+              "mode": "advanced_gain",
+              "parameter": "gamma",
+              "encoding": "constant"
+            }
+          ]
+        },
+        "adv_brightness": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": -10.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "advanced_gain",
+              "parameter": "gain",
+              "encoding": "broadcast_float",
+              "range": [
+                -10.0,
+                10.0
+              ],
+              "writable": true
+            },
+            {
+              "role": "config.derived",
+              "mode": "advanced_gain",
+              "parameter": "gamma",
+              "encoding": "power"
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_fstops",
+              "parameter": "gain",
+              "encoding": "pow2_stops",
+              "range": [
+                -10.0,
+                10.0
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "adv_contrast": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.009999999776482582,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "advanced_gain",
+              "parameter": "contrast",
+              "encoding": "identity_float",
+              "range": [
+                0.01,
+                null
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_gain",
+              "parameter": "gamma",
+              "encoding": "identity_float",
+              "range": [
+                0.01,
+                null
+              ],
+              "writable": true
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_fstops",
+              "parameter": "contrast",
+              "encoding": "identity_float",
+              "range": [
+                0.01,
+                null
+              ],
+              "writable": false
+            }
+          ]
+        },
+        "adv_exposure_mode": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 2.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Gain",
+              "1": "F-Stops",
+              "2": "Printer Lights"
+            },
+            "labels": [
+              "Gain",
+              "F-Stops",
+              "Printer Lights"
+            ],
+            "contiguous_from_zero": true,
+            "raw_list": [
+              "Gain:F-Stops:Printer Lights"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "mode_switch",
+          "config_references": [
+            {
+              "role": "config.when",
+              "mode": "advanced_gain",
+              "value": 0
+            },
+            {
+              "role": "config.when",
+              "mode": "advanced_fstops",
+              "value": 1
+            },
+            {
+              "role": "config.when",
+              "mode": "advanced_printer",
+              "value": 2
+            }
+          ]
+        },
+        "adv_offset": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": -2.0,
+            "hard_max": 2.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "advanced_gain",
+              "parameter": "offset",
+              "encoding": "broadcast_float",
+              "range": [
+                -2.0,
+                2.0
+              ],
+              "writable": true
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_fstops",
+              "parameter": "offset",
+              "encoding": "broadcast_float",
+              "range": [
+                -2.0,
+                2.0
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "adv_printer_lights_per": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "printer_lights_control",
+          "config_references": []
+        },
+        "adv_rgb_base": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_effective": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "adv_rgb_baseR",
+            "adv_rgb_baseG",
+            "adv_rgb_baseB"
+          ],
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_baseB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_base"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_baseG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_base"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_baseR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_base"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_brightness": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_effective": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "adv_rgb_brightnessR",
+            "adv_rgb_brightnessG",
+            "adv_rgb_brightnessB"
+          ],
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_brightnessB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_brightness"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_brightnessG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_brightness"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_brightnessR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_brightness"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_contrast": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_effective": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "adv_rgb_contrastR",
+            "adv_rgb_contrastG",
+            "adv_rgb_contrastB"
+          ],
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_contrastB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_contrast"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_contrastG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_contrast"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_contrastR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_contrast"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_offset": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "adv_rgb_offsetR",
+            "adv_rgb_offsetG",
+            "adv_rgb_offsetB"
+          ],
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_offsetB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_offset"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_offsetG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_offset"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_rgb_offsetR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "adv_rgb_offset"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "adv_use_blue": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "rgb_channel_flag",
+          "config_references": []
+        },
+        "adv_use_green": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "rgb_channel_flag",
+          "config_references": []
+        },
+        "adv_use_red": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "rgb_channel_flag",
+          "config_references": []
+        },
+        "binMembership": {
+          "query_type": "typed",
+          "getattr_type": "string",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": false,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": true
+          },
+          "default_declared": null,
+          "default_effective": null,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "brightness": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": -1.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "standard",
+              "parameter": "offset",
+              "encoding": "broadcast_float",
+              "range": [
+                -1.0,
+                1.0
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "caching": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "contrast": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 2.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "standard",
+              "parameter": "contrast",
+              "encoding": "identity_float",
+              "range": [
+                0.0,
+                2.0
+              ],
+              "writable": true
+            }
+          ]
+        },
+        "frozen": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "hue_shift": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": -180.0,
+            "hard_max": 180.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "standard",
+              "parameter": "hue",
+              "encoding": "hue_degrees",
+              "range": [
+                -180.0,
+                180.0
+              ],
+              "writable": true
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_gain",
+              "parameter": "hue",
+              "encoding": "hue_degrees",
+              "range": [
+                -180.0,
+                180.0
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_fstops",
+              "parameter": "hue",
+              "encoding": "hue_degrees",
+              "range": [
+                -180.0,
+                180.0
+              ],
+              "writable": false
+            }
+          ]
+        },
+        "hue_tint": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "hue_tintR",
+            "hue_tintG",
+            "hue_tintB"
+          ],
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "hue_tintB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "hue_tint"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "hue_tintG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "hue_tint"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "hue_tintR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "hue_tint"
+          ],
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        },
+        "isHistoricallyInteresting": {
+          "query_type": "byte",
+          "getattr_type": "byte",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 2.0,
+          "default_effective": 2,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 255.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "lightness_mode": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Standard",
+              "1": "Advanced"
+            },
+            "labels": [
+              "Standard",
+              "Advanced"
+            ],
+            "contiguous_from_zero": true,
+            "raw_list": [
+              "Standard:Advanced"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "mode_switch",
+          "config_references": [
+            {
+              "role": "config.when",
+              "mode": "standard",
+              "value": 0
+            },
+            {
+              "role": "config.when",
+              "mode": "advanced_gain",
+              "value": 1
+            },
+            {
+              "role": "config.when",
+              "mode": "advanced_fstops",
+              "value": 1
+            },
+            {
+              "role": "config.when",
+              "mode": "advanced_printer",
+              "value": 1
+            }
+          ]
+        },
+        "message": {
+          "query_type": "message",
+          "getattr_type": "message",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": true,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": null,
+          "default_effective": null,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "nodeState": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": true,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Normal",
+              "1": "HasNoEffect",
+              "2": "Blocking",
+              "8": "Waiting-Normal",
+              "9": "Waiting-HasNoEffect",
+              "10": "Waiting-Blocking"
+            },
+            "labels": [
+              "Normal",
+              "HasNoEffect",
+              "Blocking",
+              "Waiting-Normal=8",
+              "Waiting-HasNoEffect",
+              "Waiting-Blocking"
+            ],
+            "contiguous_from_zero": false,
+            "raw_list": [
+              "Normal:HasNoEffect:Blocking:Waiting-Normal=8:Waiting-HasNoEffect:Waiting-Blocking"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "inherited_maya_base",
+          "config_references": []
+        },
+        "outAlpha": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "signal_output_alpha",
+          "config_references": []
+        },
+        "outColor": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "outColorR",
+            "outColorG",
+            "outColorB"
+          ],
+          "role": "signal_output_color",
+          "config_references": [
+            {
+              "role": "config.output"
+            }
+          ]
+        },
+        "outColorB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.5,
+          "default_effective": 0.0,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outColorG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.5,
+          "default_effective": 0.0,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "outColorR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": false,
+            "connectable": true,
+            "keyable": false,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": false,
+            "internal": false
+          },
+          "default_declared": 0.5,
+          "default_effective": 0.0,
+          "default_mismatch": true,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "outColor"
+          ],
+          "children": null,
+          "role": "signal_output_color",
+          "config_references": []
+        },
+        "rewire_alpha": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 3.0,
+          "default_effective": 3,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Red",
+              "1": "Green",
+              "2": "Blue",
+              "3": "Alpha",
+              "4": "Redinv",
+              "5": "Greeninv",
+              "6": "Blueinv",
+              "7": "Alphainv",
+              "8": "Monochrome",
+              "9": "One",
+              "10": "Zero"
+            },
+            "labels": [
+              "Red",
+              "Green",
+              "Blue",
+              "Alpha",
+              "Redinv",
+              "Greeninv",
+              "Blueinv",
+              "Alphainv",
+              "Monochrome",
+              "One",
+              "Zero"
+            ],
+            "contiguous_from_zero": true,
+            "raw_list": [
+              "Red:Green:Blue:Alpha:Redinv:Greeninv:Blueinv:Alphainv:Monochrome:One:Zero"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "channel_rewire_enum",
+          "config_references": []
+        },
+        "rewire_blue": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 2.0,
+          "default_effective": 2,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Red",
+              "1": "Green",
+              "2": "Blue",
+              "3": "Alpha",
+              "4": "Redinv",
+              "5": "Greeninv",
+              "6": "Blueinv",
+              "7": "Alphainv",
+              "8": "Monochrome",
+              "9": "One",
+              "10": "Zero"
+            },
+            "labels": [
+              "Red",
+              "Green",
+              "Blue",
+              "Alpha",
+              "Redinv",
+              "Greeninv",
+              "Blueinv",
+              "Alphainv",
+              "Monochrome",
+              "One",
+              "Zero"
+            ],
+            "contiguous_from_zero": true,
+            "raw_list": [
+              "Red:Green:Blue:Alpha:Redinv:Greeninv:Blueinv:Alphainv:Monochrome:One:Zero"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "channel_rewire_enum",
+          "config_references": []
+        },
+        "rewire_green": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": 1,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Red",
+              "1": "Green",
+              "2": "Blue",
+              "3": "Alpha",
+              "4": "Redinv",
+              "5": "Greeninv",
+              "6": "Blueinv",
+              "7": "Alphainv",
+              "8": "Monochrome",
+              "9": "One",
+              "10": "Zero"
+            },
+            "labels": [
+              "Red",
+              "Green",
+              "Blue",
+              "Alpha",
+              "Redinv",
+              "Greeninv",
+              "Blueinv",
+              "Alphainv",
+              "Monochrome",
+              "One",
+              "Zero"
+            ],
+            "contiguous_from_zero": true,
+            "raw_list": [
+              "Red:Green:Blue:Alpha:Redinv:Greeninv:Blueinv:Alphainv:Monochrome:One:Zero"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "channel_rewire_enum",
+          "config_references": []
+        },
+        "rewire_red": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 10.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "0": "Red",
+              "1": "Green",
+              "2": "Blue",
+              "3": "Alpha",
+              "4": "Redinv",
+              "5": "Greeninv",
+              "6": "Blueinv",
+              "7": "Alphainv",
+              "8": "Monochrome",
+              "9": "One",
+              "10": "Zero"
+            },
+            "labels": [
+              "Red",
+              "Green",
+              "Blue",
+              "Alpha",
+              "Redinv",
+              "Greeninv",
+              "Blueinv",
+              "Alphainv",
+              "Monochrome",
+              "One",
+              "Zero"
+            ],
+            "contiguous_from_zero": true,
+            "raw_list": [
+              "Red:Green:Blue:Alpha:Redinv:Greeninv:Blueinv:Alphainv:Monochrome:One:Zero"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "channel_rewire_enum",
+          "config_references": []
+        },
+        "saturation": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": -1.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "input_control_or_parameter",
+          "config_references": [
+            {
+              "role": "config.param",
+              "mode": "standard",
+              "parameter": "saturation",
+              "encoding": "plus_one_float",
+              "range": [
+                -1.0,
+                1.0
+              ],
+              "writable": true
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_gain",
+              "parameter": "saturation",
+              "encoding": "plus_one_float",
+              "range": [
+                -1.0,
+                1.0
+              ],
+              "writable": false
+            },
+            {
+              "role": "config.param",
+              "mode": "advanced_fstops",
+              "parameter": "saturation",
+              "encoding": "plus_one_float",
+              "range": [
+                -1.0,
+                1.0
+              ],
+              "writable": false
+            }
+          ]
+        },
+        "swatchAlwaysRender": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": true,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": false,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "swatch_control",
+          "config_references": []
+        },
+        "swatchAutoUpdate": {
+          "query_type": "bool",
+          "getattr_type": "bool",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": true,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 1.0,
+          "default_effective": true,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "swatch_control",
+          "config_references": []
+        },
+        "swatchExplicitUpdate": {
+          "query_type": "long",
+          "getattr_type": "long",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": true,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "swatch_control",
+          "config_references": []
+        },
+        "swatchMaxRes": {
+          "query_type": "enum",
+          "getattr_type": "enum",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": true,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 64.0,
+          "default_effective": 64,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 64.0,
+            "hard_max": 512.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": {
+            "id_to_label": {
+              "64": "64x64",
+              "128": "128x128",
+              "256": "256x256",
+              "512": "512x512"
+            },
+            "labels": [
+              "64x64=64",
+              "128x128=128",
+              "256x256=256",
+              "512x512=512"
+            ],
+            "contiguous_from_zero": false,
+            "raw_list": [
+              "64x64=64:128x128=128:256x256=256:512x512=512"
+            ]
+          },
+          "parent": null,
+          "children": null,
+          "role": "swatch_control",
+          "config_references": []
+        },
+        "texture_map": {
+          "query_type": "float3",
+          "getattr_type": "float3",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": true,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_effective": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": [
+            "texture_mapR",
+            "texture_mapG",
+            "texture_mapB"
+          ],
+          "role": "signal_input_color",
+          "config_references": [
+            {
+              "role": "config.input"
+            }
+          ]
+        },
+        "texture_mapB": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "texture_map"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "texture_mapG": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "texture_map"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "texture_mapR": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": null,
+            "hard_max": null,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": [
+            "texture_map"
+          ],
+          "children": null,
+          "role": "signal_input_color",
+          "config_references": []
+        },
+        "tint_strength": {
+          "query_type": "float",
+          "getattr_type": "float",
+          "flags": {
+            "is_inherited_base": false,
+            "is_swatch_control": false,
+            "readable": true,
+            "writable": true,
+            "connectable": true,
+            "keyable": true,
+            "hidden": false,
+            "used_as_color": false,
+            "used_as_filename": false,
+            "multi": false,
+            "storable": true,
+            "internal": false
+          },
+          "default_declared": 0.0,
+          "default_effective": 0.0,
+          "default_mismatch": false,
+          "range": {
+            "hard_min": 0.0,
+            "hard_max": 1.0,
+            "soft_min": null,
+            "soft_max": null
+          },
+          "enum": null,
+          "parent": null,
+          "children": null,
+          "role": "per_channel_or_tint_color_control",
+          "config_references": []
+        }
+      }
+    }
+  }
+}

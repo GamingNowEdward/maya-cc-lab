@@ -1,0 +1,74 @@
+{
+  "schema": "maya_cc_lab_evidence_manifest_v1",
+  "baseline_commit": "ee28f4c",
+  "archive_read_only": "Read-only historical archive; relative paths and hashes of authoritative inputs are listed below.",
+  "export_notes": "Curated exports preserve complete archived text (no sentence/number slicing or trailing ellipsis cutoffs); archive path prefixes are normalized; repeated long compatibility values are stored once in caveats.json.definitions and referenced as ref:D####.",
+  "reproduce": "python -B tools/export_evidence.py --archive <archive-path> --out <output-dir>",
+  "inputs": [
+    {
+      "path": "CC_MAPPING_MATRIX.csv",
+      "bytes": 1405731,
+      "sha256": "11c050a870ae5b1205e5694f546be98660fea5a2e4dd4b970788bf67d8623258"
+    },
+    {
+      "path": "CC_PARAMETER_COMPATIBILITY.csv",
+      "bytes": 7276597,
+      "sha256": "7658d2f661e218b06661a89e0c82f7e2ad1d8eacfec61e6ab38b8f2fd9062d67"
+    },
+    {
+      "path": "CC_NATIVE_ATTRIBUTES.json",
+      "bytes": 1567261,
+      "sha256": "5f969097e657a7fbcc5fe726ba71fc82fb7fbc78ae138548ed1aa672cba5dd32"
+    },
+    {
+      "path": "rescore/out/link_dataset_metrics.csv",
+      "bytes": 15971117,
+      "sha256": "7f4e947b452a6b4e51d902efb12a3439ef82edb99adcdb5039f8cf4572cf65ba"
+    },
+    {
+      "path": "audit48/failures.csv",
+      "bytes": 65532,
+      "sha256": "98dc431faa7a9b7523aff926d8650d6255acb595a7a987d922cc94ee127f066d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/mapping.csv",
+      "bytes": 457593,
+      "sha256": "a8118e9a6f74fd3723c07b3d52d2eaad11eef8c0e211ac0b4500779f704990ab",
+      "rows": 48
+    },
+    {
+      "path": "data/compatibility.csv",
+      "bytes": 1101969,
+      "sha256": "a68fff136679abf01ca2dd33c284b290540f2919d9bc5de45cadc5b448a055dd",
+      "rows": 790,
+      "common_parameter": 336,
+      "source_extra_control": 435,
+      "target_only_capability": 19,
+      "definitions": 484
+    },
+    {
+      "path": "data/native.json",
+      "bytes": 143806,
+      "sha256": "4b34d54ac6218b91689fc69f87627986fcb4d5e0b41ed58dddd7799ac8026d40",
+      "nodes": 3,
+      "attributes": 122
+    },
+    {
+      "path": "data/production.csv",
+      "bytes": 88392,
+      "sha256": "f3b87c3b1fefe91a136a8523e286aa9190d419cf4fe894fb8d197253a92fab09",
+      "rows": 152,
+      "pass_both_cc_and_reg": 104,
+      "fail": 48
+    },
+    {
+      "path": "data/caveats.json",
+      "bytes": 153944,
+      "sha256": "611950075ddb07c8010b0395ffba5e2fedc1ae23766161e176c8beeac12ae855",
+      "codes": 8,
+      "definitions": 484
+    }
+  ]
+}
