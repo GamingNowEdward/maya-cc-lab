@@ -1,0 +1,70 @@
+{
+  "schema": "maya_cc_renderer_spec_v1",
+  "id": "arnold",
+  "display_name": "Arnold",
+  "capabilities": {
+    "render": true,
+    "predict": true,
+    "replay": true,
+    "evidence": true
+  },
+  "plugin": "mtoa",
+  "cc_node": "aiColorCorrect",
+  "material_node": "aiFlat",
+  "cc_input": "input",
+  "cc_output": "outColor",
+  "material_input": "color",
+  "material_output": "outColor",
+  "mode_priority": [],
+  "neutral": {
+    "multiply": [1.0, 1.0, 1.0],
+    "exposure": 0.0,
+    "add": [0.0, 0.0, 0.0],
+    "gamma": 1.0,
+    "contrast": 1.0,
+    "contrastPivot": 0.18,
+    "saturation": 1.0,
+    "hueShift": 0.0
+  },
+  "probe": {
+    "saturation": 0.7,
+    "exposure": 1.0
+  },
+  "matched_semantics": "saturation=0.7 and exposure=+1 EV (2x linear gain = L2); plain aiColorCorrect, no compensation nodes",
+  "experiment": {
+    "cases": [
+      {
+        "id": "bypass",
+        "kind": "bypass",
+        "role": "control",
+        "note": "bypass control: file.outColor -> material input; no CC node"
+      },
+      {
+        "id": "neutral",
+        "kind": "neutral",
+        "role": "control",
+        "note": "neutral control: native CC node with identity parameters"
+      },
+      {
+        "id": "sat_0p7_level_2",
+        "kind": "probe",
+        "role": "probe",
+        "note": "matched S=.7 L2 plain probe: native CC node; no helper nodes"
+      }
+    ]
+  },
+  "cases_file": "data/render/cases_arnold.json",
+  "alpha": {
+    "supported": false
+  },
+  "model": {
+    "module": "cc_lab.models.arnold",
+    "function": "predict"
+  },
+  "adapter": {
+    "module": "cc_lab.render.adapters.arnold"
+  },
+  "native_export": {
+    "attribute_count": 40
+  }
+}

@@ -72,6 +72,8 @@ class ModelTests(unittest.TestCase):
             np.testing.assert_array_equal(out_batch, out_single)
             out_upper = predict(name.upper(), rgb)
             np.testing.assert_array_equal(out_batch, out_upper)
+            out_padded = predict("  %s  " % name.upper(), rgb)
+            np.testing.assert_array_equal(out_batch, out_padded)
             out_empty = predict(name, np.zeros((0, 3), dtype=np.float64))
             self.assertEqual(out_empty.shape, (0, 3))
             with self.assertRaises(ValueError):

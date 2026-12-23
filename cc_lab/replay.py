@@ -2,11 +2,13 @@
 from __future__ import annotations
 import argparse, csv, hashlib, json, math, re, sys
 from pathlib import Path
+from cc_lab import registry
 from cc_lab.score import P95_QUANTILE, SCHEMA as SCORE_SCHEMA, ScoreError, compute_metrics, load_json_file, strict_loads
 
 SCHEMA, THRESHOLD = "cc_lab_replay_v1", 0.05
 MANIFESTS = ("campaign", "arncampaign", "closing")
-ACCEPTED_STATUSES, RENDERERS = frozenset(("accepted", "clean")), frozenset(("arnold", "redshift", "vray"))
+ACCEPTED_STATUSES = frozenset(("accepted", "clean"))
+RENDERERS = frozenset(registry.get_registry().replay_ids())
 DATASETS = ("colorchecker", "validation_regular")
 SAMPLE_COUNTS = {"colorchecker": 24, "validation_regular": 400}
 REFERENCE_REL = Path("rescore") / "out" / "link_dataset_metrics.csv"
@@ -90,6 +92,7 @@ def _strict_json_text(raw, where):
 
 def _load_manifests(archive):
     by_path, selected = {}, []
+    renderers = frozenset(registry.get_registry().replay_ids())
     for name in MANIFESTS:
         path = archive / name / "manifest.json"
         _need(path.is_file(), f"absent manifest: {name}/manifest.json")
@@ -107,7 +110,7 @@ def _load_manifests(archive):
             _need(item["path"] not in by_path, f"duplicate manifest path: {item['tag']}")
             by_path[item["path"]] = entry = dict(item, _manifest=name, _index=index)
             if item["group"] == "production" and item["status"] in ACCEPTED_STATUSES and item["dataset"] in SAMPLE_COUNTS:
-                _need(item["renderer"] in RENDERERS, f"{where}: unknown renderer {item['renderer']!r}")
+                _need(item["renderer"] in renderers, f"{where}: unknown renderer {item['renderer']!r}")
                 selected.append(entry)
     return by_path, selected
 
@@ -126,6 +129,7 @@ def _parse_file_list(text, where):
 
 
 def _load_reference(archive):
+    renderers = frozenset(registry.get_registry().replay_ids())
     path = archive / REFERENCE_REL
     _need(path.is_file(), "absent reference CSV: rescore/out/link_dataset_metrics.csv")
     links, file_refs = {}, {}
@@ -146,7 +150,7 @@ def _load_reference(archive):
             link_id, where = row["link_id"], f"{row['link_id']} [{dataset}]"
             _need(link_id and row["issue_reasons"] == "" and row["eval_status"] == "ok", f"reference CSV line {line_no}: invalid link scope")
             sr, tr, sid, tid = row["source_renderer"], row["target_renderer"], row["source_id"], row["target_id"]
-            _need(sr in RENDERERS and tr in RENDERERS and sid and tid, f"{where}: invalid renderer or case id")
+            _need(sr in renderers and tr in renderers and sid and tid, f"{where}: invalid renderer or case id")
             direction = row["direction"]
             _need(direction == f"{sr}->{tr}", f"{where}: direction does not match renderers")
             _need(_parse_int(row["dataset_sample_count"], where) == SAMPLE_COUNTS[dataset], f"{where}: unexpected reference sample count")

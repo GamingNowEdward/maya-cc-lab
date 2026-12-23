@@ -1,5 +1,7 @@
 # 主要发现：Arnold / Redshift / V-Ray Color Correction
 
+[English](FINDINGS.md) | [简体中文](FINDINGS_zh.md)
+
 本文汇总独立研究仓的核心结论。全部实测来自合成场景与合成长色板；产品 `materialConvert` 基线 `ee28f4c` 未被修改，本仓库不依赖其运行。数据字段与导出方式见 [DATA_zh.md](DATA_zh.md)，评分/回放见 [SCORING_zh.md](SCORING_zh.md)，模型与渲染工具见 [MODELS_zh.md](MODELS_zh.md) 与 [RENDERING_zh.md](RENDERING_zh.md)，厂商资料边界见 [evidence/sources_zh.md](../evidence/sources_zh.md)。
 
 ## 1. 口径与实验边界

@@ -1,5 +1,7 @@
 # 三款 Maya 颜色校正节点前向模型（`cc_lab.models`）
 
+[English](MODELS.md) | [简体中文](MODELS_zh.md)
+
 本文件说明新独立研究仓库中 `cc_lab/models/` 的数值 RGB 前向模型：公式、默认值、阶段顺序、已验证范围、参考样本以及**模型预测与实际渲染证据的区别**。模型只依赖 Python 3.10+ 标准库与 `numpy`，不导入产品代码、不读取归档目录、不写任何文件。
 
 ## 1. 范围与公开 API
@@ -10,11 +12,11 @@ from cc_lab.models import predict
 out = predict(renderer, rgb, attrs=None, *, alpha=None)  # -> numpy.ndarray, shape (N, 3), float64
 ```
 
-- `renderer`：`"arnold"`（`aiColorCorrect`）、`"redshift"`（`RedshiftColorCorrection`）、`"vray"`（`VRayColorCorrection`）；大小写与首尾空白会归一化，其它值抛 `ValueError`。
+- `renderer`：渲染器注册表中声明了 `predict` 能力的 ID；默认配置为 `"arnold"`（`aiColorCorrect`）、`"redshift"`（`RedshiftColorCorrection`）、`"vray"`（`VRayColorCorrection`）。注册表键/规格 ID 必须小写（CLI 保留字 `all` 被拒绝），预测调用对内置与已配置 ID 保持大小写/空白归一化兼容；其它值抛 `ValueError`。模型模块/函数与 alpha 支持来自 [config/renderers.json](../config/renderers.json) 与 `config/renderers/<id>.json`；运行时扩展见 [INTEGRATION_zh.md](INTEGRATION_zh.md)。仅预测注册表在没有任何可渲染 ID 时仍保持 `predict` 可用；all 目标渲染规划/构建明确失败且零写入。
 - `rgb`：scene-linear RGB，形状 `(N, 3)` 或单个 `(3,)`；单个颜色也返回 `(1, 3)`，任何输入都返回 `(N, 3) float64`。其它形状抛 `ValueError`。
 - `attrs`：原生属性字典/映射；缺失键取原生默认值，未知键忽略；非映射抛 `TypeError`。各模型对已知属性做类型校验。
-- `alpha`：仅 V-Ray 使用（rewire 枚举 3/7 的 Alpha 选择）；传给它渲染器会抛 `ValueError`。省略时按 RGB-only 文件贴图的隐式 `Alpha = 0.3 R + 0.59 G + 0.11 B`（Rec.601 亮度）处理。
-- 模块布局：`__init__.py`（公开入口）、`_common.py`（形状校验）、`arnold.py`、`redshift.py`、`vray.py`、`reference_cases.json`（嵌入的已接受参考样本）。
+- `alpha`：仅对配置声明支持 alpha 的渲染器使用（V-Ray rewire 枚举 3/7 的 Alpha 选择）；传给不支持 alpha 的渲染器会抛 `ValueError`。省略时按 RGB-only 文件贴图的隐式 `Alpha = 0.3 R + 0.59 G + 0.11 B`（Rec.601 亮度）处理。
+- 模块布局：`__init__.py`（公开入口，经 `cc_lab.registry` 完成能力/alpha 分派）、`_common.py`（形状校验）、`arnold.py`、`redshift.py`、`vray.py`、`reference_cases.json`（嵌入的已接受参考样本）。注册信息位于 `config/renderers/*.json`，注册表加载位于 `cc_lab/registry.py`。
 
 模型是**前向数值预测**（给定输入 RGB 与属性预测输出 RGB），不修改输入，不建模输出 Alpha/透明度通道，不包含 CLI，也不做文件/资产 I/O。
 
@@ -188,7 +190,7 @@ python -B -m unittest discover -s tests -p "test_models.py" -v
 python -B -m unittest discover -s tests
 ```
 
-- 测试仅使用 `unittest`；唯一的 skip 条件是 `numpy` 不可用（7 个测试全部 skip）。无需其它第三方依赖、无需归档目录、无需环境变量或 `sys.path` 修改。
+- 测试仅使用 `unittest`；唯一的 skip 条件是 `numpy` 不可用（7 个测试全部 skip）。无需其它第三方依赖、无需归档目录、无需环境变量或 `sys.path` 修改。`tests/test_registry.py` 另通过临时配置验证仅预测渲染器、能力筛选与 alpha 分派。
 - `test_models.py` 覆盖：嵌入真实参考样本与逐 case 容差；公共 API 形状/错误/未知属性/alpha 限制；Arnold 阶段顺序与 mask/add/gain/contrast/alpha 忽略；Redshift updated/legacy 差异、XSI 休眠、binary16 量化、亮度上限、近中性塌缩、对比度曲线端点；V-Ray 模式隔离、mid<0 门控与 FLOOR、三套曝光单位、curve/幂/NaN/offset、rewire、hue/tint、隐式/显式 Alpha 及非法输入。
 - 已另外验证：把 `cc_lab/models/` 与 `tests/test_models.py` 单独复制到不含归档数据的干净目录（无 `cc_lab/__init__.py` 也可作为 namespace package）后运行测试全部通过；模拟 `numpy` 不可用时全部 skip。
 
@@ -196,11 +198,14 @@ python -B -m unittest discover -s tests
 
 | 文件 | 作用 |
 |---|---|
-| `cc_lab/models/__init__.py` | `predict()` 入口与渲染器分派/校验 |
+| `cc_lab/models/__init__.py` | `predict()` 入口与经注册表的渲染器能力/alpha 分派及校验 |
 | `cc_lab/models/_common.py` | `(N,3)` 形状归一化 |
 | `cc_lab/models/arnold.py` | `aiColorCorrect` 前向模型 |
 | `cc_lab/models/redshift.py` | `RedshiftColorCorrection` 前向模型（含 binary16/增益/亮度上限） |
 | `cc_lab/models/vray.py` | `VRayColorCorrection` 前向模型（Standard/Advanced/rewire） |
 | `cc_lab/models/reference_cases.json` | 53 个已接受参考 case、106 个真实样本及整 case 容差 |
+| `cc_lab/registry.py` | 渲染器注册表加载、`predict`/alpha 能力查询与模型模块/函数解析 |
+| `config/renderers/*.json` | 各渲染器能力、alpha 与模型注册 |
 | `tests/test_models.py` | `unittest` 验证与行为测试 |
+| `tests/test_registry.py` | `unittest` 虚拟渲染器扩展与能力筛选测试 |
 | `docs/MODELS_zh.md` | 本说明 |

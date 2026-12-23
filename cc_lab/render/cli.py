@@ -11,23 +11,23 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 
+from . import profile as profile_mod
 from .exr_io import write_synthetic_texture
 from .specs import (
     DEFAULT_TILE_HEIGHT,
     DEFAULT_TILE_WIDTH,
-    RENDERER_SPECS,
-    RENDERERS,
     SpecError,
     bundled_cases_path,
     bundled_texture_meta_path,
     ensure_allowed_output_path,
+    load_bundled_cases,
     load_json_strict,
     make_plan,
+    renderer_ids,
     validate_cases,
     validate_texture_meta,
 )
@@ -65,8 +65,16 @@ def build_parser():
         "--build", action="store_true",
         help="explicitly launch caller-supplied mayapy to build scene(s); "
              "requires --mayapy and --out-dir")
+    maya_env = parser.add_mutually_exclusive_group()
+    maya_env.add_argument(
+        "--maya-env", default=None, metavar="PATH",
+        help="explicit local Maya 2024 Maya.env source copied into the "
+             "isolated profile (default: ~/Documents/maya/2024/Maya.env)")
+    maya_env.add_argument(
+        "--no-maya-env", action="store_true",
+        help="disable copying the local Maya.env into the isolated profile")
     parser.add_argument(
-        "--renderer", choices=("all",) + RENDERERS, default="all",
+        "--renderer", choices=("all",) + renderer_ids(), default="all",
         help="renderer plan/build target (default: all for dry-run)")
     parser.add_argument(
         "--json", action="store_true",
@@ -109,8 +117,8 @@ def _print_plan_human(plan):
           "nothing is written.")
     print("Live testing scope: offline planning/tests only; real rendering is "
           "performed by the user.")
-    print("Goal: matched S=.7 L2 plain probes on 3 native CC nodes vs controls "
-          "(bypass: no CC; neutral: identity CC).")
+    print("Goal: matched S=.7 L2 plain probes on %d native CC nodes vs controls "
+          "(bypass: no CC; neutral: identity CC)." % len(plan["renderers"]))
     for entry in plan["renderers"]:
         node = entry["node"]
         layout = entry["layout"]
@@ -152,6 +160,12 @@ def _resolve_cases_override(args):
 
 
 def run_dry_run(args):
+    if getattr(args, "maya_env", None) or getattr(args, "no_maya_env", False):
+        raise CliError("--maya-env and --no-maya-env are only valid with --build")
+    if args.renderer == "all" and not renderer_ids():
+        raise CliError(
+            "no render-capable renderers are configured; cannot plan renderer "
+            "'all' (predict-only entries remain available through cc_lab.models)")
     cases_override = _resolve_cases_override(args)
     if cases_override is not None and args.renderer == "all":
         raise CliError("--cases requires a single renderer choice")
@@ -195,6 +209,12 @@ def _preflight_build(args, selected):
     out_root = ensure_allowed_output_path(args.out_dir)
     if out_root.exists() and not out_root.is_dir():
         raise CliError("--out-dir is not a directory: %s" % out_root)
+    if getattr(args, "no_maya_env", False):
+        profile_mode, profile_source = "disabled", None
+    elif getattr(args, "maya_env", None):
+        profile_mode, profile_source = "explicit", args.maya_env
+    else:
+        profile_mode, profile_source = "default", None
     cases_override = None
     if args.cases:
         cases_path = Path(args.cases).resolve()
@@ -212,9 +232,10 @@ def _preflight_build(args, selected):
             raise CliError("run output is not a directory: %s" % run_dir)
         cases_path = (Path(args.cases).resolve() if args.cases
                       else bundled_cases_path(renderer).resolve())
-        cases = validate_cases(
-            cases_override if cases_override is not None
-            else load_json_strict(cases_path), renderer=renderer)
+        if args.cases:
+            cases = validate_cases(cases_override, renderer=renderer)
+        else:
+            cases = load_bundled_cases(renderer)
         targets = {
             "scene": run_dir / "scene.ma",
             "layout": run_dir / "layout.json",
@@ -226,6 +247,14 @@ def _preflight_build(args, selected):
             if target.exists():
                 raise CliError(
                     "refusing to overwrite existing %s: %s" % (label, target))
+        profile_dir = run_dir / profile_mod.PROFILE_DIR_NAME
+        tmp_dir = run_dir / profile_mod.TEMP_DIR_NAME
+        project_dir = run_dir / profile_mod.PROJECT_DIR_NAME
+        try:
+            profile_mod.validate_isolated_profile(
+                profile_dir, profile_mode, source_path=profile_source)
+        except profile_mod.ProfileError as exc:
+            raise CliError(str(exc)) from exc
         entries.append({
             "renderer": renderer,
             "run_dir": run_dir,
@@ -235,6 +264,11 @@ def _preflight_build(args, selected):
             "meta_doc": meta_doc,
             "targets": targets,
             "plugin_path": plugin_path,
+            "profile_dir": profile_dir,
+            "tmp_dir": tmp_dir,
+            "project_dir": project_dir,
+            "profile_mode": profile_mode,
+            "profile_source": profile_source,
         })
     return {
         "mayapy": mayapy,
@@ -260,7 +294,7 @@ def _commands_for_run(run_dir, renderer, mayapy, args, camera_shape):
             "python", "-B", "-m", "cc_lab.render",
             "--renderer", renderer, "--build",
             "--mayapy", str(mayapy),
-            "--out-dir", str(run_dir),
+            "--out-dir", run_posix,
         ],
         "render_batch": [
             render_exe, "-r", renderer, "-cam", camera_shape,
@@ -279,7 +313,18 @@ def _commands_for_run(run_dir, renderer, mayapy, args, camera_shape):
 
 
 def run_build(args):
-    selected = list(RENDERERS) if args.renderer == "all" else [args.renderer]
+    available = renderer_ids()
+    if args.renderer == "all":
+        if not available:
+            raise CliError(
+                "no render-capable renderers are configured; cannot build "
+                "renderer 'all' (predict-only entries remain available "
+                "through cc_lab.models)")
+        selected = list(available)
+    else:
+        if args.renderer not in available:
+            raise CliError("unsupported renderer: %r" % (args.renderer,))
+        selected = [args.renderer]
     try:
         preflight = _preflight_build(args, selected)
     except SpecError as exc:
@@ -292,22 +337,23 @@ def run_build(args):
         targets = entry["targets"]
         try:
             run_dir.mkdir(parents=True, exist_ok=True)
-            profile_dir = run_dir / "profile"
-            (profile_dir / "2024").mkdir(parents=True, exist_ok=True)
-            tmp_dir = run_dir / "tmp"
+            profile_dir = entry["profile_dir"]
+            tmp_dir = entry["tmp_dir"]
+            project_dir = entry["project_dir"]
+            try:
+                maya_env_info = profile_mod.prepare_isolated_profile(
+                    profile_dir, entry["profile_mode"],
+                    source_path=entry["profile_source"])
+            except profile_mod.ProfileError as exc:
+                raise CliError(str(exc)) from exc
+            (profile_dir / profile_mod.MAYA_VERSION_DIR).mkdir(
+                parents=True, exist_ok=True)
             tmp_dir.mkdir(parents=True, exist_ok=True)
-            project_dir = run_dir / "project"
             project_dir.mkdir(parents=True, exist_ok=True)
             (run_dir / "render").mkdir(parents=True, exist_ok=True)
             write_synthetic_texture(targets["texture"], entry["meta_doc"])
-            env = os.environ.copy()
-            env["MAYA_APP_DIR"] = str(profile_dir.resolve())
-            env["MAYA_PROJECTS_DIR"] = str(project_dir.resolve())
-            env["TEMP"] = str(tmp_dir.resolve())
-            env["TMP"] = str(tmp_dir.resolve())
-            env["TMPDIR"] = str(tmp_dir.resolve())
-            env["PYTHONDONTWRITEBYTECODE"] = "1"
-            env["MAYA_SKIP_USERSETUP_PY"] = "1"
+            env = profile_mod.isolated_process_env(
+                profile_dir, tmp_dir, project_dir)
             command = [
                 str(mayapy), "-B", str(BUILDER_SCRIPT.resolve()),
                 "--renderer", renderer,
@@ -365,6 +411,10 @@ def run_build(args):
                 "build_report": str(targets["report"]),
                 "synthetic_texture": str(targets["texture"]),
                 "build_log": str(targets["log"]),
+                "isolated_profile": str(profile_dir),
+                "maya_env": maya_env_info,
+                "render_environment": profile_mod.render_environment(
+                    profile_dir, tmp_dir, project_dir),
                 "returncode": returncode,
                 "commands": commands,
             })
@@ -380,6 +430,9 @@ def run_build(args):
         "instructions": [
             "Run the printed render_batch command locally with your own "
             "Render.exe and explicit paths; this toolkit does not launch it.",
+            "Before running render_batch, apply the paths in render_environment "
+            "so Maya 2024 uses the isolated profile and its copied Maya.env; "
+            "never log or publish Maya.env contents.",
             "For Arnold license authorization failures, use Maya 2024 official "
             "Render Sequence while keeping abortOnLicenseFail=TRUE and license "
             "checks enabled; never accept watermarked output.",
@@ -396,6 +449,9 @@ def run_build(args):
             print("  scene:  %s" % item["scene"])
             print("  layout: %s" % item["layout"])
             print("  report: %s" % item["build_report"])
+            print("  profile: %s" % item["isolated_profile"])
+            print("  maya_env: mode=%s copied=%s" % (
+                item["maya_env"]["mode"], item["maya_env"]["copied"]))
             print("  render:  %s" % " ".join(item["commands"]["render_batch"]))
             print("  extract: %s" % " ".join(item["commands"]["extract"]))
         print("")

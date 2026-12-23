@@ -1,5 +1,7 @@
 # 厂商说明与实测边界
 
+[English](sources.md) | [简体中文](sources_zh.md)
+
 资料用于提出可证伪的假设。页面描述不替代插件版本、Maya 实体值、渲染器输出及线性 EXR 的对比；文档与实测不一致时以可复现实验和原生查询为准。以下链接已核对并记录。
 
 - [Maxon · Redshift for Maya · Color Correct](https://help.maxon.net/r3d/maya/en-us/Content/html/Color%2BCorrect.html) 说明 Gamma 的中性值为 1、Contrast 的中性值为 0.5。Hue 段落以 0 到 1 描述一周，但图例使用度；原生注册表与实测显示 `hue` 硬范围为 0–360，模型按度/360 旋转。页面没有为四种开关状态给出完整计算式，而实测显示 `updated` 与 `default`/legacy 在饱和度、`level` 语义与钳制上不同，不能互推；此外 `updatedMode` 声明默认 `0.0`，fresh 节点实读 `true`。

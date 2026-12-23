@@ -1,0 +1,104 @@
+# 渲染器配置与接入
+
+[English](INTEGRATION.md) | [简体中文](INTEGRATION_zh.md)
+
+本文说明渲染器定义如何注册、能力如何筛选工具，以及如何仅通过配置加一个 Maya 适配器和/或预测模型接入新渲染器，而无需修改核心模块。默认注册表为 [config/renderers.json](../config/renderers.json)；加载与能力查询位于 [cc_lab/registry.py](../cc_lab/registry.py)。现有渲染管线见 [RENDERING_zh.md](RENDERING_zh.md)，前向模型方程见 [MODELS_zh.md](MODELS_zh.md)。
+
+## 1. 注册表布局
+
+`config/renderers.json` 按顺序列出渲染器 ID，并指向每个渲染器的一个 JSON 规格文件：
+
+```json
+{
+  "schema": "maya_cc_renderer_registry_v1",
+  "render_data_dir": "data/render",
+  "renderers": {
+    "arnold": "renderers/arnold.json",
+    "redshift": "renderers/redshift.json",
+    "vray": "renderers/vray.json"
+  }
+}
+```
+
+- 渲染器配置路径相对于 `config/` 目录；`render_data_dir` 与各渲染器的 `cases_file` 相对于项目根目录（`config/` 的父目录）。绝对路径、`..` 路径穿越与反斜杠均被拒绝。
+- 注册表键与各规格 `id` 必须为匹配 `[a-z0-9][a-z0-9_.-]{0,63}` 的小写形式；CLI 保留字 `all` 在键与 ID 中均被拒绝。内置前向模型调用保持既有大小写/空白归一化兼容性。
+- 设置环境变量 `CC_LAB_RENDERERS_CONFIG` 为注册表 JSON 路径，可在新进程中加载替代配置（本地扩展与虚拟渲染器测试使用此机制）。`cc_lab.registry.load_registry(path)` 加载显式文件；`cc_lab.registry.clear_cache()` 清除缓存的注册表。
+- 重复 JSON 键、非有限常量、未知能力键、重复 ID 与缺失必需字段均以 `RegistryError` fail closed。
+
+## 2. 能力与筛选
+
+每个渲染器规格声明布尔能力：
+
+```json
+"capabilities": {"render": true, "predict": true, "replay": true, "evidence": true}
+```
+
+| 能力 | 含义 | 使用方 |
+|---|---|---|
+| `render` | 支持离线规划、布局/提取、场景构建与 Maya 适配器 | `cc_lab.render` CLI 选项/dry-run/build、`cc_lab.render.specs`、`cc_lab.render.maya_build`、`cc_lab.render.extract` 布局校验 |
+| `predict` | 已注册前向模型可调用函数 | `cc_lab.models.predict`、`cc_lab.models.SUPPORTED_RENDERERS` |
+| `replay` | 渲染器 ID 被历史回放接受 | `cc_lab.replay` manifest/参考表校验 |
+| `evidence` | 渲染器参与原生证据导出 | `tools/export_evidence.py` 原生注册表选择 |
+
+默认注册表为 `arnold`、`redshift`、`vray` 启用全部四项能力。仅渲染渲染器可只启用 `render`；仅预测渲染器可只启用 `predict`。`cc_lab.render.specs.RENDERERS` 与 `RENDERER_SPECS` 只暴露 `render` 条目；`cc_lab.models.SUPPORTED_RENDERERS` 只暴露 `predict` 条目。为保持历史范围，未声明 `replay` 或 `evidence` 的渲染器即使可渲染或可预测，也不进入这些历史流程。当活动注册表含可预测条目但没有任何具备 `render` 能力的渲染器时，`cc_lab.models.predict` 仍正常工作；`specs.make_plan("all")`、CLI 默认/all dry-run 与 `--build --renderer all` 会明确报错指出缺少渲染能力，且不写任何文件或目录。
+
+## 3. 渲染器规格字段
+
+每个 `config/renderers/<id>.json` 的 `schema` 为 `maya_cc_renderer_spec_v1`，`id` 与注册表键一致，并包含 `display_name`、`capabilities` 与 `alpha`：
+
+- `alpha`：必需对象，含布尔 `supported` 与可选 `default` 字符串，用于描述隐式 alpha 约定（V-Ray：`{"supported": true, "default": "rec601_luma"}`；Arnold/Redshift：`{"supported": false}`）。对于不支持 alpha 的渲染器，`cc_lab.models.predict(..., alpha=...)` 拒绝非 `None` 的 alpha；对于支持 alpha 的渲染器，则将 alpha 转发给模型函数。
+- 启用 `render` 时，规格必须提供 `plugin`、`cc_node`、`material_node`、`cc_input`、`cc_output`、`material_input`、`material_output`、`mode_priority`（模式开关写入顺序）、`neutral`、`probe`、`matched_semantics`、`experiment`、`cases_file` 与 `adapter`：
+  - `experiment.cases` 恰好包含三个条目，kind 为 `bypass`、`neutral`、`probe`；每项含 `id`、`kind`、`role`（bypass/neutral 为 `control`，probe 为 `probe`）与 `note`。`cases_for_renderer()` 与 dry-run 计划使用这些配置 ID、角色与备注；`data/render/cases_<id>.json` 中的内置渲染用例文件使用相同 ID 与 attrs。默认 dry-run 与构建路径会强制校验配置用例与 `cases_file` 的归一化一致性（用例数量、ID/顺序、bypass 标志与属性键/值）；任何漂移都在构建写入前明确失败。显式 `--cases` 覆盖仍受支持用于自定义用例并跳过配置文件比较；配置与文件一致时默认结果保持不变。
+  - `adapter` 为 `{"module": "..."}`，指定可导入的 Maya 适配器模块（见第 5 节）。
+- 启用 `predict` 时，规格必须提供 `model` `{"module": "...", "function": "predict"}`，指定可导入的预测可调用函数；函数接受 `(rgb, attrs=None)`，或在支持 alpha 时接受 `(rgb, attrs=None, alpha=None)`，返回 `(N, 3)` 浮点数组。
+- 启用 `evidence` 时，规格必须提供 `native_export` `{"attribute_count": N}`；原生节点类型取 `cc_node`，且必须已声明。`native_export` 计数必须与历史原生注册表导出一致。
+
+三个默认规格保留历史节点名、插件与探针语义：
+
+| 渲染器 | 插件 | CC 节点（输入 → 输出） | 材质节点（输入 → 输出） | 模式优先级 |
+|---|---|---|---|---|
+| `arnold` | `mtoa` | `aiColorCorrect`（`input` → `outColor`） | `aiFlat`（`color` → `outColor`） | 无 |
+| `redshift` | `redshift4maya` | `RedshiftColorCorrection`（`input` → `outColor`） | `RedshiftMaterial`（`emission_color` → `outColor`） | `xsiMode`, `updatedMode` |
+| `vray` | `vrayformaya` | `VRayColorCorrection`（`texture_map` → `outColor`） | `VRayLightMtl`（`color` → `outColor`） | `lightness_mode`, `adv_exposure_mode` |
+
+## 4. 模型注册
+
+独立数学模型仍位于 `cc_lab/models/arnold.py`、`redshift.py` 与 `vray.py`。`cc_lab/models/__init__.py` 不再硬编码渲染器表：它通过注册表解析渲染器 ID，检查 `predict` 能力与 alpha 支持，然后导入配置的模块并调用可调用函数。仅预测规格不需要节点字段或 Maya 适配器：
+
+```json
+{
+  "schema": "maya_cc_renderer_spec_v1",
+  "id": "my_predictor",
+  "capabilities": {"predict": true},
+  "alpha": {"supported": false},
+  "model": {"module": "my_package.model", "function": "predict"}
+}
+```
+
+模型函数自行拥有方程与属性默认值；配置控制注册、ID 解析、alpha 能力与能力筛选。`cc_lab/models/reference_cases.json` 中的历史参考样本保持不变。
+
+## 5. Maya 适配器注册
+
+通用场景构建仍位于 `cc_lab/render/maya_build.py`；插件特有的 Maya 操作隔离到 [cc_lab/render/adapters/](../cc_lab/render/adapters/)。适配器模块必须可在不导入 Maya 的情况下导入（仅在构建期间调用的函数内部导入 `maya`），并定义：
+
+- `create_material(cmds, key, spec) -> (material, input_attr, output_attr, readback)`：使用 `cmds.shadingNode` 创建配置的 `spec["material_node"]`，校验配置的材质端口并返回回读数据。
+- `configure_renderer(cmds, mel, width, height) -> settings_report`：配置插件/渲染设置并返回构建报告字典；必须保留 `abortOnLicenseFail` 验证数据。
+- 可选 `prepare_scene(cmds, mel, report) -> None`：在场景节点之前执行插件初始化（Arnold `mtoa.core.createOptions` 与 imager 断开并设置 `report["arnold_imagers"]`）。
+- 可选 `license_guard(settings_report) -> value`：默认读取 `settings_report["settings_readback"]["abortOnLicenseFail"]`；带嵌套守卫（Arnold）的适配器覆盖此函数。
+
+通用构建器从注册表查询规格与适配器，调用 `adapter.create_material`、`configure_renderer` 及可选 `prepare_scene`/`license_guard`，并保留历史公共包装名 `configure_arnold`、`configure_redshift`、`configure_vray`、`disconnect_arnold_imagers`、`create_unlit_material` 作为对适配器的薄委托。CLI 构建入口同时准备隔离 Maya 2024 profile（默认复制本机 `Maya.env`，支持 `--maya-env` 显式覆盖与 `--no-maya-env` 禁用，保护源文件与已有 profile），为后续用户运行 `Render.exe` 暴露 `render_environment`，把命令输出前缀统一为正斜杠，并设置帧命名 globals 使所有渲染器输出 `prefix.0001.exr`；见 [RENDERING_zh.md](RENDERING_zh.md)。
+
+## 6. 添加渲染器
+
+1. 添加 `config/renderers/<id>.json`，包含 `id`、`capabilities`、`alpha`，以及带 `adapter` 的渲染字段或带 `model` 的预测字段（或两者兼有）。启用渲染时在 `data/render/` 下添加 `cases_file`。
+2. 在 `config/renderers.json` 中注册该 ID 并保持顺序。
+3. 若启用 `render`：添加实现第 5 节接口的可导入适配器模块。若启用 `predict`：添加接受 `(rgb, attrs=None[, alpha=None])` 并返回 `(N, 3)` 结果的可导入模型模块/函数。
+4. 除非该渲染器具有匹配的历史证据与原生注册表数据，否则保持 `replay` 与 `evidence` 为关闭；启用 `evidence` 必须提供 `native_export.attribute_count`。
+5. 运行 `python -B -m unittest discover -s tests` 验证（含 `tests/test_registry.py` 的虚拟渲染器夹具），并确认 dry-run 输出、能力筛选与错误路径符合预期。
+
+## 7. 兼容性与边界
+
+- 公共入口保持名称与返回结构：`cc_lab.render.RENDERERS`、`cc_lab.render.RENDERER_SPECS`、`cases_for_renderer`、`make_plan`、`cc_lab.models.predict`、`cc_lab.models.SUPPORTED_RENDERERS`、`cc_lab.replay.replay` 与 `cc_lab.score.score_fixture`。
+- 默认 dry-run 计划、replay 汇总、评分报告、模型参考容差、curated 数据文件与导出证据与扩展前行为逐字节兼容；默认注册表保留三款历史渲染器及其探针/对照语义。
+- Replay 的 manifest/状态/数据集常量与证据导出的源路径/基线/计数仍是历史范围；能力筛选只收窄可接受/可导出的渲染器 ID。在没有匹配证据时不要把任意非历史 ID 加入 replay/evidence。
+- 本工具不会自行启动 Maya 或渲染器；真实构建仍需用户显式提供 `mayapy` 与隔离 profile，见 [RENDERING_zh.md](RENDERING_zh.md)。

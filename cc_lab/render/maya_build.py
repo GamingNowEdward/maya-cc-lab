@@ -34,6 +34,15 @@ if __package__ in (None, ""):
     if _repo_root not in sys.path:
         sys.path.insert(0, _repo_root)
 
+from cc_lab import registry
+from cc_lab.render.adapters.common import (
+    BuildError,
+    normalize_readback,
+    readback_attrs,
+    set_optional,
+    set_value,
+    values_match,
+)
 from cc_lab.render.specs import (
     BUILD_REPORT_SCHEMA,
     CASE_ID_RE,
@@ -41,22 +50,27 @@ from cc_lab.render.specs import (
     RENDERERS,
     SpecError,
     build_layout,
+    bundled_cases_path,
     ensure_allowed_output_path,
     load_json_strict,
     ordered_attrs,
+    renderer_ids,
     validate_cases,
+    validate_configured_cases,
     validate_layout,
     validate_texture_meta,
+)
+
+FRAME_NAMING_GLOBALS = (
+    ("putFrameBeforeExt", True),
+    ("useFrameExt", True),
+    ("outFormatControl", 0),
 )
 
 P2D_ATTRS = (
     "coverage", "translateFrame", "rotateFrame", "mirrorU", "mirrorV",
     "stagger", "wrapU", "wrapV", "repeatUV", "offset", "rotateUV", "noiseUV",
 )
-
-
-class BuildError(RuntimeError):
-    pass
 
 
 def utc_now():
@@ -93,97 +107,18 @@ def _is_inside(path, root):
         return False
 
 
-def normalize_readback(value):
-    if isinstance(value, (list, tuple)):
-        items = list(value)
-        if len(items) == 1 and isinstance(items[0], (list, tuple)):
-            inner = list(items[0])
-            if len(inner) == 1:
-                return normalize_readback(inner[0])
-            return [normalize_readback(item) for item in inner]
-        if len(items) == 1:
-            return normalize_readback(items[0])
-        return [normalize_readback(item) for item in items]
-    return value
+def _render_spec(renderer):
+    current = registry.get_registry()
+    if not current.has_capability(renderer, "render"):
+        raise BuildError("unsupported renderer: %r" % (renderer,))
+    return current.spec(renderer)
 
 
-def readback_attrs(cmds, node, attrs):
-    out = {}
-    for attr in attrs:
-        plug = "%s.%s" % (node, attr)
-        if not cmds.objExists(plug):
-            out[attr] = None
-            continue
-        try:
-            out[attr] = normalize_readback(cmds.getAttr(plug))
-        except Exception as exc:
-            out[attr] = {"read_error": repr(exc)}
-    return out
-
-
-def values_match(requested, actual):
-    if isinstance(requested, bool):
-        if isinstance(actual, bool):
-            return actual == requested
-        if isinstance(actual, (int, float)) and not isinstance(actual, bool):
-            value = float(actual)
-            return value in (0.0, 1.0) and bool(int(value)) == requested
-        return False
-    if isinstance(requested, str):
-        return isinstance(actual, str) and actual == requested
-    if isinstance(requested, (int, float)) and not isinstance(requested, bool):
-        if isinstance(actual, bool) or not isinstance(actual, (int, float)):
-            return False
-        return math.isclose(float(requested), float(actual),
-                            rel_tol=1e-5, abs_tol=1e-6)
-    if isinstance(requested, (list, tuple)):
-        if not isinstance(actual, (list, tuple)) or len(actual) != len(requested):
-            return False
-        return all(values_match(a, b) for a, b in zip(requested, actual))
-    return False
-
-
-def set_optional(cmds, node, attr, value):
-    plug = "%s.%s" % (node, attr)
-    if not cmds.objExists(plug):
-        return False
-    if isinstance(value, str):
-        cmds.setAttr(plug, value, type="string")
-    elif isinstance(value, bool):
-        cmds.setAttr(plug, value)
-    elif isinstance(value, (list, tuple)):
-        if len(value) == 3:
-            cmds.setAttr(plug, value[0], value[1], value[2], type="double3")
-        else:
-            cmds.setAttr(plug, *[float(item) for item in value])
-    else:
-        cmds.setAttr(plug, value)
-    return True
-
-
-def set_value(cmds, plug, value):
-    if not cmds.objExists(plug):
-        raise BuildError("missing Maya attribute: %s" % plug)
-    if isinstance(value, bool):
-        cmds.setAttr(plug, value)
-    elif isinstance(value, str):
-        cmds.setAttr(plug, value, type="string")
-    elif isinstance(value, (list, tuple)):
-        values = list(value)
-        if len(values) == 3:
-            cmds.setAttr(plug, values[0], values[1], values[2], type="double3")
-        elif len(values) == 2:
-            cmds.setAttr(plug, values[0], values[1], type="double2")
-        elif len(values) == 4:
-            try:
-                cmds.setAttr(plug, values[0], values[1], values[2], values[3])
-            except Exception as exc:
-                raise BuildError(
-                    "cannot set 4-tuple attribute %s: %r" % (plug, exc)) from exc
-        else:
-            cmds.setAttr(plug, *values)
-    else:
-        cmds.setAttr(plug, value)
+def _adapter(renderer):
+    try:
+        return registry.get_registry().adapter(renderer)
+    except registry.RegistryError as exc:
+        raise BuildError(str(exc)) from exc
 
 
 def connect_required(cmds, src_plug, dst_plug, label):
@@ -201,8 +136,9 @@ def connect_required(cmds, src_plug, dst_plug, label):
 
 def validate_project(args):
     """Pure preflight; runs before Maya initialization and before any writes."""
-    if args.renderer not in RENDERERS:
+    if not registry.get_registry().has_capability(args.renderer, "render"):
         raise BuildError("unsupported renderer: %r" % (args.renderer,))
+    _adapter(args.renderer)
     out_dir = ensure_allowed_output_path(args.out_dir)
     app_dir = os.environ.get("MAYA_APP_DIR")
     if not app_dir or not os.path.isdir(app_dir):
@@ -242,7 +178,14 @@ def validate_project(args):
         if path.exists():
             raise BuildError(
                 "refusing to overwrite existing %s file: %s" % (label, path))
-    cases = validate_cases(load_json_strict(cases_path), renderer=args.renderer)
+    loaded_cases = load_json_strict(cases_path)
+    cases = validate_cases(loaded_cases, renderer=args.renderer)
+    try:
+        configured_cases_path = bundled_cases_path(args.renderer).resolve()
+    except SpecError:
+        configured_cases_path = None
+    if configured_cases_path is not None and cases_path == configured_cases_path:
+        cases = validate_configured_cases(args.renderer, loaded_cases)
     patch_meta = validate_texture_meta(load_json_strict(texture_meta_path))
     layout = build_layout(
         args.renderer, cases, args.tile_width, args.tile_height, patch_meta,
@@ -266,7 +209,7 @@ def validate_project(args):
 
 
 def load_plugin(cmds, renderer, plugin_path=None):
-    plugin = RENDERER_SPECS[renderer]["plugin"]
+    plugin = _render_spec(renderer)["plugin"]
     info = {"requested_name": plugin, "renderer": renderer}
     try:
         already = bool(cmds.pluginInfo(plugin, query=True, loaded=True))
@@ -345,326 +288,51 @@ def configure_color_management(cmds):
 
 
 def configure_redshift(cmds, mel):
-    if not cmds.objExists("redshiftOptions"):
-        try:
-            mel.eval('createNode -shared -n "redshiftOptions" RedshiftOptions')
-        except Exception:
-            cmds.createNode("RedshiftOptions", name="redshiftOptions", shared=True)
-    opts = "redshiftOptions"
-    settings = {
-        "imageFormat": 1,
-        "exrBits": 32,
-        "exrCompression": 4,
-        "exrIsTiled": 0,
-        "exrForceMultilayer": False,
-        "exrMultipart": False,
-        "autocrop": False,
-        "noSaveImage": False,
-        "denoisingEnabled": False,
-        "denoisingEnabledLive": False,
-        "progressiveRenderingEnabled": False,
-        "applyColorManagementToHdrFiles": False,
-        "applyColorManagementToLdrFiles": False,
-        "applyColorManagementToMaya": False,
-        "applyPostEffectsToHdrFiles": False,
-        "applyPostEffectsToLdrFiles": False,
-        "applyPostEffectsToMaya": False,
-        "applyTonemappingToHdrFiles": False,
-        "applyTonemappingToLdrFiles": False,
-        "applyTonemappingToMaya": False,
-        "gammaCorrectColorInputs": False,
-        "gammaCorrectColorAttributes": 0,
-        "quantizeTo8BitAndDither": False,
-        "fileGammaMode": 0,
-        "fileGammaValue": 1.0,
-        "useOcioFileRules": False,
-        "abortOnLicenseFail": True,
-        "logLevel": 2,
-    }
-    written = {}
-    missing = []
-    for attr, value in settings.items():
-        if set_optional(cmds, opts, attr, value):
-            written[attr] = value
-        else:
-            missing.append(attr)
-    if "abortOnLicenseFail" in missing:
-        raise BuildError("redshiftOptions missing required abortOnLicenseFail")
-    set_optional(cmds, "defaultRenderGlobals", "colorProfileEnabled", False)
-    set_optional(cmds, "defaultRenderGlobals", "imfkey", "exr")
-    cmds.setAttr("defaultRenderGlobals.currentRenderer", "redshift", type="string")
-    cmds.setAttr("defaultRenderGlobals.imageFormat", 51)
-    cmds.setAttr("defaultRenderGlobals.imfPluginKey", "exr", type="string")
-    settings_readback = readback_attrs(cmds, opts, sorted(written))
-    if not values_match(True, settings_readback.get("abortOnLicenseFail")):
-        raise BuildError("Redshift abortOnLicenseFail readback is not TRUE: %r"
-                         % (settings_readback.get("abortOnLicenseFail"),))
-    return {
-        "written_settings": written,
-        "missing_optional_settings": missing,
-        "settings_readback": settings_readback,
-        "default_render_globals": readback_attrs(
-            cmds, "defaultRenderGlobals",
-            ["currentRenderer", "imageFormat", "imfPluginKey", "imfkey",
-             "colorProfileEnabled"]),
-    }
+    """Compatibility wrapper around the Redshift Maya adapter."""
+    return _adapter("redshift").configure_renderer(cmds, mel, None, None)
 
 
 def configure_vray(cmds, mel, width, height):
-    if not cmds.objExists("vraySettings"):
-        mel.eval("vrayCreateVRaySettingsNode()")
-    vs = "vraySettings"
-    settings = {
-        "imageFormatStr": "exr",
-        "imgOpt_exr_bitsPerChannel": 32,
-        "width": width,
-        "height": height,
-        "cmap_type": 0,
-        "cmap_darkMult": 1.0,
-        "cmap_brightMult": 1.0,
-        "cmap_gamma": 1.0,
-        "cmap_adaptationOnly": 0,
-        "cmap_subpixelMapping": False,
-        "cmap_clampOutput": False,
-        "cmap_affectBackground": False,
-        "cam_autoExposure": False,
-        "globopt_ray_maxIntens_on": False,
-        "useFixedSampler": True,
-        "fixedSubdivs": 1,
-        "rtv_denoise": False,
-        "imgOpt_exr_compression": 3,
-        "imgOpt_exr_autoDataWindow": 0,
-        "imgOpt_exr_multiPart": False,
-    }
-    written = {}
-    missing = []
-    for attr, value in settings.items():
-        if set_optional(cmds, vs, attr, value):
-            written[attr] = value
-        else:
-            missing.append(attr)
-    cmds.setAttr("defaultRenderGlobals.currentRenderer", "vray", type="string")
-    cmds.setAttr("defaultRenderGlobals.imageFormat", 40)
-    cmds.setAttr("defaultRenderGlobals.imfPluginKey", "exr", type="string")
-    set_optional(cmds, "defaultRenderGlobals", "imfkey", "exr")
-    set_optional(cmds, "defaultRenderGlobals", "colorProfileEnabled", False)
-    return {
-        "written_settings": written,
-        "missing_optional_settings": missing,
-        "settings_readback": readback_attrs(cmds, vs, sorted(written)),
-        "default_render_globals": readback_attrs(
-            cmds, "defaultRenderGlobals",
-            ["currentRenderer", "imageFormat", "imfPluginKey", "imfkey",
-             "colorProfileEnabled"]),
-    }
+    """Compatibility wrapper around the V-Ray Maya adapter."""
+    return _adapter("vray").configure_renderer(cmds, mel, width, height)
 
 
 def disconnect_arnold_imagers(cmds):
-    imager_attr = "defaultArnoldRenderOptions.imagers"
-    if not cmds.objExists(imager_attr):
-        raise BuildError("missing %s after mtoa.core.createOptions" % imager_attr)
-    before = cmds.listConnections(
-        imager_attr, source=True, destination=True, plugs=True,
-        connections=True) or []
-    disconnected = []
-    for left, right in zip(before[0::2], before[1::2]):
-        if left.startswith(imager_attr):
-            cmds.disconnectAttr(right, left)
-            disconnected.append([right, left])
-        elif right.startswith(imager_attr):
-            cmds.disconnectAttr(left, right)
-            disconnected.append([left, right])
-    after = cmds.listConnections(
-        imager_attr, source=True, destination=True, plugs=True,
-        connections=True) or []
-    if after:
-        raise BuildError("Arnold imagers still connected after disconnect: %r" % (after,))
-    return {
-        "attr": imager_attr,
-        "connections_before": before,
-        "disconnected": disconnected,
-        "connections_after": after,
-    }
+    """Compatibility wrapper around the Arnold Maya adapter."""
+    return _adapter("arnold").disconnect_imagers(cmds)
 
 
 def configure_arnold(cmds):
-    opts = "defaultArnoldRenderOptions"
-    driver = "defaultArnoldDriver"
-    if not cmds.objExists(opts):
-        raise BuildError("missing %s after mtoa.core.createOptions" % opts)
-    if not cmds.objExists(driver):
-        raise BuildError("missing %s after mtoa.core.createOptions" % driver)
-    opts_settings = {
-        "AASamples": 1,
-        "GIDiffuseSamples": 0,
-        "GISpecularSamples": 0,
-        "GITransmissionSamples": 0,
-        "abortOnLicenseFail": True,
-    }
-    driver_settings = {
-        "aiTranslator": "exr",
-        "halfPrecision": False,
-        "colorManagement": 0,
-    }
-    written = {}
-    missing = []
-    for key, value in opts_settings.items():
-        if set_optional(cmds, opts, key, value):
-            written["%s.%s" % (opts, key)] = value
-        else:
-            missing.append("%s.%s" % (opts, key))
-    for key, value in driver_settings.items():
-        if set_optional(cmds, driver, key, value):
-            written["%s.%s" % (driver, key)] = value
-        else:
-            missing.append("%s.%s" % (driver, key))
-    if "%s.abortOnLicenseFail" % opts in missing:
-        raise BuildError("Arnold options missing required abortOnLicenseFail")
-    if "%s.aiTranslator" % driver in missing or "%s.halfPrecision" % driver in missing:
-        raise BuildError("Arnold driver missing required EXR translator/precision attrs")
-
-    ignore_imagers_before = None
-    ignore_imagers_after = None
-    if cmds.objExists(opts + ".ignoreImagers"):
-        ignore_imagers_before = normalize_readback(cmds.getAttr(opts + ".ignoreImagers"))
-        cmds.setAttr(opts + ".ignoreImagers", True)
-        ignore_imagers_after = normalize_readback(cmds.getAttr(opts + ".ignoreImagers"))
-        if not values_match(True, ignore_imagers_after):
-            raise BuildError("Arnold ignoreImagers readback is not TRUE: %r"
-                             % (ignore_imagers_after,))
-        written["%s.ignoreImagers" % opts] = True
-
-    opts_attrs = list(cmds.listAttr(opts) or [])
-    imager_switch_names = sorted({
-        attr.split("[")[0] for attr in opts_attrs
-        if "imager" in attr.split("[")[0].lower()
-    })
-    for name in imager_switch_names:
-        if name.lower() in ("enableimagers", "useimagers", "enableimager"):
-            if set_optional(cmds, opts, name, False):
-                written["%s.%s" % (opts, name)] = False
-
-    skip_values = {}
-    for name in ("skipLicenseCheck", "skip_license_check"):
-        plug = "%s.%s" % (opts, name)
-        if cmds.objExists(plug):
-            skip_values[name] = normalize_readback(cmds.getAttr(plug))
-            if skip_values[name]:
-                raise BuildError(
-                    "license check skip attribute is enabled in scene: %s=%r; "
-                    "refusing to build render path" % (plug, skip_values[name]))
-
-    cmds.setAttr("defaultRenderGlobals.currentRenderer", "arnold", type="string")
-    cmds.setAttr("defaultRenderGlobals.imageFormat", 40)
-    cmds.setAttr("defaultRenderGlobals.imfPluginKey", "exr", type="string")
-    set_optional(cmds, "defaultRenderGlobals", "imfkey", "exr")
-    set_optional(cmds, "defaultRenderGlobals", "colorProfileEnabled", False)
-    readback = {}
-    for key in opts_settings:
-        readback.update(readback_attrs(cmds, opts, [key]))
-    for key in driver_settings:
-        readback.update(readback_attrs(cmds, driver, [key]))
-    if not values_match(True, readback.get("abortOnLicenseFail")):
-        raise BuildError("Arnold abortOnLicenseFail readback is not TRUE: %r"
-                         % (readback.get("abortOnLicenseFail"),))
-    if not values_match("exr", readback.get("aiTranslator")):
-        raise BuildError("Arnold driver aiTranslator readback mismatch: %r"
-                         % (readback.get("aiTranslator"),))
-    if not values_match(False, readback.get("halfPrecision")):
-        raise BuildError("Arnold driver halfPrecision readback mismatch: %r"
-                         % (readback.get("halfPrecision"),))
-    if cmds.objExists(driver + ".colorManagement"):
-        if not values_match(0, readback.get("colorManagement")):
-            raise BuildError("Arnold driver colorManagement must be Raw(0): %r"
-                             % (readback.get("colorManagement"),))
-    return {
-        "written_settings": written,
-        "missing_optional_settings": missing,
-        "settings_readback": readback,
-        "imager_attr_names": imager_switch_names,
-        "ignoreImagers_before": ignore_imagers_before,
-        "ignoreImagers_after": ignore_imagers_after,
-        "license_guard": {
-            "abortOnLicenseFail": readback.get("abortOnLicenseFail"),
-            "skip_license_values": skip_values,
-            "note": "read-only guard; skip attributes are never enabled",
-        },
-        "default_render_globals": readback_attrs(
-            cmds, "defaultRenderGlobals",
-            ["currentRenderer", "imageFormat", "imfPluginKey", "imfkey",
-             "colorProfileEnabled"]),
-    }
+    """Compatibility wrapper around the Arnold Maya adapter."""
+    return _adapter("arnold").configure_renderer(cmds, None, None, None)
 
 
 def create_unlit_material(cmds, renderer, key):
-    if renderer == "vray":
-        mat = cmds.shadingNode(
-            "VRayLightMtl", asShader=True, name="cc_%s_lightmtl" % key)
-        params = {
-            "colorMode": 0,
-            "directIllum": False,
-            "compensateCameraExposure": False,
-            "multiplyColorByOpacity": False,
-            "colorMultiplier": 1.0,
-            "opacity": (1.0, 1.0, 1.0),
-        }
-        for attr, value in params.items():
-            plug = "%s.%s" % (mat, attr)
-            if not cmds.objExists(plug):
-                raise BuildError("VRayLightMtl missing %s" % attr)
-            set_value(cmds, plug, value)
-        readback = readback_attrs(cmds, mat, sorted(params))
-        for attr, value in params.items():
-            if not values_match(value, readback.get(attr)):
-                raise BuildError(
-                    "VRayLightMtl %s readback mismatch: requested=%r actual=%r"
-                    % (attr, value, readback.get(attr)))
-        return mat, "color", "outColor", readback
-    if renderer == "arnold":
-        mat = cmds.shadingNode("aiFlat", asShader=True, name="cc_%s_flat" % key)
-        for plug in (mat + ".color", mat + ".outColor"):
-            if not cmds.objExists(plug):
-                raise BuildError("aiFlat missing expected plug: %s" % plug)
-        readback = readback_attrs(cmds, mat, ["color", "outColor"])
-        return mat, "color", "outColor", readback
-    mat = cmds.shadingNode(
-        "RedshiftMaterial", asShader=True, name="cc_%s_unlit" % key)
-    params = {
-        "diffuse_weight": 0.0,
-        "refl_weight": 0.0,
-        "refr_weight": 0.0,
-        "transl_weight": 0.0,
-        "sheen_weight": 0.0,
-        "coat_weight": 0.0,
-        "emission_weight": 1.0,
-    }
-    for attr, value in params.items():
-        plug = "%s.%s" % (mat, attr)
+    """Create the configured unlit material via the renderer adapter."""
+    return _adapter(renderer).create_material(cmds, key, _render_spec(renderer))
+
+
+def configure_frame_naming(cmds):
+    """Set and verify frame-extension naming shared by the three renderers."""
+    written = {}
+    for attr, expected in FRAME_NAMING_GLOBALS:
+        plug = "defaultRenderGlobals.%s" % attr
         if not cmds.objExists(plug):
-            raise BuildError("RedshiftMaterial missing %s" % attr)
-        set_value(cmds, plug, value)
-    optional = {
-        "overall_color": (1.0, 1.0, 1.0),
-        "overallAffectsEmission": False,
-        "opacity_color": (1.0, 1.0, 1.0),
-        "shadow_opacity": 0.0,
-    }
-    written_optional = []
-    for attr, value in optional.items():
-        if set_optional(cmds, mat, attr, value):
-            written_optional.append(attr)
-    readback = readback_attrs(cmds, mat, sorted(params))
-    for attr, value in params.items():
-        if not values_match(value, readback.get(attr)):
             raise BuildError(
-                "RedshiftMaterial %s readback mismatch: requested=%r actual=%r"
-                % (attr, value, readback.get(attr)))
-    readback["optional_written"] = written_optional
-    return mat, "emission_color", "outColor", readback
+                "defaultRenderGlobals missing required frame naming attribute: %s"
+                % plug)
+        set_optional(cmds, "defaultRenderGlobals", attr, expected)
+        actual = normalize_readback(cmds.getAttr(plug))
+        if not values_match(expected, actual):
+            raise BuildError(
+                "defaultRenderGlobals.%s readback mismatch: expected=%r actual=%r"
+                % (attr, expected, actual))
+        written[attr] = actual
+    return written
 
 
 def create_cc_node(cmds, renderer, key, attrs):
-    spec = RENDERER_SPECS[renderer]
+    spec = _render_spec(renderer)
     node_type = spec["cc_node"]
     cc = cmds.shadingNode(
         node_type, asUtility=True, name="cc_%s_cc" % key)
@@ -747,6 +415,8 @@ def build_scene_maya(project, report):
         grid_rows = resolution["grid_rows"]
         atlas_w = resolution["width"]
         atlas_h = resolution["height"]
+        spec = _render_spec(renderer)
+        adapter = _adapter(renderer)
 
         plugin_info = load_plugin(cmds, renderer, project["plugin_path"])
         report["plugin"] = plugin_info
@@ -766,19 +436,10 @@ def build_scene_maya(project, report):
         color_management = configure_color_management(cmds)
         report["color_management"] = color_management
 
-        arnold_imagers = None
-        if renderer == "arnold":
-            try:
-                import mtoa.core
-            except Exception as exc:
-                raise BuildError(
-                    "cannot import mtoa.core for Arnold options: %r" % (exc,)) from exc
-            try:
-                mtoa.core.createOptions()
-            except Exception as exc:
-                raise BuildError("mtoa.core.createOptions failed: %r" % (exc,)) from exc
-            arnold_imagers = disconnect_arnold_imagers(cmds)
-        report["arnold_imagers"] = arnold_imagers
+        report["arnold_imagers"] = None
+        prepare = getattr(adapter, "prepare_scene", None)
+        if callable(prepare):
+            prepare(cmds, mel, report)
 
         file_node = cmds.shadingNode("file", asTexture=True, name="cc_texture")
         texture_posix = project["texture_path"].as_posix()
@@ -856,8 +517,8 @@ def build_scene_maya(project, report):
                 renderable=True, noSurfaceShader=True, empty=True,
                 name="cc_sg_%03d" % index)
             cmds.sets(plane, edit=True, forceElement=sg)
-            mat, mat_input, mat_output, mat_readback = create_unlit_material(
-                cmds, renderer, key)
+            mat, mat_input, mat_output, mat_readback = adapter.create_material(
+                cmds, key, spec)
             use_cc = not bool(tile["bypass"])
             cc_info = None
             if use_cc:
@@ -932,19 +593,18 @@ def build_scene_maya(project, report):
                         (project["tag"] + "_raw")).as_posix()
         (project["out_dir"] / "render").mkdir(parents=True, exist_ok=True)
         set_optional(cmds, "defaultRenderGlobals", "imageFilePrefix", prefix_posix)
-        if renderer == "vray":
-            renderer_settings = configure_vray(cmds, mel, atlas_w, atlas_h)
-        elif renderer == "redshift":
-            renderer_settings = configure_redshift(cmds, mel)
-        else:
-            renderer_settings = configure_arnold(cmds)
+        renderer_settings = adapter.configure_renderer(
+            cmds, mel, atlas_w, atlas_h)
         report["renderer_settings"] = renderer_settings
+        report["frame_naming"] = configure_frame_naming(cmds)
+        guard = getattr(adapter, "license_guard", None)
+        if callable(guard):
+            abort_on_license_fail = guard(renderer_settings)
+        else:
+            abort_on_license_fail = renderer_settings.get(
+                "settings_readback", {}).get("abortOnLicenseFail")
         report["license_guard"] = {
-            "abortOnLicenseFail": report.get("renderer_settings", {}).get(
-                "license_guard", {}).get("abortOnLicenseFail")
-            if renderer == "arnold" else
-            report.get("renderer_settings", {}).get("settings_readback", {}).get(
-                "abortOnLicenseFail"),
+            "abortOnLicenseFail": abort_on_license_fail,
             "note": "abortOnLicenseFail must be TRUE; no license checks disabled",
         }
 
@@ -1032,7 +692,7 @@ def build_parser():
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--renderer", required=True, choices=RENDERERS)
+    parser.add_argument("--renderer", required=True, choices=renderer_ids())
     parser.add_argument("--cases", required=True,
                         help="explicit cases JSON file (read-only)")
     parser.add_argument("--texture", required=True,

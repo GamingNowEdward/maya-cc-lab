@@ -1,5 +1,7 @@
 # 原始线性 RGB 评分与离线复算说明
 
+[English](SCORING.md) | [简体中文](SCORING_zh.md)
+
 ## 范围
 
 `cc_lab.score` 与 `cc_lab.replay` 使用 Python 3.10+ 标准库实现，不导入 product 代码，不执行旧研究脚本，不写归档或源码树。`score` 对任意两份场景线性（scene-linear）RGB 采样均值做逐通道误差评分；`replay` 从只读归档的原始 `cells` 中复算生产链接在 24 色卡与 400 样本常规集上的指标，并与参考 CSV 对照。官方评分口径是未取整、未裁剪、未减去 bypass 的原始 RGB 值：逐通道绝对误差的 MaxAE `<= 0.05` 为通过（含等号）。
@@ -49,7 +51,7 @@ UTF-8 JSON（允许 BOM），严格解析：拒绝重复键、`NaN`/`Infinity` �
 
 `replay` 只读归档根目录，默认 `.local/archive`，要求以下文件存在且结构严格：
 
-1. `campaign/manifest.json`、`arncampaign/manifest.json`、`closing/manifest.json`：JSON 数组，每项包含字符串 `path`、`tag`、`renderer`、`dataset`、`group`、`status`。所有清单路径全局去重；只有 `group == "production"` 且 `status` 为 `accepted` 或 `clean`、且数据集属于本次两个目标集的条目参与原始文件读取。缺失、结构错误、重复路径、未知 renderer 直接失败。
+1. `campaign/manifest.json`、`arncampaign/manifest.json`、`closing/manifest.json`：JSON 数组，每项包含字符串 `path`、`tag`、`renderer`、`dataset`、`group`、`status`。所有清单路径全局去重；只有 `group == "production"` 且 `status` 为 `accepted` 或 `clean`、且数据集属于本次两个目标集的条目参与原始文件读取。缺失、结构错误、重复路径、未知 renderer 直接失败。可接受的渲染器 ID 由渲染器注册表的 `replay` 能力查询；默认配置保留三个历史 ID `arnold`、`redshift`、`vray`。
 2. 归档内 `rescore/out/link_dataset_metrics.csv`：仅使用 `source_group == "production"`、`link_variant == "production"`、`source_plan_status == "planned_ok"` 的 `colorchecker`（24 样本）与 `validation_regular`（400 样本）行。校验每行 `direction == source_renderer->target_renderer`、`issue_reasons` 为空、`eval_status == "ok"`、阈值 `0.05`、样本/通道数一致、计数范围与有限数值合法；每个链接必须同时具备两个数据集且元数据一致，同一链接同一数据集不得重复。`source_files_json` / `target_files_json` 必须各含恰好一个文件对象，提供 `path` 与 64 位十六进制 `sha256`，且同一路径的引用信息不得冲突。
 3. 原始文件：从清单路径解析到归档内实际文件。路径前缀归一化仅在归档内部进行：拒绝绝对路径、空段、`.`、`..`、驱动器盘符及越界路径；依次去掉开头路径段，取首个在归档内存在且为普通文件的相对后缀。不硬编码历史项目前缀或本机绝对路径。校验 CSV 引用路径确实对应通过的 production 清单条目且 renderer/dataset 一致；校验原始文件字节 SHA-256 与 CSV 一致；校验原始 JSON 的 `renderer`、`dataset_name`、`tag` 与清单条目一致；校验 `all_finite` 与每个 cell 的 `finite`、`nan_count`、`inf_count` 标记及 `mean_rgb` 三通道为有限实数。重复清单路径、重复规范化文件、重复已接受 case、重复样本或缺失必需 case 均失败。文件按清单顺序逐文件顺序读取，只保留必需 case 的采样均值，其余大对象在读完后释放，不一次性加载全部归档。
 

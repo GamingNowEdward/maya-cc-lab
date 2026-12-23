@@ -14,7 +14,8 @@ import os
 import re
 from pathlib import Path
 
-RENDERERS = ("arnold", "redshift", "vray")
+from cc_lab import registry
+
 DEFAULT_TILE_WIDTH = 256
 DEFAULT_TILE_HEIGHT = 160
 MAX_ATLAS_DIM = 8192
@@ -28,101 +29,31 @@ CELLS_SCHEMA = "maya_cc_render_cells_v1"
 SYNTHETIC_META_SCHEMA = "synthetic_cc24_v1"
 BUILD_REPORT_SCHEMA = "maya_cc_render_build_report_v1"
 
-# Native adapter settings distilled from the read-only historical research.
-# Order in neutral/probe dicts is the write order: mode switches come first.
-RENDERER_SPECS = {
-    "arnold": {
-        "cc_node": "aiColorCorrect",
-        "material_node": "aiFlat",
-        "plugin": "mtoa",
-        "cc_input": "input",
-        "cc_output": "outColor",
-        "material_input": "color",
-        "material_output": "outColor",
-        "mode_priority": (),
-        "neutral": {
-            "multiply": [1.0, 1.0, 1.0],
-            "exposure": 0.0,
-            "add": [0.0, 0.0, 0.0],
-            "gamma": 1.0,
-            "contrast": 1.0,
-            "contrastPivot": 0.18,
-            "saturation": 1.0,
-            "hueShift": 0.0,
-        },
-        "probe": {
-            "saturation": 0.7,
-            "exposure": 1.0,
-        },
-        "matched_semantics": (
-            "saturation=0.7 and exposure=+1 EV (2x linear gain = L2); "
-            "plain aiColorCorrect, no compensation nodes"
-        ),
-    },
-    "redshift": {
-        "cc_node": "RedshiftColorCorrection",
-        "material_node": "RedshiftMaterial",
-        "plugin": "redshift4maya",
-        "cc_input": "input",
-        "cc_output": "outColor",
-        "material_input": "emission_color",
-        "material_output": "outColor",
-        "mode_priority": ("xsiMode", "updatedMode"),
-        "neutral": {
-            "xsiMode": False,
-            "updatedMode": True,
-            "level": 1.0,
-            "gamma": 1.0,
-            "contrast": 0.5,
-            "saturation": 1.0,
-            "hue": 0.0,
-        },
-        "probe": {
-            "xsiMode": False,
-            "updatedMode": True,
-            "level": 2.0,
-            "gamma": 1.0,
-            "contrast": 0.5,
-            "saturation": 0.7,
-            "hue": 0.0,
-        },
-        "matched_semantics": (
-            "xsiMode=false, updatedMode=true first; level=2.0 (L2) and "
-            "saturation=0.7 (S=.7); plain RedshiftColorCorrection"
-        ),
-    },
-    "vray": {
-        "cc_node": "VRayColorCorrection",
-        "material_node": "VRayLightMtl",
-        "plugin": "vrayformaya",
-        "cc_input": "texture_map",
-        "cc_output": "outColor",
-        "material_input": "color",
-        "material_output": "outColor",
-        "mode_priority": ("lightness_mode", "adv_exposure_mode"),
-        "neutral": {
-            "lightness_mode": 1,
-            "adv_exposure_mode": 0,
-            "adv_brightness": 1.0,
-            "saturation": 0.0,
-        },
-        "probe": {
-            "lightness_mode": 1,
-            "adv_exposure_mode": 0,
-            "adv_brightness": 2.0,
-            "saturation": -0.3,
-        },
-        "matched_semantics": (
-            "lightness_mode=1, adv_exposure_mode=0 first; advanced gain "
-            "adv_brightness=2.0 (L2) and saturation=-0.3 (V-Ray offset, "
-            "S=.7); plain VRayColorCorrection"
-        ),
-    },
-}
+# Runtime-facing defaults populated from the renderer configuration registry.
+# Functions below query the registry on each call so local configuration
+# overrides (CC_LAB_RENDERERS_CONFIG) are honored by fresh processes.
+_DEFAULT_REGISTRY = registry.get_registry()
+RENDERERS = _DEFAULT_REGISTRY.render_ids()
+RENDERER_SPECS = _DEFAULT_REGISTRY.render_specs()
 
 
 class SpecError(ValueError):
     """Invalid input, metadata or layout."""
+
+
+def _registry():
+    return registry.get_registry()
+
+
+def renderer_ids():
+    return _registry().render_ids()
+
+
+def _renderer_spec(renderer):
+    current = _registry()
+    if not current.has_capability(renderer, "render"):
+        raise SpecError("unsupported renderer: %r" % (renderer,))
+    return current.spec(renderer)
 
 
 def load_json_strict(path):
@@ -185,7 +116,7 @@ def validate_native_value(value, where):
 
 
 def validate_cases(doc, renderer=None):
-    if renderer is not None and renderer not in RENDERERS:
+    if renderer is not None and not _registry().has_capability(renderer, "render"):
         raise SpecError("unsupported renderer: %r" % (renderer,))
     if not isinstance(doc, list) or not doc:
         raise SpecError("cases JSON must be a non-empty ordered list")
@@ -228,7 +159,7 @@ def validate_cases(doc, renderer=None):
 
 def ordered_attrs(renderer, attrs):
     """Return (attr, value) pairs with mode switches first, rest in input order."""
-    spec = RENDERER_SPECS[renderer]
+    spec = _renderer_spec(renderer)
     priority = list(spec["mode_priority"])
     names = [name for name in priority if name in attrs]
     names += [name for name in attrs if name not in names]
@@ -236,14 +167,82 @@ def ordered_attrs(renderer, attrs):
 
 
 def cases_for_renderer(renderer):
-    if renderer not in RENDERERS:
-        raise SpecError("unsupported renderer: %r" % (renderer,))
-    spec = RENDERER_SPECS[renderer]
-    return [
-        {"id": "bypass", "bypass": True},
-        {"id": "neutral", "attrs": copy.deepcopy(spec["neutral"])},
-        {"id": "sat_0p7_level_2", "attrs": copy.deepcopy(spec["probe"])},
-    ]
+    spec = _renderer_spec(renderer)
+    cases = []
+    for item in spec["experiment"]["cases"]:
+        kind = item["kind"]
+        if kind == "bypass":
+            cases.append({"id": item["id"], "bypass": True})
+        elif kind == "neutral":
+            cases.append({
+                "id": item["id"],
+                "attrs": copy.deepcopy(spec["neutral"]),
+            })
+        else:
+            cases.append({
+                "id": item["id"],
+                "attrs": copy.deepcopy(spec["probe"]),
+            })
+    return cases
+
+
+def _native_values_equal(a, b):
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if (isinstance(a, (int, float)) and isinstance(b, (int, float))
+            and not isinstance(a, bool) and not isinstance(b, bool)):
+        return float(a) == float(b)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(
+            _native_values_equal(x, y) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
+
+
+def validate_configured_cases(renderer, cases):
+    """Validate cases file content against renderer config (normalized drift check)."""
+    actual = validate_cases(cases, renderer=renderer)
+    expected = cases_for_renderer(renderer)
+    if len(expected) != len(actual):
+        raise SpecError(
+            "configured cases drift from cases_file for renderer %r: "
+            "case count config=%d cases_file=%d" % (
+                renderer, len(expected), len(actual)))
+    expected_ids = [case["id"] for case in expected]
+    actual_ids = [case["id"] for case in actual]
+    if expected_ids != actual_ids:
+        raise SpecError(
+            "configured cases drift from cases_file for renderer %r: "
+            "case id/order mismatch config=%r cases_file=%r" % (
+                renderer, expected_ids, actual_ids))
+    for exp, act in zip(expected, actual):
+        case_id = exp["id"]
+        exp_bypass = bool(exp.get("bypass", False))
+        act_bypass = bool(act.get("bypass", False))
+        if exp_bypass != act_bypass:
+            raise SpecError(
+                "configured cases drift from cases_file for renderer %r: "
+                "case %r bypass mismatch config=%r cases_file=%r" % (
+                    renderer, case_id, exp_bypass, act_bypass))
+        exp_attrs, act_attrs = exp.get("attrs"), act.get("attrs")
+        if (exp_attrs is None) != (act_attrs is None):
+            raise SpecError(
+                "configured cases drift from cases_file for renderer %r: "
+                "case %r attrs/control mismatch config=%r cases_file=%r" % (
+                    renderer, case_id, exp_attrs, act_attrs))
+        if exp_attrs is not None:
+            if set(exp_attrs) != set(act_attrs):
+                raise SpecError(
+                    "configured cases drift from cases_file for renderer %r: "
+                    "case %r attrs keys mismatch config=%r cases_file=%r" % (
+                        renderer, case_id, sorted(exp_attrs), sorted(act_attrs)))
+            for key in sorted(exp_attrs):
+                if not _native_values_equal(exp_attrs[key], act_attrs[key]):
+                    raise SpecError(
+                        "configured cases drift from cases_file for renderer %r: "
+                        "case %r attr %r mismatch config=%r cases_file=%r" % (
+                            renderer, case_id, key, exp_attrs[key],
+                            act_attrs[key]))
+    return actual
 
 
 def validate_texture_meta(meta, require_colors=False):
@@ -295,8 +294,9 @@ def validate_layout(meta):
     if meta.get("schema") != LAYOUT_SCHEMA:
         raise SpecError("layout schema must be %s" % LAYOUT_SCHEMA)
     renderer = meta.get("renderer")
-    if renderer not in RENDERERS:
-        raise SpecError("layout renderer must be one of %r" % (RENDERERS,))
+    if not _registry().has_capability(renderer, "render"):
+        raise SpecError("layout renderer must be one of %r" % (
+            _registry().render_ids(),))
     resolution = meta.get("resolution")
     if not isinstance(resolution, dict):
         raise SpecError("layout resolution must be an object")
@@ -435,9 +435,7 @@ def choose_grid(count, tile_w, tile_h, max_dim=MAX_ATLAS_DIM):
 
 def build_layout(renderer, cases, tile_w, tile_h, patch_meta, tag=None,
                  texture_name="synthetic_cc24.exr", scene_name="scene.ma"):
-    if renderer not in RENDERERS:
-        raise SpecError("unsupported renderer: %r" % (renderer,))
-    spec = RENDERER_SPECS[renderer]
+    spec = _renderer_spec(renderer)
     cases = validate_cases(cases, renderer=renderer)
     grid_meta = validate_texture_meta(patch_meta)
     tile_w = _require_int(tile_w, "tile_width", 1)
@@ -524,13 +522,12 @@ def ensure_allowed_output_path(path, root=None):
 
 
 def bundled_data_dir():
-    return repo_root() / "data" / "render"
+    return _registry().render_data_dir()
 
 
 def bundled_cases_path(renderer):
-    if renderer not in RENDERERS:
-        raise SpecError("unsupported renderer: %r" % (renderer,))
-    return bundled_data_dir() / ("cases_%s.json" % renderer)
+    _renderer_spec(renderer)
+    return _registry().cases_path(renderer)
 
 
 def bundled_texture_meta_path():
@@ -538,7 +535,27 @@ def bundled_texture_meta_path():
 
 
 def load_bundled_cases(renderer):
-    return validate_cases(load_json_strict(bundled_cases_path(renderer)), renderer)
+    return validate_configured_cases(
+        renderer, load_json_strict(bundled_cases_path(renderer)))
+
+
+def _join_names(names):
+    if not names:
+        return "(none)"
+    if len(names) == 1:
+        return names[0]
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _describe_case(spec, case):
+    experiment_cases = spec["experiment"]["cases"]
+    by_id = {item["id"]: item for item in experiment_cases}
+    described = by_id.get(case["id"])
+    if described is None:
+        kind = "bypass" if case.get("bypass") else "probe"
+        described = next(
+            item for item in experiment_cases if item["kind"] == kind)
+    return described["role"], described["note"]
 
 
 def make_plan(renderer="all", out_dir=None, cases_override=None,
@@ -546,9 +563,19 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
               oiiotool="<path-to-oiiotool>",
               tile_width=DEFAULT_TILE_WIDTH, tile_height=DEFAULT_TILE_HEIGHT):
     """Build a deterministic zero-write dry-run plan (also usable by other tools)."""
-    selected = list(RENDERERS) if renderer == "all" else [renderer]
+    current = _registry()
+    render_ids = current.render_ids()
+    if renderer == "all":
+        if not render_ids:
+            raise SpecError(
+                "no render-capable renderers are configured; cannot plan "
+                "renderer 'all' (predict-only entries remain available through "
+                "cc_lab.models)")
+        selected = list(render_ids)
+    else:
+        selected = [renderer]
     for item in selected:
-        if item not in RENDERERS:
+        if item not in render_ids:
             raise SpecError("unsupported renderer: %r" % (item,))
     if cases_override is not None and len(selected) != 1:
         raise SpecError("custom cases can only be planned for one renderer")
@@ -556,24 +583,22 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
         load_json_strict(bundled_texture_meta_path()), require_colors=False)
     plans = []
     for item in selected:
-        spec = RENDERER_SPECS[item]
-        cases = (validate_cases(cases_override, renderer=item)
-                 if cases_override is not None else cases_for_renderer(item))
+        spec = current.spec(item)
+        if cases_override is not None:
+            cases = validate_cases(cases_override, renderer=item)
+        else:
+            load_bundled_cases(item)
+            cases = cases_for_renderer(item)
         layout = build_layout(
             item, cases, tile_width, tile_height, patch_meta)
         if out_dir is not None:
-            run_dir = out_dir if len(selected) == 1 else "%s/%s" % (out_dir, item)
+            out_text = str(out_dir).replace("\\", "/")
+            run_dir = out_text if len(selected) == 1 else "%s/%s" % (out_text, item)
         else:
             run_dir = "<out-dir>" if len(selected) == 1 else "<out-dir>/%s" % item
         detailed_cases = []
         for case in cases:
-            role = "control" if case["id"] in ("bypass", "neutral") else "probe"
-            if case.get("bypass"):
-                note = "bypass control: file.outColor -> material input; no CC node"
-            elif case["id"] == "neutral":
-                note = "neutral control: native CC node with identity parameters"
-            else:
-                note = "matched S=.7 L2 plain probe: native CC node; no helper nodes"
+            role, note = _describe_case(spec, case)
             detailed_cases.append({
                 "id": case["id"],
                 "role": role,
@@ -618,6 +643,7 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
                 ],
             },
         })
+    cc_nodes = [current.spec(rid)["cc_node"] for rid in render_ids]
     return {
         "schema": PLAN_SCHEMA,
         "dry_run": True,
@@ -628,8 +654,8 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
             "neutral": "native CC node with explicit neutral/identity attributes",
         },
         "probe_goal": (
-            "matched S=.7 L2 plain probes for aiColorCorrect, "
-            "RedshiftColorCorrection and VRayColorCorrection vs both controls"
+            "matched S=.7 L2 plain probes for %s vs both controls"
+            % _join_names(cc_nodes)
         ),
         "renderers": plans,
         "instructions": [

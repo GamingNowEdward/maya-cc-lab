@@ -1,5 +1,7 @@
 # Maya CC Lab 中文入口
 
+[English](README.md) | [简体中文](README_zh.md)
+
 本仓库是独立的三渲染器 **Color Correct 映射与实测研究仓**，覆盖：
 
 - Arnold `aiColorCorrect`
@@ -18,6 +20,7 @@
 | [SCORING_zh.md](SCORING_zh.md) | `cc_lab.score` / `cc_lab.replay` 的评分定义、阈值、CLI 与离线复核 |
 | [MODELS_zh.md](MODELS_zh.md) | 三个 CC 的可选 numpy 前向模型、公式、顺序、适用包络与预测/实测区别 |
 | [RENDERING_zh.md](RENDERING_zh.md) | `cc_lab.render` 安全离线 dry-run、合成测试网格、真实 Maya 渲染步骤与限制 |
+| [INTEGRATION_zh.md](INTEGRATION_zh.md) | 渲染器注册表配置、能力、alpha/模型/适配器注册，以及接入仅渲染或仅预测渲染器 |
 | [ARCHIVE_zh.md](ARCHIVE_zh.md) | 本地 `.local/archive/` 子集与清单校验、离线保存/迁移说明 |
 | [evidence/sources_zh.md](../evidence/sources_zh.md) | 厂商文档链接、可证伪假设与实测边界 |
 
@@ -38,26 +41,32 @@ python -B tools/export_evidence.py --archive .local/archive --out outputs/export
 - 单元测试不依赖 Maya、渲染器、网络、numpy 或 `.local/archive`；模型测试在缺少 numpy 时按测试约定跳过。
 - `cc_lab.replay --archive .local/archive` 离线重算 24 色卡与 400 常规、152 个 production `planned_ok` 唯一链接，并对照各方向总数与 104 通过/48 失败。
 - `tools/export_evidence.py` 只读 `.local/archive`，默认输出到忽略目录 `outputs/export`，不写 `data/`、源码或归档。
-- `cc_lab.render --dry-run` 是默认安全模式，仅输出合成探针与原生节点计划，不启动 Maya；真实渲染由用户显式提供 `mayapy` 与隔离 profile，见 [RENDERING_zh.md](RENDERING_zh.md)。
+- `cc_lab.render --dry-run` 是默认安全模式，仅输出合成探针与原生节点计划，不启动 Maya；真实渲染由用户显式提供 `mayapy` 与 CLI 准备的隔离 profile。本机 Maya 2024 `Maya.env` 默认复制到该 profile（`--maya-env <path>` 显式覆盖、`--no-maya-env` 禁用、保护源文件与已有 profile、内容不写入日志），后续 `Render.exe` 使用构建结果中的 `render_environment` 路径；见 [RENDERING_zh.md](RENDERING_zh.md)。
 - `cc_lab.models.predict(renderer, rgb, attrs=None, *, alpha=None)` 返回 `(N, 3)`，为可选 numpy 前向模型，仅用于模型预测，不等同于实测验收；依赖见 [requirements-models.txt](../requirements-models.txt)。
+- 渲染器规格与能力由 [config/renderers.json](../config/renderers.json) 配置驱动；注册表键/ID 必须为小写（`all` 保留）；`CC_LAB_RENDERERS_CONFIG` 可加载替代注册表。`render`、`predict`、`replay`、`evidence` 能力筛选 CLI/模型/回放/导出入口；仅预测注册表仍可预测但 all 目标规划/构建明确失败且不写文件，默认 dry-run/构建还强制校验配置用例与 `cases_file` 归一化一致（漂移在写入前失败）；见 [INTEGRATION_zh.md](INTEGRATION_zh.md) 与 [RENDERING_zh.md](RENDERING_zh.md)。
 
 ## 复现与新渲染器版本评估
 
 - compact 检出即可运行 `python -B -m unittest discover -s tests` 与 `python -B -m cc_lab.score examples/saturation.json`，不需要归档、Maya 或网络。
 - 原始渲染复核用 `python -B -m cc_lab.replay --archive .local/archive`；重建 curated 数据用 `python -B tools/export_evidence.py --archive .local/archive --out outputs/export`。两者只读归档，输出只写忽略目录，异常/缺失/非有限数据直接报错。
 - 评估新 Maya/插件版本时，用 `python -B -m cc_lab.render --dry-run` 准备合成探针；真实渲染由用户显式提供 `mayapy` 与隔离 profile；对未裁剪线性 ACEScg 原始 cells 沿用含等号 `MaxAE <= 0.05` 评分；用 `cc_lab.models` 复核模型残差与边界；复验纯 saturation、Redshift `default`/`updated`、gamma/gain 守卫、夹取和额外控制；最后经产品评审与完整像素回归决定是否改配置。详细步骤见 [RESEARCH_zh.md](RESEARCH_zh.md)；不覆盖归档、不静默放宽阈值。
+- 新渲染器 ID 通过配置加适配器或模型接入；见 [INTEGRATION_zh.md](INTEGRATION_zh.md) 与 [tests/test_registry.py](../tests/test_registry.py) 中的虚拟渲染器回归测试。
 
 ## 最小目录结构
 
 ```text
-README.md                英文总览与中文文档入口
-docs/                    中文文档（本文件为中文主入口）
+README.md                英文总览与文档入口（README_zh.md 为中文）
+docs/                    双语文档（本文件为中文主入口；README.md 为英文）
 cc_lab/                  标准库评分/回放、可选 numpy 模型、离线渲染 dry-run 工具
-data/                    curated 映射矩阵、参数兼容表、原生属性、152 条生产实测、caveats/manifest 与渲染用例
+cc_lab/render/adapters/  构建合成场景的插件特有 Maya 操作
+cc_lab/render/profile.py 隔离 Maya 2024 profile/Maya.env 复制与渲染环境辅助
+cc_lab/registry.py       渲染器注册表加载、能力查询与模型/适配器查询
+config/                  注册表 JSON 与各渲染器规格
+data/                    curated 映射矩阵、参数兼容表、原生属性、152 条生产链接、caveats/manifest 与渲染用例
 examples/saturation.json cc_lab.score 的最小输入样例
 tools/export_evidence.py 从本地历史归档可复现导出 curated 数据
-tests/                   标准 unittest 套件
-evidence/sources_zh.md   已核对厂商资料链接与证据边界
+tests/                   标准 unittest 套件（含虚拟渲染器扩展测试）
+evidence/sources_zh.md   已核对厂商资料链接与证据边界（sources.md 为英文）
 outputs/                 生成的临时/测试结果（已忽略）
 .local/archive/          仅本地的只读历史研究子集（已忽略）
 .local/archive-inventory.json  该子集的大小与 SHA-256 清单（仅本地）
@@ -75,7 +84,7 @@ outputs/                 生成的临时/测试结果（已忽略）
 
 ## 精简检出与本地历史归档
 
-- **Git 中只保留紧凑内容**：代码、文档、测试、示例和小体积 curated 数据。原始渲染图、Maya profile、日志、转储、密钥、大型二进制/归档均不入库，`.gitignore` 已做防护。
+- **Git 中只保留紧凑内容**：代码、文档、测试、示例、配置和小体积 curated 数据。原始渲染图、Maya profile、日志、转储、密钥、大型二进制/归档均不入库，`.gitignore` 已做防护。
 - **`.local/` 始终被忽略且仅限本地**：`.local/archive/` 是旧研究树的只读历史子集，保留供 `replay`/导出复核；`.local/archive-inventory.json` 记录该子集文件大小与 SHA-256，由本地流程生成。发布文件不包含机器绝对路径、客户资产名或密钥。
 - **compact checkout 可独立使用**：阅读文档、使用 `data/`、运行 `unittest` 与 `cc_lab.score examples/saturation.json` 都不需要 `.local/archive`。只有 `cc_lab.replay --archive .local/archive` 与 `tools/export_evidence.py --archive .local/archive` 需要它。
 - **归档只读**：所有重新生成结果只写到忽略的 `outputs/` 或调用方临时路径；不覆盖源码、`data/` 或归档。旧归档中的脚本仅作为研究数据，不作为本仓库入口执行。
@@ -83,10 +92,11 @@ outputs/                 生成的临时/测试结果（已忽略）
 ## 推荐阅读路径
 
 - 快速了解结论与决策：本文件 → [FINDINGS_zh.md](FINDINGS_zh.md) → [data/production.csv](../data/production.csv)。
-- 复核数字： [SCORING_zh.md](SCORING_zh.md) → `python -B -m cc_lab.replay --archive .local/archive`。
-- 检查映射/参数/原生属性： [DATA_zh.md](DATA_zh.md) → `data/mapping.csv`、`data/compatibility.csv`、`data/native.json`。
-- 公式与边界： [MODELS_zh.md](MODELS_zh.md) → [FINDINGS_zh.md](FINDINGS_zh.md) 的公式与限制章节。
-- 新渲染器/新版本复验： [RENDERING_zh.md](RENDERING_zh.md) → [RESEARCH_zh.md](RESEARCH_zh.md) 的“评估新渲染器版本”流程。
+- 复核数字：[SCORING_zh.md](SCORING_zh.md) → `python -B -m cc_lab.replay --archive .local/archive`。
+- 检查映射/参数/原生属性：[DATA_zh.md](DATA_zh.md) → `data/mapping.csv`、`data/compatibility.csv`、`data/native.json`。
+- 公式与边界：[MODELS_zh.md](MODELS_zh.md) → [FINDINGS_zh.md](FINDINGS_zh.md) 的公式与限制章节。
+- 新渲染器/新版本复验：[RENDERING_zh.md](RENDERING_zh.md) → [RESEARCH_zh.md](RESEARCH_zh.md) 的“评估新渲染器版本”流程。
+- 扩展渲染器注册/模型/适配器：[INTEGRATION_zh.md](INTEGRATION_zh.md) → [config/renderers.json](../config/renderers.json)。
 
 ## 边界与许可
 

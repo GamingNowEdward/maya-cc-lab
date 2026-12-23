@@ -1,5 +1,7 @@
 # 归档完整性与离线迁移说明
 
+[English](ARCHIVE.md) | [简体中文](ARCHIVE_zh.md)
+
 本仓库的私有研究归档位于 `.local/archive/`，清单为 `.local/archive-inventory.json`。归档是可选的本地证据目录，不随仓库分发；校验工具 `tools/verify_archive.py` 只读、离线、仅用 Python 3.10+ 标准库，不渲染、不加载 Maya、不导入 `tools/verify_archive.py` 之外的任何模块。
 
 ## 命令行用法

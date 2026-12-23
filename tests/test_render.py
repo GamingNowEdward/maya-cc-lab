@@ -526,21 +526,36 @@ class MayaBuildOfflineTests(unittest.TestCase):
     def test_maya_build_imports_without_maya_and_uses_shading_node(self):
         self.assertNotIn("maya", sys.modules)
         source = Path(maya_build.__file__).read_text(encoding="utf-8")
-        self.assertNotIn("import maya.cmds as cmds\n", source[:500])
+        self.assertNotIn("import maya.cmds as cmds\n", source[:2000])
         self.assertIn("cmds.shadingNode(", source)
+        adapter_dir = Path(maya_build.__file__).with_name("adapters")
+        adapter_source = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in sorted(adapter_dir.glob("*.py")))
         self.assertEqual({spec["cc_node"] for spec in specs.RENDERER_SPECS.values()},
                          {"aiColorCorrect", "RedshiftColorCorrection",
                           "VRayColorCorrection"})
         self.assertEqual({spec["material_node"] for spec in specs.RENDERER_SPECS.values()},
                          {"aiFlat", "RedshiftMaterial", "VRayLightMtl"})
-        for node in ("aiFlat", "RedshiftMaterial", "VRayLightMtl",
-                     "file", "place2dTexture"):
+        for node in ("file", "place2dTexture"):
             self.assertIn(node, source)
+        # Renderer-specific node type names live in config JSON, not in generic builder/adapter code.
+        for renderer, spec in specs.RENDERER_SPECS.items():
+            config_text = (ROOT / "config" / "renderers" /
+                           ("%s.json" % renderer)).read_text(encoding="utf-8")
+            self.assertIn(spec["cc_node"], config_text)
+            self.assertIn(spec["material_node"], config_text)
+            self.assertNotIn('"%s"' % spec["cc_node"], source)
+            self.assertNotIn('"%s"' % spec["material_node"], source)
+            self.assertNotIn('"%s"' % spec["cc_node"], adapter_source)
+            self.assertNotIn('"%s"' % spec["material_node"], adapter_source)
+        combined = source + "\n" + adapter_source
         for spec in specs.RENDERER_SPECS.values():
-            self.assertNotIn('cmds.createNode("%s' % spec["cc_node"], source)
-            self.assertNotIn('cmds.createNode("%s' % spec["material_node"], source)
-        self.assertIn("abortOnLicenseFail", source)
-        self.assertIn("ignoreImagers", source)
+            self.assertNotIn('cmds.createNode("%s' % spec["cc_node"], combined)
+            self.assertNotIn('cmds.createNode("%s' % spec["material_node"], combined)
+        self.assertIn("abortOnLicenseFail", adapter_source)
+        self.assertIn("abortOnLicenseFail", adapter_source)
+        self.assertIn("ignoreImagers", adapter_source)
         self.assertIn("cmds.colorManagementPrefs", source)
         self.assertIn("ACEScg", source)
 

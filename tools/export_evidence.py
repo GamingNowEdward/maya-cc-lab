@@ -15,8 +15,15 @@ import hashlib
 import json
 import os
 import re
+import sys
 from collections import Counter
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from cc_lab import registry  # noqa: E402
 
 BASELINE = "ee28f4c"
 INPUT_FILES = [
@@ -332,8 +339,13 @@ def compact_enum(enum_obj):
 def build_native(archive):
     src = read_json(archive / "CC_NATIVE_ATTRIBUTES.json")
     nodes_out = {}
-    expected_counts = {"aiColorCorrect": 40, "RedshiftColorCorrection": 24, "VRayColorCorrection": 58}
-    for name in ("aiColorCorrect", "RedshiftColorCorrection", "VRayColorCorrection"):
+    current = registry.get_registry()
+    native_targets = []
+    for renderer in current.evidence_ids():
+        info = current.native_export(renderer)
+        native_targets.append((info["node_type"], info["attribute_count"]))
+    expected_counts = dict(native_targets)
+    for name, _expected_count in native_targets:
         node = src["nodes"][name]
         inv = node["attribute_inventory"]
         details = inv["all_attributes_details"]

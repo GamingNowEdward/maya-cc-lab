@@ -1,0 +1,9 @@
+{
+  "schema": "maya_cc_renderer_registry_v1",
+  "render_data_dir": "data/render",
+  "renderers": {
+    "arnold": "renderers/arnold.json",
+    "redshift": "renderers/redshift.json",
+    "vray": "renderers/vray.json"
+  }
+}
