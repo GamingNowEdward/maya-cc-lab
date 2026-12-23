@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import maya_version as maya_version_mod
 from . import profile as profile_mod
 from .exr_io import write_synthetic_texture
 from .specs import (
@@ -43,17 +44,18 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="python -B -m cc_lab.render",
         description=(
-            "Portable Maya 2024 CC render experiment planner/builder.\n"
+            "Portable Maya 2024/2027 CC render experiment planner/builder.\n"
             "Default: safe dry-run (no Maya, renderer, network or file writes)."
         ),
         epilog=(
             "Examples:\n"
             "  python -B -m cc_lab.render\n"
-            "  python -B -m cc_lab.render --renderer redshift --json\n"
-            "  python -B -m cc_lab.render --build --renderer redshift "
-            "--mayapy <path-to-mayapy> --out-dir outputs/render/redshift\n"
+            "  python -B -m cc_lab.render --maya-version 2027 --renderer vray --json\n"
+            "  python -B -m cc_lab.render --build --maya-version 2027 --renderer vray "
+            "--out-dir outputs/render/vray_2027\n"
             "  python -B -m cc_lab.render.extract --exr <render.exr> "
-            "--metadata <out-dir>/layout.json --oiio <path-to-oiiotool>\n"
+            "--metadata <out-dir>/layout.json --maya-version 2027 "
+            "--output <out-dir>/cells.json\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -63,13 +65,18 @@ def build_parser():
         help="print the deterministic plan and write nothing (default)")
     mode.add_argument(
         "--build", action="store_true",
-        help="explicitly launch caller-supplied mayapy to build scene(s); "
-             "requires --mayapy and --out-dir")
+        help="explicitly launch mayapy to build scene(s); requires --out-dir; "
+             "--mayapy falls back to version-scoped auto-resolution")
+    parser.add_argument(
+        "--maya-version", choices=maya_version_mod.SUPPORTED_MAYA_VERSIONS,
+        default=maya_version_mod.DEFAULT_MAYA_VERSION,
+        help="target Maya version (default: 2024; supported: 2024, 2027); "
+             "tool and profile paths are resolved for this version only")
     maya_env = parser.add_mutually_exclusive_group()
     maya_env.add_argument(
         "--maya-env", default=None, metavar="PATH",
-        help="explicit local Maya 2024 Maya.env source copied into the "
-             "isolated profile (default: ~/Documents/maya/2024/Maya.env)")
+        help="explicit local Maya.env source copied into the isolated profile "
+             "(default: ~/Documents/maya/<maya-version>/Maya.env)")
     maya_env.add_argument(
         "--no-maya-env", action="store_true",
         help="disable copying the local Maya.env into the isolated profile")
@@ -81,7 +88,8 @@ def build_parser():
         help="print machine-readable JSON plan or build result")
     parser.add_argument(
         "--mayapy", default=None,
-        help="explicit local Maya 2024 mayapy executable (required for --build)")
+        help="explicit local mayapy executable override; otherwise auto-resolve "
+             "<ProgramFiles>/Autodesk/Maya<version>/bin/mayapy.exe")
     parser.add_argument(
         "--out-dir", default=None,
         help="generated output directory under ignored outputs/ or caller temp")
@@ -93,10 +101,12 @@ def build_parser():
         help="optional explicit renderer plugin file if load by name fails")
     parser.add_argument(
         "--render-exe", default=None,
-        help="optional local Render.exe path substituted into printed commands")
+        help="explicit Render.exe override; otherwise auto-resolve the requested "
+             "Maya version's bin/Render.exe")
     parser.add_argument(
         "--oiio", default=None,
-        help="optional local oiiotool path substituted into printed commands")
+        help="explicit oiiotool override; otherwise auto-resolve Arnold "
+             "maya<version>/bin/oiiotool.exe for --maya-version")
     parser.add_argument(
         "--tile-width", type=int, default=DEFAULT_TILE_WIDTH)
     parser.add_argument(
@@ -117,6 +127,7 @@ def _print_plan_human(plan):
           "nothing is written.")
     print("Live testing scope: offline planning/tests only; real rendering is "
           "performed by the user.")
+    print("Maya target version: %s" % plan["maya_version"])
     print("Goal: matched S=.7 L2 plain probes on %d native CC nodes vs controls "
           "(bypass: no CC; neutral: identity CC)." % len(plan["renderers"]))
     for entry in plan["renderers"]:
@@ -174,11 +185,12 @@ def run_dry_run(args):
         renderer=args.renderer,
         out_dir=out_label,
         cases_override=cases_override,
-        mayapy=args.mayapy or "<path-to-mayapy>",
-        render_exe=args.render_exe or "<path-to-Render.exe>",
-        oiiotool=args.oiio or "<path-to-oiiotool>",
+        mayapy=args.mayapy,
+        render_exe=args.render_exe,
+        oiiotool=args.oiio,
         tile_width=args.tile_width,
         tile_height=args.tile_height,
+        maya_version=args.maya_version,
     )
     if args.json:
         print(_json_dump(plan))
@@ -187,12 +199,34 @@ def run_dry_run(args):
     return 0
 
 
+def _resolve_build_version(args):
+    value = getattr(args, "maya_version", maya_version_mod.DEFAULT_MAYA_VERSION)
+    try:
+        return maya_version_mod.parse_maya_version(value)
+    except maya_version_mod.MayaVersionError as exc:
+        raise CliError(str(exc)) from exc
+
+
 def _preflight_build(args, selected):
-    if not args.mayapy:
-        raise CliError("--build requires an explicit --mayapy path")
-    mayapy = Path(args.mayapy).resolve()
-    if not mayapy.is_file():
-        raise CliError("mayapy executable not found: %s" % mayapy)
+    target_version = _resolve_build_version(args)
+    if args.mayapy is not None:
+        mayapy = Path(args.mayapy).expanduser().resolve()
+        mayapy_source = "explicit"
+        if not mayapy.is_file():
+            raise CliError("mayapy executable not found: %s" % mayapy)
+    else:
+        try:
+            resolved_mayapy = maya_version_mod.resolve_maya_tool(
+                "mayapy", target_version)
+        except maya_version_mod.MayaVersionError as exc:
+            raise CliError(str(exc)) from exc
+        if not resolved_mayapy["exists"]:
+            raise CliError(
+                "mayapy executable for Maya %s not found: %s; pass --mayapy "
+                "<path> or install Maya %s (no cross-version fallback)" % (
+                    target_version, resolved_mayapy["expected"], target_version))
+        mayapy = Path(resolved_mayapy["path"]).resolve()
+        mayapy_source = "auto"
     if not args.out_dir:
         raise CliError("--build requires --out-dir (outputs/... or caller temp)")
     if args.tile_width < 1 or args.tile_height < 1:
@@ -252,11 +286,13 @@ def _preflight_build(args, selected):
         project_dir = run_dir / profile_mod.PROJECT_DIR_NAME
         try:
             profile_mod.validate_isolated_profile(
-                profile_dir, profile_mode, source_path=profile_source)
+                profile_dir, profile_mode, source_path=profile_source,
+                maya_version=target_version)
         except profile_mod.ProfileError as exc:
             raise CliError(str(exc)) from exc
         entries.append({
             "renderer": renderer,
+            "maya_version": target_version,
             "run_dir": run_dir,
             "cases_path": cases_path,
             "cases": cases,
@@ -270,8 +306,24 @@ def _preflight_build(args, selected):
             "profile_mode": profile_mode,
             "profile_source": profile_source,
         })
+    tools = {
+        "mayapy": {
+            "path": str(mayapy),
+            "display": str(mayapy),
+            "source": mayapy_source,
+            "exists": True,
+            "maya_version": target_version,
+        },
+        "render_exe": maya_version_mod.resolve_maya_tool(
+            "render_exe", target_version, explicit=args.render_exe),
+        "oiiotool": maya_version_mod.resolve_maya_tool(
+            "oiio", target_version, explicit=args.oiio),
+    }
     return {
+        "maya_version": target_version,
         "mayapy": mayapy,
+        "mayapy_source": mayapy_source,
+        "tools": tools,
         "out_root": out_root,
         "entries": entries,
     }
@@ -285,19 +337,26 @@ def _tail(path, limit=2400):
     return text[-limit:]
 
 
-def _commands_for_run(run_dir, renderer, mayapy, args, camera_shape):
-    render_exe = args.render_exe or "<path-to-Render.exe>"
-    oiiotool = args.oiio or "<path-to-oiiotool>"
+def _commands_for_run(run_dir, renderer, mayapy, args, camera_shape,
+                      maya_version, render_exe_display, oiiotool_display):
     run_posix = run_dir.as_posix()
+    build_command = [
+        "python", "-B", "-m", "cc_lab.render",
+        "--renderer", renderer, "--build",
+        "--maya-version", maya_version,
+    ]
+    if getattr(args, "no_maya_env", False):
+        build_command.append("--no-maya-env")
+    elif getattr(args, "maya_env", None):
+        build_command.extend(["--maya-env", str(args.maya_env)])
+    build_command.extend([
+        "--mayapy", str(mayapy),
+        "--out-dir", run_posix,
+    ])
     return {
-        "build": [
-            "python", "-B", "-m", "cc_lab.render",
-            "--renderer", renderer, "--build",
-            "--mayapy", str(mayapy),
-            "--out-dir", run_posix,
-        ],
+        "build": build_command,
         "render_batch": [
-            render_exe, "-r", renderer, "-cam", camera_shape,
+            render_exe_display, "-r", renderer, "-cam", camera_shape,
             "-s", "1", "-e", "1",
             "-im", "%s/render/%s_raw" % (run_posix, renderer),
             "%s/scene.ma" % run_posix,
@@ -306,7 +365,8 @@ def _commands_for_run(run_dir, renderer, mayapy, args, camera_shape):
             "python", "-B", "-m", "cc_lab.render.extract",
             "--exr", "<rendered.exr>",
             "--metadata", "%s/layout.json" % run_posix,
-            "--oiio", oiiotool,
+            "--maya-version", maya_version,
+            "--oiio", oiiotool_display,
             "--output", "%s/cells.json" % run_posix,
         ],
     }
@@ -330,6 +390,8 @@ def run_build(args):
     except SpecError as exc:
         raise CliError(str(exc)) from exc
     mayapy = preflight["mayapy"]
+    target_version = preflight["maya_version"]
+    tools = preflight["tools"]
     built = []
     for entry in preflight["entries"]:
         run_dir = entry["run_dir"]
@@ -343,11 +405,12 @@ def run_build(args):
             try:
                 maya_env_info = profile_mod.prepare_isolated_profile(
                     profile_dir, entry["profile_mode"],
-                    source_path=entry["profile_source"])
+                    source_path=entry["profile_source"],
+                    maya_version=target_version)
             except profile_mod.ProfileError as exc:
                 raise CliError(str(exc)) from exc
-            (profile_dir / profile_mod.MAYA_VERSION_DIR).mkdir(
-                parents=True, exist_ok=True)
+            profile_version_dir = profile_dir / target_version
+            profile_version_dir.mkdir(parents=True, exist_ok=True)
             tmp_dir.mkdir(parents=True, exist_ok=True)
             project_dir.mkdir(parents=True, exist_ok=True)
             (run_dir / "render").mkdir(parents=True, exist_ok=True)
@@ -357,6 +420,7 @@ def run_build(args):
             command = [
                 str(mayapy), "-B", str(BUILDER_SCRIPT.resolve()),
                 "--renderer", renderer,
+                "--maya-version", target_version,
                 "--cases", str(entry["cases_path"]),
                 "--texture", str(targets["texture"].resolve()),
                 "--texture-meta", str(entry["meta_path"]),
@@ -398,13 +462,44 @@ def run_build(args):
                 raise CliError(
                     "build_report status is not built: %r" % (
                         build_report.get("status"),))
+            environment_doc = build_report.get("environment")
+            raw_actual_version = (
+                environment_doc.get("maya_version")
+                if isinstance(environment_doc, dict) else None)
+            if not isinstance(raw_actual_version, (str, int)) or not str(
+                    raw_actual_version).strip():
+                raise CliError(
+                    "build_report missing actual Maya version in environment")
+            try:
+                version_info = maya_version_mod.validate_actual_maya_version(
+                    raw_actual_version, target_version)
+            except maya_version_mod.MayaVersionError as exc:
+                raise CliError(
+                    "mayapy build version verification failed renderer=%s: %s"
+                    % (renderer, exc)) from exc
+            report_target = build_report.get("target_maya_version")
+            if report_target is not None and str(report_target) != target_version:
+                raise CliError(
+                    "build_report target Maya version mismatch: expected=%s "
+                    "reported=%s" % (target_version, report_target))
             layout_doc = load_json_strict(targets["layout"])
+            layout_version = layout_doc.get("maya_version")
+            if layout_version is not None and str(layout_version) != target_version:
+                raise CliError(
+                    "layout Maya version mismatch: expected=%s reported=%s" % (
+                        target_version, layout_version))
             camera_shape = (layout_doc.get("camera") or {}).get(
                 "shape", "cc_orthoShape")
             commands = _commands_for_run(
-                run_dir, renderer, mayapy, args, camera_shape)
+                run_dir, renderer, mayapy, args, camera_shape,
+                target_version, tools["render_exe"]["display"],
+                tools["oiiotool"]["display"])
             built.append({
                 "renderer": renderer,
+                "maya_version": target_version,
+                "actual_maya_version": version_info["actual"],
+                "maya_version_verified": True,
+                "mayapy_source": preflight["mayapy_source"],
                 "out_dir": str(run_dir),
                 "scene": str(targets["scene"]),
                 "layout": str(targets["layout"]),
@@ -412,6 +507,7 @@ def run_build(args):
                 "synthetic_texture": str(targets["texture"]),
                 "build_log": str(targets["log"]),
                 "isolated_profile": str(profile_dir),
+                "profile_version_dir": str(profile_version_dir.resolve()),
                 "maya_env": maya_env_info,
                 "render_environment": profile_mod.render_environment(
                     profile_dir, tmp_dir, project_dir),
@@ -426,18 +522,22 @@ def run_build(args):
         "dry_run": False,
         "live_scope": "standalone mayapy scene build only; no renderer launched",
         "isolated_profile": True,
+        "maya_version": target_version,
         "runs": built,
         "instructions": [
-            "Run the printed render_batch command locally with your own "
-            "Render.exe and explicit paths; this toolkit does not launch it.",
+            "Run the printed render_batch command locally with your Maya %s "
+            "Render.exe and explicit paths; this toolkit does not launch it."
+            % target_version,
             "Before running render_batch, apply the paths in render_environment "
-            "so Maya 2024 uses the isolated profile and its copied Maya.env; "
-            "never log or publish Maya.env contents.",
-            "For Arnold license authorization failures, use Maya 2024 official "
+            "so Maya %s uses the isolated profile and its copied Maya.env in "
+            "profile/%s; never log or publish Maya.env contents." % (
+                target_version, target_version),
+            "For Arnold license authorization failures, use Maya %s official "
             "Render Sequence while keeping abortOnLicenseFail=TRUE and license "
-            "checks enabled; never accept watermarked output.",
+            "checks enabled; never accept watermarked output." % target_version,
             "After rendering, run the printed extract command with the actual "
-            "EXR path and explicit --oiio executable for real renderer EXR.",
+            "EXR path, --maya-version %s and resolved --oiio executable for "
+            "real renderer EXR." % target_version,
         ],
     }
     if args.json:
@@ -445,7 +545,9 @@ def run_build(args):
     else:
         print("BUILD COMPLETE (scene build only; no renderer launched)")
         for item in built:
-            print("renderer=%s" % item["renderer"])
+            print("renderer=%s maya_version=%s actual_maya_version=%s" % (
+                item["renderer"], item["maya_version"],
+                item["actual_maya_version"]))
             print("  scene:  %s" % item["scene"])
             print("  layout: %s" % item["layout"])
             print("  report: %s" % item["build_report"])

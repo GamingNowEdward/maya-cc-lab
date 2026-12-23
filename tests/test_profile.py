@@ -175,7 +175,12 @@ class BuildCliProfileTests(unittest.TestCase):
                 json.dumps({"camera": {"shape": "cc_orthoShape1"}}),
                 encoding="utf-8")
             (out_dir / "build_report.json").write_text(
-                json.dumps({"status": "built"}), encoding="utf-8")
+                json.dumps({
+                    "status": "built",
+                    "target_maya_version": "2024",
+                    "environment": {"maya_version": "2024"},
+                }),
+                encoding="utf-8")
             if stdout is not None:
                 stdout.write(b"FAKE_BUILD_OK\n")
             return SimpleNamespace(returncode=0)
@@ -418,6 +423,10 @@ def _cases_env(root, config_path):
 
 
 def _run_cli(args, env, cwd):
+    env = dict(env)
+    env.setdefault("ProgramW6432", os.path.join(
+        tempfile.gettempdir(), "cc_lab_offline_no_program_files"))
+    env.setdefault("ProgramFiles", env["ProgramW6432"])
     return subprocess.run(
         [sys.executable, "-B", "-m", "cc_lab.render"] + list(args),
         cwd=str(cwd), env=env, capture_output=True, text=True, timeout=90)

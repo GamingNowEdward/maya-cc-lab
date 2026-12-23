@@ -41,7 +41,7 @@ python -B tools/export_evidence.py --archive .local/archive --out outputs/export
 - 单元测试不依赖 Maya、渲染器、网络、numpy 或 `.local/archive`；模型测试在缺少 numpy 时按测试约定跳过。
 - `cc_lab.replay --archive .local/archive` 离线重算 24 色卡与 400 常规、152 个 production `planned_ok` 唯一链接，并对照各方向总数与 104 通过/48 失败。
 - `tools/export_evidence.py` 只读 `.local/archive`，默认输出到忽略目录 `outputs/export`，不写 `data/`、源码或归档。
-- `cc_lab.render --dry-run` 是默认安全模式，仅输出合成探针与原生节点计划，不启动 Maya；真实渲染由用户显式提供 `mayapy` 与 CLI 准备的隔离 profile。本机 Maya 2024 `Maya.env` 默认复制到该 profile（`--maya-env <path>` 显式覆盖、`--no-maya-env` 禁用、保护源文件与已有 profile、内容不写入日志），后续 `Render.exe` 使用构建结果中的 `render_environment` 路径；见 [RENDERING_zh.md](RENDERING_zh.md)。
+- `cc_lab.render --dry-run` 是默认安全模式，仅输出合成探针与原生节点计划，不启动 Maya；`--maya-version 2024|2027`（默认 `2024`）按版本限定自动解析 Windows 的 `mayapy.exe`、`Render.exe`、`Documents/maya/<版本>/Maya.env`、隔离 `profile/<版本>` 与 Arnold `maya<版本>/bin/oiiotool.exe`，支持显式 `--mayapy`/`--render-exe`/`--maya-env`/`--no-maya-env`/`--oiio` 覆盖且不跨版本回退。真实构建使用目标版本 `mayapy` 与 CLI 准备的隔离 profile；默认复制版本匹配的本机 `Maya.env`（`--maya-env <path>` 显式覆盖、`--no-maya-env` 禁用、保护源文件与已有 profile、内容不写入日志），启动时校验并记录实际 Maya 版本；后续 `Render.exe`/提取使用带版本的命令、`render_environment` 路径与按版本限定的 OIIO（提取省略 `--maya-version` 时沿用 `layout.maya_version`，仅旧布局缺失该字段时默认 2024；显式版本与布局冲突在读取 EXR/写出结果前失败；显式 `--oiio` 不改变版本来源）；见 [RENDERING_zh.md](RENDERING_zh.md)。
 - `cc_lab.models.predict(renderer, rgb, attrs=None, *, alpha=None)` 返回 `(N, 3)`，为可选 numpy 前向模型，仅用于模型预测，不等同于实测验收；依赖见 [requirements-models.txt](../requirements-models.txt)。
 - 渲染器规格与能力由 [config/renderers.json](../config/renderers.json) 配置驱动；注册表键/ID 必须为小写（`all` 保留）；`CC_LAB_RENDERERS_CONFIG` 可加载替代注册表。`render`、`predict`、`replay`、`evidence` 能力筛选 CLI/模型/回放/导出入口；仅预测注册表仍可预测但 all 目标规划/构建明确失败且不写文件，默认 dry-run/构建还强制校验配置用例与 `cases_file` 归一化一致（漂移在写入前失败）；见 [INTEGRATION_zh.md](INTEGRATION_zh.md) 与 [RENDERING_zh.md](RENDERING_zh.md)。
 
@@ -49,7 +49,7 @@ python -B tools/export_evidence.py --archive .local/archive --out outputs/export
 
 - compact 检出即可运行 `python -B -m unittest discover -s tests` 与 `python -B -m cc_lab.score examples/saturation.json`，不需要归档、Maya 或网络。
 - 原始渲染复核用 `python -B -m cc_lab.replay --archive .local/archive`；重建 curated 数据用 `python -B tools/export_evidence.py --archive .local/archive --out outputs/export`。两者只读归档，输出只写忽略目录，异常/缺失/非有限数据直接报错。
-- 评估新 Maya/插件版本时，用 `python -B -m cc_lab.render --dry-run` 准备合成探针；真实渲染由用户显式提供 `mayapy` 与隔离 profile；对未裁剪线性 ACEScg 原始 cells 沿用含等号 `MaxAE <= 0.05` 评分；用 `cc_lab.models` 复核模型残差与边界；复验纯 saturation、Redshift `default`/`updated`、gamma/gain 守卫、夹取和额外控制；最后经产品评审与完整像素回归决定是否改配置。详细步骤见 [RESEARCH_zh.md](RESEARCH_zh.md)；不覆盖归档、不静默放宽阈值。
+- 评估新 Maya/插件版本时，用 `python -B -m cc_lab.render --dry-run --maya-version <版本>` 准备合成探针；真实构建使用目标版本 `mayapy`（自动解析或显式覆盖）与隔离 profile；对未裁剪线性 ACEScg 原始 cells 沿用含等号 `MaxAE <= 0.05` 评分；用 `cc_lab.models` 复核模型残差与边界；复验纯 saturation、Redshift `default`/`updated`、gamma/gain 守卫、夹取和额外控制；最后经产品评审与完整像素回归决定是否改配置。详细步骤见 [RESEARCH_zh.md](RESEARCH_zh.md)；不覆盖归档、不静默放宽阈值。
 - 新渲染器 ID 通过配置加适配器或模型接入；见 [INTEGRATION_zh.md](INTEGRATION_zh.md) 与 [tests/test_registry.py](../tests/test_registry.py) 中的虚拟渲染器回归测试。
 
 ## 最小目录结构
@@ -59,7 +59,8 @@ README.md                英文总览与文档入口（README_zh.md 为中文）
 docs/                    双语文档（本文件为中文主入口；README.md 为英文）
 cc_lab/                  标准库评分/回放、可选 numpy 模型、离线渲染 dry-run 工具
 cc_lab/render/adapters/  构建合成场景的插件特有 Maya 操作
-cc_lab/render/profile.py 隔离 Maya 2024 profile/Maya.env 复制与渲染环境辅助
+cc_lab/render/maya_version.py Maya 2024/2027 版本解析与按版本限定的 Windows 路径解析
+cc_lab/render/profile.py 隔离 Maya 2024/2027 profile/Maya.env 复制与渲染环境辅助
 cc_lab/registry.py       渲染器注册表加载、能力查询与模型/适配器查询
 config/                  注册表 JSON 与各渲染器规格
 data/                    curated 映射矩阵、参数兼容表、原生属性、152 条生产链接、caveats/manifest 与渲染用例

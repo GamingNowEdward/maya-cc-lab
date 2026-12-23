@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 from cc_lab import registry
+from . import maya_version as maya_version_mod
 
 DEFAULT_TILE_WIDTH = 256
 DEFAULT_TILE_HEIGHT = 160
@@ -293,6 +294,11 @@ def validate_layout(meta):
         raise SpecError("layout metadata must be an object")
     if meta.get("schema") != LAYOUT_SCHEMA:
         raise SpecError("layout schema must be %s" % LAYOUT_SCHEMA)
+    if "maya_version" in meta:
+        try:
+            maya_version_mod.parse_maya_version(meta["maya_version"])
+        except maya_version_mod.MayaVersionError as exc:
+            raise SpecError(str(exc)) from exc
     renderer = meta.get("renderer")
     if not _registry().has_capability(renderer, "render"):
         raise SpecError("layout renderer must be one of %r" % (
@@ -434,7 +440,12 @@ def choose_grid(count, tile_w, tile_h, max_dim=MAX_ATLAS_DIM):
 
 
 def build_layout(renderer, cases, tile_w, tile_h, patch_meta, tag=None,
-                 texture_name="synthetic_cc24.exr", scene_name="scene.ma"):
+                 texture_name="synthetic_cc24.exr", scene_name="scene.ma",
+                 maya_version=maya_version_mod.DEFAULT_MAYA_VERSION):
+    try:
+        target_version = maya_version_mod.parse_maya_version(maya_version)
+    except maya_version_mod.MayaVersionError as exc:
+        raise SpecError(str(exc)) from exc
     spec = _renderer_spec(renderer)
     cases = validate_cases(cases, renderer=renderer)
     grid_meta = validate_texture_meta(patch_meta)
@@ -464,6 +475,7 @@ def build_layout(renderer, cases, tile_w, tile_h, patch_meta, tag=None,
     return {
         "schema": LAYOUT_SCHEMA,
         "renderer": renderer,
+        "maya_version": target_version,
         "tag": tag or ("cc_grid_%s" % renderer),
         "cc_node_type": spec["cc_node"],
         "material_node_type": spec["material_node"],
@@ -559,10 +571,19 @@ def _describe_case(spec, case):
 
 
 def make_plan(renderer="all", out_dir=None, cases_override=None,
-              mayapy="<path-to-mayapy>", render_exe="<path-to-Render.exe>",
-              oiiotool="<path-to-oiiotool>",
-              tile_width=DEFAULT_TILE_WIDTH, tile_height=DEFAULT_TILE_HEIGHT):
-    """Build a deterministic zero-write dry-run plan (also usable by other tools)."""
+              mayapy=None, render_exe=None, oiiotool=None,
+              tile_width=DEFAULT_TILE_WIDTH, tile_height=DEFAULT_TILE_HEIGHT,
+              maya_version=maya_version_mod.DEFAULT_MAYA_VERSION):
+    """Build a deterministic zero-write dry-run plan (also usable by other tools).
+
+    Tool paths auto-resolve only inside the requested Maya version's Windows
+    installation; explicit overrides are kept verbatim and missing tools use
+    version-specific placeholders rather than another Maya installation.
+    """
+    try:
+        target_version = maya_version_mod.parse_maya_version(maya_version)
+    except maya_version_mod.MayaVersionError as exc:
+        raise SpecError(str(exc)) from exc
     current = _registry()
     render_ids = current.render_ids()
     if renderer == "all":
@@ -579,6 +600,12 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
             raise SpecError("unsupported renderer: %r" % (item,))
     if cases_override is not None and len(selected) != 1:
         raise SpecError("custom cases can only be planned for one renderer")
+    tools = maya_version_mod.resolve_maya_tools(
+        target_version, mayapy=mayapy, render_exe=render_exe,
+        oiiotool=oiiotool)
+    mayapy_display = tools["mayapy"]["display"]
+    render_exe_display = tools["render_exe"]["display"]
+    oiiotool_display = tools["oiio"]["display"]
     patch_meta = validate_texture_meta(
         load_json_strict(bundled_texture_meta_path()), require_colors=False)
     plans = []
@@ -590,7 +617,8 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
             load_bundled_cases(item)
             cases = cases_for_renderer(item)
         layout = build_layout(
-            item, cases, tile_width, tile_height, patch_meta)
+            item, cases, tile_width, tile_height, patch_meta,
+            maya_version=target_version)
         if out_dir is not None:
             out_text = str(out_dir).replace("\\", "/")
             run_dir = out_text if len(selected) == 1 else "%s/%s" % (out_text, item)
@@ -608,6 +636,7 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
             })
         plans.append({
             "renderer": item,
+            "maya_version": target_version,
             "node": {
                 "cc": spec["cc_node"],
                 "material": spec["material_node"],
@@ -624,11 +653,12 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
             "commands": {
                 "build": [
                     "python", "-B", "-m", "cc_lab.render", "--renderer", item,
-                    "--build", "--mayapy", mayapy,
+                    "--build", "--maya-version", target_version,
+                    "--mayapy", mayapy_display,
                     "--out-dir", run_dir,
                 ],
                 "render_batch": [
-                    render_exe, "-r", item,
+                    render_exe_display, "-r", item,
                     "-cam", layout["camera"]["shape"],
                     "-s", "1", "-e", "1",
                     "-im", "%s/render/%s_raw" % (run_dir, item),
@@ -638,7 +668,8 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
                     "python", "-B", "-m", "cc_lab.render.extract",
                     "--exr", "<rendered.exr>",
                     "--metadata", "%s/layout.json" % run_dir,
-                    "--oiio", oiiotool,
+                    "--maya-version", target_version,
+                    "--oiio", oiiotool_display,
                     "--output", "%s/cells.json" % run_dir,
                 ],
             },
@@ -649,6 +680,12 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
         "dry_run": True,
         "live_tested": False,
         "zero_write_by_default": True,
+        "maya_version": target_version,
+        "maya_tools": {
+            "mayapy": maya_version_mod.tool_resolution_summary(tools["mayapy"]),
+            "render_exe": maya_version_mod.tool_resolution_summary(tools["render_exe"]),
+            "oiiotool": maya_version_mod.tool_resolution_summary(tools["oiio"]),
+        },
         "controls": {
             "bypass": "file.outColor -> unlit material input; no CC node created",
             "neutral": "native CC node with explicit neutral/identity attributes",
@@ -660,15 +697,21 @@ def make_plan(renderer="all", out_dir=None, cases_override=None,
         "renderers": plans,
         "instructions": [
             "Dry run is the default; it launches no Maya/renderer and writes nothing.",
-            "Build a scene explicitly with --build --mayapy <local mayapy> "
-            "--out-dir <outputs/... or caller temp>; an isolated MAYA_APP_DIR "
-            "is created inside the output directory.",
-            "Render with your local Render.exe using the printed command; "
-            "do not run renderers from this toolkit.",
-            "If Arnold batch authorization fails, use Maya 2024's official "
-            "Render Sequence with abortOnLicenseFail=TRUE; never disable "
-            "license checks or accept watermarked output.",
-            "Extract 24 patch centers with cc_lab.render.extract, explicit "
-            "layout.json metadata and optionally a local OIIO executable.",
+            "Maya target version is %s (default 2024); --maya-version chooses 2024 or 2027, "
+            "auto-resolving version-scoped Windows installation paths without cross-version "
+            "fallback." % target_version,
+            "Build a scene explicitly with --build --maya-version %s --mayapy <local mayapy> "
+            "--out-dir <outputs/... or caller temp>; an isolated MAYA_APP_DIR with "
+            "profile/%s is created inside the output directory." % (
+                target_version, target_version),
+            "Render with your local Maya %s Render.exe using the printed command and the "
+            "build result's isolated render_environment; do not run renderers from this "
+            "toolkit." % target_version,
+            "If Arnold batch authorization fails, use Maya %s's official Render Sequence "
+            "with abortOnLicenseFail=TRUE; never disable license checks or accept "
+            "watermarked output." % target_version,
+            "Extract 24 patch centers with cc_lab.render.extract, explicit layout.json "
+            "metadata, --maya-version %s and optionally a local OIIO executable."
+            % target_version,
         ],
     }

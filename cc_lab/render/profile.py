@@ -1,10 +1,12 @@
 #!/usr/bin/env python
-"""Isolated Maya 2024 profile helpers for builds and later user-run renders.
+"""Isolated Maya profile helpers for builds and later user-run renders.
 
-The local Maya.env is read-only input.  When enabled it is copied byte-for-byte
-into a fresh isolated profile under the generated output directory; its
-contents are never logged, serialized into build results or written outside
-that isolated output tree.  Existing source and profile files are preserved.
+Supports target Maya versions 2024 (default) and 2027.  The local Maya.env is
+read-only input.  When enabled it is copied byte-for-byte into a fresh
+isolated profile under ``profile/<version>/`` in the generated output
+directory; its contents are never logged, serialized into build results or
+written outside that isolated output tree.  Existing source and profile files
+are preserved, and lookup never falls back to another Maya version.
 """
 
 from __future__ import annotations
@@ -12,11 +14,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from . import maya_version as maya_version_mod
+
 MAYA_VERSION_DIR = "2024"
-MAYA_ENV_NAME = "Maya.env"
+MAYA_ENV_NAME = maya_version_mod.MAYA_ENV_NAME
 PROFILE_DIR_NAME = "profile"
 TEMP_DIR_NAME = "tmp"
 PROJECT_DIR_NAME = "project"
+DEFAULT_MAYA_VERSION = maya_version_mod.DEFAULT_MAYA_VERSION
+SUPPORTED_MAYA_VERSIONS = maya_version_mod.SUPPORTED_MAYA_VERSIONS
 
 _MODES = ("default", "explicit", "disabled")
 
@@ -25,18 +31,34 @@ class ProfileError(RuntimeError):
     """Invalid Maya.env source, protected profile target or copy failure."""
 
 
-def default_local_maya_env():
-    """Return the conventional local Maya 2024 Maya.env path (never modified)."""
-    return Path.home() / "Documents" / "maya" / MAYA_VERSION_DIR / MAYA_ENV_NAME
+def _version_dir(maya_version):
+    try:
+        return maya_version_mod.parse_maya_version(maya_version)
+    except maya_version_mod.MayaVersionError as exc:
+        raise ProfileError(str(exc)) from exc
 
 
-def profile_maya_env_target(profile_dir):
-    return Path(profile_dir) / MAYA_VERSION_DIR / MAYA_ENV_NAME
+def profile_version_dir(profile_dir, maya_version=DEFAULT_MAYA_VERSION):
+    return Path(profile_dir) / _version_dir(maya_version)
+
+
+def default_local_maya_env(maya_version=DEFAULT_MAYA_VERSION):
+    """Return the conventional local Maya.env path (never modified)."""
+    try:
+        return maya_version_mod.default_maya_env_path(maya_version)
+    except maya_version_mod.MayaVersionError as exc:
+        raise ProfileError(str(exc)) from exc
+
+
+def profile_maya_env_target(profile_dir, maya_version=DEFAULT_MAYA_VERSION):
+    return profile_version_dir(profile_dir, maya_version) / MAYA_ENV_NAME
 
 
 def resolve_maya_env_source(mode="default", explicit_path=None,
-                            default_source=None):
+                            default_source=None,
+                            maya_version=DEFAULT_MAYA_VERSION):
     """Resolve and validate a Maya.env source without reading its contents."""
+    version = _version_dir(maya_version)
     if mode not in _MODES:
         raise ProfileError("unsupported Maya.env mode: %r" % (mode,))
     if mode == "disabled":
@@ -49,8 +71,8 @@ def resolve_maya_env_source(mode="default", explicit_path=None,
     else:
         source = Path(
             default_source if default_source is not None
-            else default_local_maya_env()).expanduser()
-        label = "local Maya 2024 Maya.env"
+            else default_local_maya_env(version)).expanduser()
+        label = "local Maya %s Maya.env" % version
     try:
         resolved = source.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
@@ -72,10 +94,12 @@ def resolve_maya_env_source(mode="default", explicit_path=None,
 
 
 def validate_isolated_profile(profile_dir, mode="default", source_path=None,
-                              default_source=None):
+                              default_source=None,
+                              maya_version=DEFAULT_MAYA_VERSION):
     """Preflight without writes; protects existing profiles and validates source."""
     profile_dir = Path(profile_dir)
-    target = profile_maya_env_target(profile_dir)
+    version = _version_dir(maya_version)
+    target = profile_maya_env_target(profile_dir, version)
     if mode == "disabled":
         return {
             "mode": "disabled",
@@ -84,7 +108,8 @@ def validate_isolated_profile(profile_dir, mode="default", source_path=None,
             "existing_preserved": target.exists(),
         }
     source = resolve_maya_env_source(
-        mode, explicit_path=source_path, default_source=default_source)
+        mode, explicit_path=source_path, default_source=default_source,
+        maya_version=version)
     if profile_dir.exists():
         raise ProfileError(
             "refusing to reuse existing isolated profile directory: %s; "
@@ -101,14 +126,16 @@ def validate_isolated_profile(profile_dir, mode="default", source_path=None,
 
 
 def prepare_isolated_profile(profile_dir, mode="default", source_path=None,
-                             default_source=None):
-    """Create profile/2024 and (when enabled) copy Maya.env byte-for-byte.
+                             default_source=None,
+                             maya_version=DEFAULT_MAYA_VERSION):
+    """Create ``profile/<version>`` and (when enabled) copy Maya.env byte-for-byte.
 
     Never writes to the source file, never overwrites an existing profile
     directory/file when copying, and returns only non-sensitive metadata.
     """
     profile_dir = Path(profile_dir)
-    target = profile_maya_env_target(profile_dir)
+    version = _version_dir(maya_version)
+    target = profile_maya_env_target(profile_dir, version)
     if mode == "disabled":
         return {
             "mode": "disabled",
@@ -117,7 +144,8 @@ def prepare_isolated_profile(profile_dir, mode="default", source_path=None,
             "existing_preserved": target.exists(),
         }
     source = resolve_maya_env_source(
-        mode, explicit_path=source_path, default_source=default_source)
+        mode, explicit_path=source_path, default_source=default_source,
+        maya_version=version)
     if profile_dir.exists():
         raise ProfileError(
             "refusing to reuse existing isolated profile directory: %s; "

@@ -1,11 +1,13 @@
 #!/usr/bin/env python
-"""Build one portable Maya 2024 CC test-grid scene inside an isolated mayapy.
+"""Build one portable Maya 2024/2027 CC test-grid scene inside an isolated mayapy.
 
-Run only in a fresh standalone mayapy process started with an explicit binary
-and an isolated MAYA_APP_DIR inside the caller-supplied output directory, e.g.::
+Run only in a fresh standalone mayapy process started with an explicit binary,
+an explicit matching ``--maya-version`` (``2024`` or ``2027``) and an isolated
+``MAYA_APP_DIR`` containing the matching ``<version>`` profile subdirectory
+inside the caller-supplied output directory, e.g.::
 
-    <Maya2024>/bin/mayapy.exe -B cc_lab/render/maya_build.py
-        --renderer redshift
+    <Maya2027>/bin/mayapy.exe -B cc_lab/render/maya_build.py
+        --renderer vray --maya-version 2027
         --cases data/render/cases_redshift.json
         --texture <run>/synthetic_cc24.exr
         --texture-meta data/render/synthetic_cc24.json
@@ -35,6 +37,7 @@ if __package__ in (None, ""):
         sys.path.insert(0, _repo_root)
 
 from cc_lab import registry
+from cc_lab.render import maya_version as maya_version_mod
 from cc_lab.render.adapters.common import (
     BuildError,
     normalize_readback,
@@ -139,6 +142,11 @@ def validate_project(args):
     if not registry.get_registry().has_capability(args.renderer, "render"):
         raise BuildError("unsupported renderer: %r" % (args.renderer,))
     _adapter(args.renderer)
+    try:
+        target_version = maya_version_mod.parse_maya_version(
+            getattr(args, "maya_version", maya_version_mod.DEFAULT_MAYA_VERSION))
+    except maya_version_mod.MayaVersionError as exc:
+        raise BuildError(str(exc)) from exc
     out_dir = ensure_allowed_output_path(args.out_dir)
     app_dir = os.environ.get("MAYA_APP_DIR")
     if not app_dir or not os.path.isdir(app_dir):
@@ -148,6 +156,16 @@ def validate_project(args):
     if not _is_inside(app_dir, out_dir):
         raise BuildError(
             "MAYA_APP_DIR must be inside the caller output directory: %s" % out_dir)
+    app_dir_path = Path(app_dir).resolve()
+    if (app_dir_path / target_version).is_dir():
+        profile_version_dir = app_dir_path / target_version
+    elif app_dir_path.name == target_version and app_dir_path.is_dir():
+        # Legacy direct version-directory invocation remains accepted.
+        profile_version_dir = app_dir_path
+    else:
+        raise BuildError(
+            "MAYA_APP_DIR missing isolated profile version directory for "
+            "Maya %s: %s" % (target_version, app_dir_path / target_version))
     cases_path = Path(args.cases).resolve()
     texture_path = Path(args.texture).resolve()
     texture_meta_path = Path(args.texture_meta).resolve()
@@ -189,10 +207,13 @@ def validate_project(args):
     patch_meta = validate_texture_meta(load_json_strict(texture_meta_path))
     layout = build_layout(
         args.renderer, cases, args.tile_width, args.tile_height, patch_meta,
-        tag=tag, texture_name=texture_path.name, scene_name=scene_path.name)
+        tag=tag, texture_name=texture_path.name, scene_name=scene_path.name,
+        maya_version=target_version)
     validate_layout(layout)
     return {
         "renderer": args.renderer,
+        "maya_version": target_version,
+        "profile_version_dir": profile_version_dir,
         "out_dir": out_dir,
         "app_dir": Path(app_dir).resolve(),
         "cases": cases,
@@ -391,6 +412,26 @@ def create_cc_node(cmds, renderer, key, attrs):
     }
 
 
+def check_runtime_maya_version(cmds, target_version):
+    """Verify the running Maya major version at startup before scene writes."""
+    try:
+        target = maya_version_mod.parse_maya_version(target_version)
+    except maya_version_mod.MayaVersionError as exc:
+        raise BuildError(str(exc)) from exc
+    try:
+        actual = cmds.about(version=True)
+    except Exception as exc:
+        raise BuildError(
+            "cannot query running Maya version: %r" % (exc,)) from exc
+    try:
+        return maya_version_mod.validate_actual_maya_version(actual, target)
+    except maya_version_mod.MayaVersionError as exc:
+        error = BuildError(str(exc))
+        error.actual_maya_version = str(actual)
+        error.target_maya_version = target
+        raise error from exc
+
+
 def build_scene_maya(project, report):
     if "maya.cmds" in sys.modules:
         raise BuildError(
@@ -406,6 +447,18 @@ def build_scene_maya(project, report):
             raise BuildError(
                 "refusing non-standalone/interactive Maya session; scene build "
                 "only runs in isolated batch mayapy")
+        try:
+            version_info = check_runtime_maya_version(
+                cmds, project["maya_version"])
+        except BuildError as exc:
+            report["target_maya_version"] = project["maya_version"]
+            report["actual_maya_version"] = getattr(
+                exc, "actual_maya_version", None)
+            report["maya_version_verified"] = False
+            raise
+        report["target_maya_version"] = version_info["target"]
+        report["actual_maya_version"] = version_info["actual"]
+        report["maya_version_verified"] = True
         renderer = project["renderer"]
         layout = project["layout"]
         resolution = layout["resolution"]
@@ -421,7 +474,10 @@ def build_scene_maya(project, report):
         plugin_info = load_plugin(cmds, renderer, project["plugin_path"])
         report["plugin"] = plugin_info
         report["environment"] = {
-            "maya_version": cmds.about(version=True),
+            "maya_version": version_info["actual"],
+            "maya_version_target": version_info["target"],
+            "maya_version_major": version_info["actual_major"],
+            "maya_version_match": True,
             "maya_api_version": cmds.about(apiVersion=True),
             "python": sys.version,
             "python_executable": sys.executable,
@@ -693,6 +749,10 @@ def build_parser():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--renderer", required=True, choices=renderer_ids())
+    parser.add_argument(
+        "--maya-version", choices=maya_version_mod.SUPPORTED_MAYA_VERSIONS,
+        default=maya_version_mod.DEFAULT_MAYA_VERSION,
+        help="target Maya version (default: 2024); runtime Maya must match")
     parser.add_argument("--cases", required=True,
                         help="explicit cases JSON file (read-only)")
     parser.add_argument("--texture", required=True,
@@ -713,12 +773,14 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         project = validate_project(args)
-    except (BuildError, SpecError, OSError) as exc:
+    except (BuildError, SpecError, OSError,
+            maya_version_mod.MayaVersionError) as exc:
         print("BUILD_ERROR: %s" % exc, file=sys.stderr)
         return 1
     report = {
         "schema": BUILD_REPORT_SCHEMA,
         "renderer": project["renderer"],
+        "target_maya_version": project["maya_version"],
         "tag": project["tag"],
         "started_utc": utc_now(),
         "status": "in_progress",

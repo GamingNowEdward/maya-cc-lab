@@ -20,6 +20,7 @@ import tempfile
 from array import array
 from pathlib import Path
 
+from . import maya_version as maya_version_mod
 from .exr_io import ExrError, read_rgb_exr
 from .specs import (
     CELLS_SCHEMA,
@@ -194,8 +195,70 @@ def _sample_crop(values, width, height, crop):
     }
 
 
-def extract_patches(exr_path, metadata, oiio=None):
+def resolve_extract_oiio(maya_version=maya_version_mod.DEFAULT_MAYA_VERSION,
+                         explicit=None):
+    """Select explicit --oiio or auto-resolve the version-scoped Arnold tool.
+
+    Auto-resolution never uses another Maya version's OIIO; when the requested
+    version's tool is absent, ``path`` is ``None`` so the dependency-free
+    uncompressed EXR reader can still be used.
+    """
+    try:
+        target = maya_version_mod.parse_maya_version(maya_version)
+    except maya_version_mod.MayaVersionError as exc:
+        raise ExtractError(str(exc)) from exc
+    if explicit is not None:
+        return {
+            "maya_version": target,
+            "path": str(explicit),
+            "source": "explicit",
+            "exists": Path(explicit).expanduser().is_file(),
+            "display": str(explicit),
+        }
+    resolution = maya_version_mod.resolve_maya_tool("oiio", target)
+    return {
+        "maya_version": target,
+        "path": resolution["path"],
+        "source": resolution["source"],
+        "exists": resolution["exists"],
+        "display": resolution["display"],
+    }
+
+
+def resolve_extract_maya_version(layout, requested=None):
+    """Resolve the extraction version from layout with explicit-conflict guards.
+
+    When ``requested`` is omitted, the layout's ``maya_version`` is preferred;
+    only legacy layouts lacking the field default to 2024.  An explicit
+    version that disagrees with a present layout version fails before EXR read
+    or any output write so cells can never be mislabeled.
+    """
+    layout_version = None
+    if isinstance(layout, dict) and layout.get("maya_version") is not None:
+        try:
+            layout_version = maya_version_mod.parse_maya_version(
+                layout["maya_version"])
+        except maya_version_mod.MayaVersionError as exc:
+            raise ExtractError(str(exc)) from exc
+    if requested is not None:
+        try:
+            requested_version = maya_version_mod.parse_maya_version(requested)
+        except maya_version_mod.MayaVersionError as exc:
+            raise ExtractError(str(exc)) from exc
+        if layout_version is not None and requested_version != layout_version:
+            raise ExtractError(
+                "explicit Maya version %s conflicts with layout.maya_version %s; "
+                "refusing to mislabel extraction" % (
+                    requested_version, layout_version))
+        return requested_version
+    if layout_version is not None:
+        return layout_version
+    return maya_version_mod.DEFAULT_MAYA_VERSION
+
+
+def extract_patches(exr_path, metadata, oiio=None, maya_version=None):
     layout = validate_layout(metadata)
+    resolved_version = resolve_extract_maya_version(layout, maya_version)
     width = layout["resolution"]["width"]
     height = layout["resolution"]["height"]
     actual_w, actual_h, values = _load_exr(exr_path, width, height, oiio=oiio)
@@ -243,9 +306,10 @@ def extract_patches(exr_path, metadata, oiio=None):
                 cells.append(stats)
                 max_std = max(max_std, stats["max_std"])
         results[case_id] = case_results
-    return {
+    document = {
         "schema": CELLS_SCHEMA,
         "renderer": layout["renderer"],
+        "maya_version": resolved_version,
         "exr_shape": [height, width, 3],
         "resolution": [width, height],
         "patch_grid": {
@@ -262,6 +326,7 @@ def extract_patches(exr_path, metadata, oiio=None):
         "results": results,
         "cells": cells,
     }
+    return document
 
 
 def build_parser():
@@ -273,9 +338,18 @@ def build_parser():
                         help="float EXR atlas rendered from the built scene")
     parser.add_argument("--metadata", required=True,
                         help="explicit layout.json written alongside the scene")
+    parser.add_argument(
+        "--maya-version", choices=maya_version_mod.SUPPORTED_MAYA_VERSIONS,
+        default=None,
+        help="explicit target Maya version override; when omitted, follow the "
+             "layout's maya_version and default to 2024 only for legacy layouts "
+             "without it; an explicit version conflicting with the layout fails")
     parser.add_argument("--oiio", default=None,
-                        help="explicit local oiiotool executable; omit only for "
-                             "uncompressed float RGB EXR")
+                        help="explicit local oiiotool executable override; it does "
+                             "not change the resolved version label. When omitted, "
+                             "auto-resolve Arnold maya<maya-version>/bin/oiiotool.exe "
+                             "for the resolved version and fall back to the "
+                             "uncompressed float RGB EXR reader if absent")
     parser.add_argument("--output", default=None,
                         help="optional new JSON file under outputs/ or caller "
                              "temp; default prints JSON to stdout")
@@ -286,17 +360,26 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         metadata = load_json_strict(args.metadata)
+        layout = validate_layout(metadata)
+        target_version = resolve_extract_maya_version(
+            layout, requested=args.maya_version)
         if not os.path.isfile(args.exr):
             raise ExtractError("EXR file not found: %s" % args.exr)
-        cells = extract_patches(args.exr, metadata, oiio=args.oiio)
+        oiio_resolution = resolve_extract_oiio(
+            target_version, explicit=args.oiio)
+        oiio = oiio_resolution["path"]
+        cells = extract_patches(
+            args.exr, layout, oiio=oiio, maya_version=target_version)
         payload = json.dumps(cells, indent=2, allow_nan=False)
         if args.output:
             target = ensure_allowed_output_path(args.output)
             target.parent.mkdir(parents=True, exist_ok=True)
             with open(target, "x", encoding="utf-8") as handle:
                 handle.write(payload + "\n")
-            print("EXTRACT_OK cases=%d patches_per_case=%d output=%s" % (
-                len(cells["case_ids"]), cells["patch_count_per_case"], target))
+            print("EXTRACT_OK cases=%d patches_per_case=%d maya_version=%s "
+                  "output=%s" % (
+                      len(cells["case_ids"]), cells["patch_count_per_case"],
+                      target_version, target))
         else:
             print(payload)
         return 0

@@ -178,6 +178,9 @@ def subprocess_env(root, config_path):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONPATH"] = os.pathsep.join(
         [str(root), str(ROOT)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+    env["ProgramW6432"] = os.path.join(
+        tempfile.gettempdir(), "cc_lab_offline_no_program_files")
+    env["ProgramFiles"] = env["ProgramW6432"]
     return env
 
 

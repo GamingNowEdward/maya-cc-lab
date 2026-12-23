@@ -86,7 +86,7 @@
 - 可选 `prepare_scene(cmds, mel, report) -> None`：在场景节点之前执行插件初始化（Arnold `mtoa.core.createOptions` 与 imager 断开并设置 `report["arnold_imagers"]`）。
 - 可选 `license_guard(settings_report) -> value`：默认读取 `settings_report["settings_readback"]["abortOnLicenseFail"]`；带嵌套守卫（Arnold）的适配器覆盖此函数。
 
-通用构建器从注册表查询规格与适配器，调用 `adapter.create_material`、`configure_renderer` 及可选 `prepare_scene`/`license_guard`，并保留历史公共包装名 `configure_arnold`、`configure_redshift`、`configure_vray`、`disconnect_arnold_imagers`、`create_unlit_material` 作为对适配器的薄委托。CLI 构建入口同时准备隔离 Maya 2024 profile（默认复制本机 `Maya.env`，支持 `--maya-env` 显式覆盖与 `--no-maya-env` 禁用，保护源文件与已有 profile），为后续用户运行 `Render.exe` 暴露 `render_environment`，把命令输出前缀统一为正斜杠，并设置帧命名 globals 使所有渲染器输出 `prefix.0001.exr`；见 [RENDERING_zh.md](RENDERING_zh.md)。
+通用构建器从注册表查询规格与适配器，调用 `adapter.create_material`、`configure_renderer` 及可选 `prepare_scene`/`license_guard`，并保留历史公共包装名 `configure_arnold`、`configure_redshift`、`configure_vray`、`disconnect_arnold_imagers`、`create_unlit_material` 作为对适配器的薄委托。CLI 构建入口通过 `--maya-version` 支持 Maya 2024（默认）与 2027：按版本限定解析 Windows 的 `mayapy.exe`/`Render.exe`、默认 `Documents/maya/<版本>/Maya.env`、隔离 `profile/<版本>` 与 Arnold `maya<版本>/bin/oiiotool.exe`（保留显式 `--mayapy`、`--render-exe`、`--maya-env`、`--no-maya-env` 与 `--oiio` 覆盖，无跨版本回退），默认复制版本匹配的本机 `Maya.env` 准备隔离 profile（保护源文件与已有 profile），在 builder 启动时校验实际 Maya 版本并记录目标/实际版本，为后续用户运行 `Render.exe` 暴露带版本的命令与 `render_environment`，把命令输出前缀统一为正斜杠，并设置帧命名 globals 使所有渲染器输出 `prefix.0001.exr`；见 [RENDERING_zh.md](RENDERING_zh.md)。
 
 ## 6. 添加渲染器
 
@@ -99,6 +99,6 @@
 ## 7. 兼容性与边界
 
 - 公共入口保持名称与返回结构：`cc_lab.render.RENDERERS`、`cc_lab.render.RENDERER_SPECS`、`cases_for_renderer`、`make_plan`、`cc_lab.models.predict`、`cc_lab.models.SUPPORTED_RENDERERS`、`cc_lab.replay.replay` 与 `cc_lab.score.score_fixture`。
-- 默认 dry-run 计划、replay 汇总、评分报告、模型参考容差、curated 数据文件与导出证据与扩展前行为逐字节兼容；默认注册表保留三款历史渲染器及其探针/对照语义。
+- 默认 dry-run 计划、replay 汇总、评分报告、模型参考容差、curated 数据文件与导出证据在结构和语义上与扩展前行为兼容（默认 dry-run 计划新增版本元数据字段 `maya_version`/`maya_tools` 与带版本命令）；默认注册表保留三款历史渲染器及其探针/对照语义。`make_plan` 与 profile 辅助函数保持旧式默认 2024 签名与返回结构。
 - Replay 的 manifest/状态/数据集常量与证据导出的源路径/基线/计数仍是历史范围；能力筛选只收窄可接受/可导出的渲染器 ID。在没有匹配证据时不要把任意非历史 ID 加入 replay/evidence。
-- 本工具不会自行启动 Maya 或渲染器；真实构建仍需用户显式提供 `mayapy` 与隔离 profile，见 [RENDERING_zh.md](RENDERING_zh.md)。
+- 本工具不会自行启动 Maya 或渲染器；真实构建仍使用用户可控的按版本限定 `mayapy`（按 `--maya-version` 从本地安装自动解析或显式 `--mayapy` 覆盖）与隔离 profile，见 [RENDERING_zh.md](RENDERING_zh.md)。

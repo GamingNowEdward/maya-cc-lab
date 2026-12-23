@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,9 @@ def _run_cli(args, cwd=None, extra_env=None):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONPATH"] = str(ROOT) + (
         os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["ProgramW6432"] = os.path.join(
+        tempfile.gettempdir(), "cc_lab_offline_no_program_files")
+    env["ProgramFiles"] = env["ProgramW6432"]
     if extra_env:
         env.update(extra_env)
     return subprocess.run(
@@ -432,6 +436,10 @@ class ExrAndExtractTests(unittest.TestCase):
             env = os.environ.copy()
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTHONPATH"] = str(ROOT)
+            no_tools = os.path.join(
+                tempfile.gettempdir(), "cc_lab_offline_no_program_files")
+            env["ProgramW6432"] = no_tools
+            env["ProgramFiles"] = no_tools
             cli = subprocess.run(
                 [sys.executable, "-B", "-m", "cc_lab.render.extract",
                  "--exr", str(atlas), "--metadata", str(meta_path)],
@@ -442,22 +450,24 @@ class ExrAndExtractTests(unittest.TestCase):
             self.assertEqual(set(Path(tmp).iterdir()), {atlas, meta_path})
             out_path = Path(tmp) / "cells.json"
             capture = io.StringIO()
-            with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
-                code = extract_mod.main([
-                    "--exr", str(atlas), "--metadata", str(meta_path),
-                    "--output", str(out_path)])
-            self.assertEqual(code, 0, capture.getvalue())
-            self.assertTrue(out_path.is_file())
-            self.assertEqual(
-                len(json.loads(out_path.read_text(encoding="utf-8"))["cells"]), 72)
-            # Existing output must not be overwritten.
-            capture = io.StringIO()
-            with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
-                code = extract_mod.main([
-                    "--exr", str(atlas), "--metadata", str(meta_path),
-                    "--output", str(out_path)])
-            self.assertNotEqual(code, 0)
-            self.assertIn("File exists", capture.getvalue())
+            with mock.patch.dict(os.environ, {
+                    "ProgramW6432": no_tools, "ProgramFiles": no_tools}):
+                with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
+                    code = extract_mod.main([
+                        "--exr", str(atlas), "--metadata", str(meta_path),
+                        "--output", str(out_path)])
+                self.assertEqual(code, 0, capture.getvalue())
+                self.assertTrue(out_path.is_file())
+                self.assertEqual(
+                    len(json.loads(out_path.read_text(encoding="utf-8"))["cells"]), 72)
+                # Existing output must not be overwritten.
+                capture = io.StringIO()
+                with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
+                    code = extract_mod.main([
+                        "--exr", str(atlas), "--metadata", str(meta_path),
+                        "--output", str(out_path)])
+                self.assertNotEqual(code, 0)
+                self.assertIn("File exists", capture.getvalue())
 
     def test_extract_rejects_nonfinite_mismatch_and_invalid_metadata(self):
         layout = specs.build_layout(
@@ -513,10 +523,14 @@ class ExrAndExtractTests(unittest.TestCase):
             bad_exr.write_bytes(b"bad")
             meta_path.write_text("{}", encoding="utf-8")
             capture = io.StringIO()
-            with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
-                code = extract_mod.main([
-                    "--exr", str(bad_exr), "--metadata", str(meta_path),
-                    "--output", str(Path(tmp) / "out.json")])
+            no_tools = os.path.join(
+                tempfile.gettempdir(), "cc_lab_offline_no_program_files")
+            with mock.patch.dict(os.environ, {
+                    "ProgramW6432": no_tools, "ProgramFiles": no_tools}):
+                with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
+                    code = extract_mod.main([
+                        "--exr", str(bad_exr), "--metadata", str(meta_path),
+                        "--output", str(Path(tmp) / "out.json")])
             self.assertNotEqual(code, 0)
             self.assertIn("schema", capture.getvalue())
             self.assertFalse((Path(tmp) / "out.json").exists())

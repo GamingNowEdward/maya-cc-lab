@@ -95,8 +95,8 @@ from cc_lab.models import predict
 建议把新版本（Maya、Arnold/MtoA、Redshift、V-Ray 任一变化）当作全新受控实验，不覆盖旧证据：
 
 1. **冻结环境与来源**：记录 Maya 版本、三插件版本、颜色空间（场景线性 ACEScg）、渲染采样/进程设置、节点原生属性默认值与有效默认值、探针网格说明；只用合成场景/色板，不把客户资产或机器路径写入可发布文件。
-2. **生成探针计划**：用 `python -B -m cc_lab.render --dry-run` 生成/演示网格（含 24 色卡、400 常规、HDR、negative、matched `S=0.7, L=2` 裸对照、bypass/controls 与显式模式开关）；真实渲染由用户显式提供 `mayapy` 与隔离 profile，逐次执行、避免并发 Render，安全细节见 [RENDERING_zh.md](RENDERING_zh.md)。新渲染器 ID/配置通过 [INTEGRATION_zh.md](INTEGRATION_zh.md) 接入。
-3. **提取与质检**：仅接受通过 QC 且有限（finite）的原始渲染，记录 manifest、tag、SHA-256 与原始 cells；失败/隔离结果单独标记，永不进入 pass 计数或均值。逐 patch 取未裁剪线性 ACEScg `mean_rgb`，不在评估端裁剪负值。通过 CLI 隔离 profile 构建场景（默认复制本机 `Maya.env`，内容不写入日志），并使用构建结果中的 `render_environment` 运行 `Render.exe`。
+2. **生成探针计划**：用 `python -B -m cc_lab.render --dry-run --maya-version <版本>` 生成/演示网格（含 24 色卡、400 常规、HDR、negative、matched `S=0.7, L=2` 裸对照、bypass/controls 与显式模式开关）；真实构建使用用户可控的目标版本 `mayapy`（按版本限定自动解析或显式覆盖）与隔离 `profile/<版本>`，逐次执行、避免并发 Render，安全细节见 [RENDERING_zh.md](RENDERING_zh.md)。新渲染器 ID/配置通过 [INTEGRATION_zh.md](INTEGRATION_zh.md) 接入。
+3. **提取与质检**：仅接受通过 QC 且有限（finite）的原始渲染，记录 manifest、tag、SHA-256 与原始 cells；失败/隔离结果单独标记，永不进入 pass 计数或均值。逐 patch 取未裁剪线性 ACEScg `mean_rgb`，不在评估端裁剪负值。通过 CLI 隔离 profile 构建场景（默认复制版本匹配的本机 `Maya.env`，内容不写入日志），核对记录的实际 Maya 版本与目标一致，并使用版本匹配的 `Render.exe` 与构建结果中的 `render_environment` 运行渲染。
 4. **按同一口径评分**：对原始 cells 使用与 [SCORING_zh.md](SCORING_zh.md) 相同的逐通道绝对误差和 `MaxAE <= 0.05` 含等号规则；分数据集报告（24 色卡、400 常规、HDR、negative 不混算），并保留最差色块/通道与未舍入 MaxAE。
 5. **重新检查模型**：用 `cc_lab.models.predict` 对比新版本实测，记录最大误差、p95 与边界窗口；若版本变化导致已有方程/范围/默认值失效，先更新模型或明确降级为未验证，再用于任何转换判断，见 [MODELS_zh.md](MODELS_zh.md)。
 6. **回归关键结论与守卫**：至少复验纯 saturation（A/RS→V-Ray 拒绝、RS updated→Arnold 通过）、Redshift `default` vs `updated`、gamma/gain 白名单、负参数/夹取/阈值边界、额外控制非中性、V-Ray 零通道/溢出边界；结果保存到 `outputs/` 并生成新 hash 清单，不修改 `.local/archive`。
