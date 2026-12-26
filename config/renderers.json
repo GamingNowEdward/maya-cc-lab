@@ -4,6 +4,7 @@
   "renderers": {
     "arnold": "renderers/arnold.json",
     "redshift": "renderers/redshift.json",
-    "vray": "renderers/vray.json"
+    "vray": "renderers/vray.json",
+    "renderman": "renderers/renderman.json"
   }
 }

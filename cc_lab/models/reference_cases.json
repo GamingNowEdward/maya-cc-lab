@@ -1,6 +1,6 @@
 {
  "schema": "cc_models_reference_cases_v1",
- "note": "Accepted render samples for compact verification. attrs omit keys equal to native defaults. Observed values are EXR cell mean RGB from accepted evidence; tolerance is the per-channel absolute error budget covering the whole source case, not only the embedded samples.",
+ "note": "Accepted render samples for compact verification. attrs omit keys equal to native defaults. Observed values are EXR cell mean RGB from accepted evidence; the 53 historical Arnold/Redshift/V-Ray cases are unchanged and 13 RenderMan cases come from real Maya 2027 / RenderMan 28.0 validation cells. tolerance is the per-channel absolute error budget covering the whole source case, not only the embedded samples.",
  "cases": [
   {
    "renderer": "arnold",
@@ -2366,6 +2366,657 @@
       0.0
      ],
      "abs_error": 5.202121089453726e-08
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_probe",
+   "attrs": {
+    "hsv": [
+     0.0,
+     0.7,
+     1.0
+    ],
+    "exposure": 1.0
+   },
+   "tolerance": 0.0005,
+   "full_case_max_abs_error": 0.00023437741048193406,
+   "samples": [
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.2629211237106253,
+      0.7040526834042633,
+      0.7597656225895181
+     ],
+     "abs_error": 0.00023437741048193406
+    },
+    {
+     "id": "patch_r0_c0",
+     "input": [
+      0.4,
+      0.025,
+      0.02
+     ],
+     "observed": [
+      0.7998046885956737,
+      0.2749328615472597,
+      0.26794737599351826
+     ],
+     "abs_error": 0.0001953114043263815
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_gamma",
+   "attrs": {
+    "gamma": [
+     2.2,
+     0.5,
+     1.0
+    ]
+   },
+   "tolerance": 0.0003,
+   "full_case_max_abs_error": 0.0001171880478368359,
+   "samples": [
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.18695663742940216,
+      0.11565977348672117,
+      0.37988281195216317
+     ],
+     "abs_error": 0.0001171880478368359
+    },
+    {
+     "id": "patch_r0_c0",
+     "input": [
+      0.4,
+      0.025,
+      0.02
+     ],
+     "observed": [
+      0.6592795855420477,
+      0.0006247297867101973,
+      0.02000448663088986
+     ],
+     "abs_error": 7.370496084624367e-05
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_contrast",
+   "attrs": {
+    "contrast": [
+     0.5,
+     -0.5,
+     0.0
+    ]
+   },
+   "tolerance": 0.0005,
+   "full_case_max_abs_error": 0.00020181412832548373,
+   "samples": [
+    {
+     "id": "patch_r3_c5",
+     "input": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "observed": [
+      0.17872807865633683,
+      0.4038818486254005,
+      0.39990237278535085
+     ],
+     "abs_error": 0.00020181412832548373
+    },
+    {
+     "id": "patch_r3_c0",
+     "input": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "observed": [
+      1.829086784255196e-07,
+      0.023072920739650726,
+      0.020004270783187273
+     ],
+     "abs_error": 4.6079511781885185e-06
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_contrast_pivot",
+   "attrs": {
+    "contrast": [
+     0.5,
+     0.5,
+     0.0
+    ],
+    "contrastPivot": [
+     0.2,
+     0.8,
+     0.5
+    ]
+   },
+   "tolerance": 0.001,
+   "full_case_max_abs_error": 0.00045208444488653576,
+   "samples": [
+    {
+     "id": "patch_r3_c4",
+     "input": [
+      0.28,
+      0.28,
+      0.28
+     ],
+     "observed": [
+      0.9422863112653003,
+      0.006362835876643658,
+      0.28002941608428955
+     ],
+     "abs_error": 0.00045208444488653576
+    },
+    {
+     "id": "patch_r3_c0",
+     "input": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "observed": [
+      4.974465811608966e-06,
+      3.3385731525742096e-08,
+      0.02000427246778546
+     ],
+     "abs_error": 4.272467785459283e-06
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_rgb_gain",
+   "attrs": {
+    "rgbGain": [
+     1.2,
+     0.8,
+     0.5
+    ]
+   },
+   "tolerance": 0.0003,
+   "full_case_max_abs_error": 0.0001406072281738835,
+   "samples": [
+    {
+     "id": "patch_r1_c3",
+     "input": [
+      0.38,
+      0.15,
+      0.15
+     ],
+     "observed": [
+      0.4558593927718261,
+      0.12001954684691395,
+      0.07501220733256024
+     ],
+     "abs_error": 0.0001406072281738835
+    },
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.02999267101233058,
+      0.2720703181317624,
+      0.18994140772915938
+     ],
+     "abs_error": 7.031813176239243e-05
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_hsv_hue_sat_val",
+   "attrs": {
+    "hsv": [
+     0.1,
+     0.5,
+     1.2
+    ]
+   },
+   "tolerance": 0.0005,
+   "full_case_max_abs_error": 0.00020200744902387768,
+   "samples": [
+    {
+     "id": "patch_r0_c2",
+     "input": [
+      0.4,
+      0.36,
+      0.04
+     ],
+     "observed": [
+      0.37419799255097613,
+      0.4798828349174822,
+      0.2639465599375613
+     ],
+     "abs_error": 0.00020200744902387768
+    },
+    {
+     "id": "patch_r0_c5",
+     "input": [
+      0.04,
+      0.075,
+      0.4
+     ],
+     "observed": [
+      0.3725061408956261,
+      0.2639465608141002,
+      0.4798828359035885
+     ],
+     "abs_error": 0.00011716409641149284
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_input_range",
+   "attrs": {
+    "inputMin": [
+     0.1,
+     0.02,
+     0.0
+    ],
+    "inputMax": [
+     0.8,
+     0.8,
+     0.9
+    ]
+   },
+   "tolerance": 0.0004,
+   "full_case_max_abs_error": 0.00016739335568516367,
+   "samples": [
+    {
+     "id": "patch_r1_c3",
+     "input": [
+      0.38,
+      0.15,
+      0.15
+     ],
+     "observed": [
+      0.39983260664431486,
+      0.1666979514171972,
+      0.16669377963989973
+     ],
+     "abs_error": 0.00016739335568516367
+    },
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.0,
+      0.4127424628857304,
+      0.42209202062119455
+     ],
+     "abs_error": 0.00013020160102766853
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_output_range",
+   "attrs": {
+    "outputMin": [
+     0.05,
+     0.02,
+     0.1
+    ],
+    "outputMax": [
+     1.1,
+     0.9,
+     1.2
+    ]
+   },
+   "tolerance": 0.0003,
+   "full_case_max_abs_error": 0.0001289153221774031,
+   "samples": [
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.076243587249123,
+      0.31927734273759756,
+      0.5178710846778225
+     ],
+     "abs_error": 0.0001289153221774031
+    },
+    {
+     "id": "patch_r0_c0",
+     "input": [
+      0.4,
+      0.025,
+      0.02
+     ],
+     "observed": [
+      0.46989747816148925,
+      0.041994634810287285,
+      0.12200470271465533
+     ],
+     "abs_error": 0.00010252183851078289
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_clamp_output",
+   "attrs": {
+    "outputMin": [
+     0.1,
+     0.02,
+     0.1
+    ],
+    "outputMax": [
+     1.1,
+     0.9,
+     1.2
+    ],
+    "clampOutput": true,
+    "clampMin": [
+     0.15,
+     0.1,
+     0.2
+    ],
+    "clampMax": [
+     0.6,
+     0.5,
+     0.7
+    ]
+   },
+   "tolerance": 0.0003,
+   "full_case_max_abs_error": 0.00012891378823443045,
+   "samples": [
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.15000000596046448,
+      0.3192773432854344,
+      0.5178710862117655
+     ],
+     "abs_error": 0.00012891378823443045
+    },
+    {
+     "id": "patch_r0_c0",
+     "input": [
+      0.4,
+      0.025,
+      0.02
+     ],
+     "observed": [
+      0.499902337022564,
+      0.10000000149011612,
+      0.20000000298023224
+     ],
+     "abs_error": 9.766297743601937e-05
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_semantics",
+   "case_id": "renderman_maya2027_combo_order",
+   "attrs": {
+    "inputMin": [
+     0.05,
+     0.0,
+     0.0
+    ],
+    "inputMax": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "gamma": [
+     1.5,
+     0.7,
+     1.0
+    ],
+    "contrast": [
+     0.4,
+     -0.3,
+     0.0
+    ],
+    "contrastPivot": [
+     0.2,
+     0.6,
+     0.5
+    ],
+    "rgbGain": [
+     1.1,
+     0.9,
+     0.8
+    ],
+    "hsv": [
+     0.05,
+     0.6,
+     1.1
+    ],
+    "exposure": 0.5,
+    "outputMin": [
+     0.02,
+     0.01,
+     0.0
+    ],
+    "outputMax": [
+     1.05,
+     0.95,
+     1.1
+    ]
+   },
+   "tolerance": 0.003,
+   "full_case_max_abs_error": 0.0012138987939391832,
+   "samples": [
+    {
+     "id": "patch_r2_c1",
+     "input": [
+      0.17,
+      0.08,
+      0.025
+     ],
+     "observed": [
+      1.211585395038128,
+      0.6331171934657237,
+      0.5172038659015122
+     ],
+     "abs_error": 0.0012138987939391832
+    },
+    {
+     "id": "patch_r3_c5",
+     "input": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "observed": [
+      1.4766381978988647,
+      0.7815056443214417,
+      0.6377253532409668
+     ],
+     "abs_error": 6.315057525241308e-06
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_masks",
+   "case_id": "renderman_maya2027_mask_mix_probe",
+   "attrs": {
+    "hsv": [
+     0.0,
+     0.7,
+     1.0
+    ],
+    "exposure": 1.0,
+    "mixMask": 0.5
+   },
+   "tolerance": 0.0004,
+   "full_case_max_abs_error": 0.00017578366048198735,
+   "samples": [
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.14395751009750016,
+      0.5220702873433337,
+      0.5698242163395181
+     ],
+     "abs_error": 0.00017578366048198735
+    },
+    {
+     "id": "patch_r0_c0",
+     "input": [
+      0.4,
+      0.025,
+      0.02
+     ],
+     "observed": [
+      0.5998535158441347,
+      0.14996337890625,
+      0.14397582411766052
+     ],
+     "abs_error": 0.00014648415586537844
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_masks",
+   "case_id": "renderman_maya2027_mask_invert_probe",
+   "attrs": {
+    "hsv": [
+     0.0,
+     0.7,
+     1.0
+    ],
+    "exposure": 1.0,
+    "inputMask": 0.25,
+    "invertMask": true,
+    "mixMask": 0.6
+   },
+   "tolerance": 0.0004,
+   "full_case_max_abs_error": 0.00016993489160255226,
+   "samples": [
+    {
+     "id": "patch_r1_c3",
+     "input": [
+      0.38,
+      0.15,
+      0.15
+     ],
+     "observed": [
+      0.5508300651083974,
+      0.27959716396734996,
+      0.27959716396734996
+     ],
+     "abs_error": 0.00016993489160255226
+    },
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.1320611539789859,
+      0.5038720430696711,
+      0.5508300675188794
+     ],
+     "abs_error": 0.00016993248112051607
+    }
+   ]
+  },
+  {
+   "renderer": "renderman",
+   "source": "renderman_maya2027_masks",
+   "case_id": "renderman_maya2027_hue_neg_sat_val",
+   "attrs": {
+    "hsv": [
+     -0.1,
+     0.7,
+     1.05
+    ]
+   },
+   "tolerance": 0.0005,
+   "full_case_max_abs_error": 0.00022475676007127632,
+   "samples": [
+    {
+     "id": "patch_r0_c4",
+     "input": [
+      0.025,
+      0.34,
+      0.38
+     ],
+     "observed": [
+      0.13803358370547786,
+      0.3988769353531739,
+      0.27162024323992867
+     ],
+     "abs_error": 0.00022475676007127632
+    },
+    {
+     "id": "patch_r0_c0",
+     "input": [
+      0.4,
+      0.025,
+      0.02
+     ],
+     "observed": [
+      0.41989743610953584,
+      0.14067236986011267,
+      0.30454003624618053
+     ],
+     "abs_error": 0.00010256389046420233
     }
    ]
   }

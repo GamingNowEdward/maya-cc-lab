@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Extract 24 patch-center float64 statistics from a CC test atlas EXR.
+"""Extract 24-patch default or declared patch-count float64 statistics from a CC test atlas EXR.
 
 Metadata is the explicit layout.json written by :mod:`cc_lab.render.maya_build`.
 Use ``--oiio`` for real renderer EXR files (compressed, 4-channel, etc.).
@@ -24,7 +24,6 @@ from . import maya_version as maya_version_mod
 from .exr_io import ExrError, read_rgb_exr
 from .specs import (
     CELLS_SCHEMA,
-    PATCH_COUNT,
     SpecError,
     colorchecker_crop,
     ensure_allowed_output_path,
@@ -279,8 +278,9 @@ def extract_patches(exr_path, metadata, oiio=None, maya_version=None):
     grid = layout["patch_grid"]
     cols, rows = grid["cols"], grid["rows"]
     center_fraction = grid["center_fraction"]
-    if cols * rows != PATCH_COUNT:
-        raise ExtractError("metadata must describe exactly %d patches" % PATCH_COUNT)
+    patch_count = cols * rows
+    if grid.get("patch_count") != patch_count:
+        raise ExtractError("metadata patch_count must equal cols*rows (%d)" % patch_count)
     patch_ids = ["patch_r%d_c%d" % (row, col)
                  for row in range(rows) for col in range(cols)]
     results = {}
@@ -316,9 +316,9 @@ def extract_patches(exr_path, metadata, oiio=None, maya_version=None):
             "cols": cols,
             "rows": rows,
             "center_fraction": center_fraction,
-            "patch_count": PATCH_COUNT,
+            "patch_count": patch_count,
         },
-        "patch_count_per_case": PATCH_COUNT,
+        "patch_count_per_case": patch_count,
         "case_ids": [tile["case_id"] for tile in layout["tiles"]],
         "patch_ids": patch_ids,
         "all_finite": True,

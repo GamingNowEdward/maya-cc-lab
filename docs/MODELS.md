@@ -1,4 +1,4 @@
-# Forward Models for Three Maya Color Correction Nodes (`cc_lab.models`)
+# Forward Models for Maya Color Correction Nodes (`cc_lab.models`)
 
 [English](MODELS.md) | [简体中文](MODELS_zh.md)
 
@@ -12,11 +12,11 @@ from cc_lab.models import predict
 out = predict(renderer, rgb, attrs=None, *, alpha=None)  # -> numpy.ndarray, shape (N, 3), float64
 ```
 
-- `renderer`: ids registered with `predict` capability in the renderer registry; in the default configuration `"arnold"` (`aiColorCorrect`), `"redshift"` (`RedshiftColorCorrection`) and `"vray"` (`VRayColorCorrection`). Registry keys/spec ids must be lowercase (CLI reserved word `all` rejected), while prediction calls keep case/whitespace normalization compatibility for built-in and configured ids; other values raise `ValueError`. Model module/function and alpha support come from [config/renderers.json](../config/renderers.json) and `config/renderers/<id>.json`; for runtime extension see [INTEGRATION.md](INTEGRATION.md). Predict-only registries keep `predict` usable even when no render-capable id exists; all-target render planning/building fails clearly with zero writes.
+- `renderer`: ids registered with `predict` capability in the renderer registry; in the default configuration `"arnold"` (`aiColorCorrect`), `"redshift"` (`RedshiftColorCorrection`), `"vray"` (`VRayColorCorrection`) and `"renderman"` (`PxrColorCorrect`). Registry keys/spec ids must be lowercase (CLI reserved word `all` rejected), while prediction calls keep case/whitespace normalization compatibility for built-in and configured ids; other values raise `ValueError`. Model module/function and alpha support come from [config/renderers.json](../config/renderers.json) and `config/renderers/<id>.json`; for runtime extension see [INTEGRATION.md](INTEGRATION.md). Predict-only registries keep `predict` usable even when no render-capable id exists; all-target render planning/building fails clearly with zero writes.
 - `rgb`: scene-linear RGB, shape `(N, 3)` or single `(3,)`; a single color also returns `(1, 3)` and every input returns `(N, 3) float64`. Other shapes raise `ValueError`.
 - `attrs`: native attribute dict/mapping; missing keys take native defaults, unknown keys are ignored; non-mappings raise `TypeError`. Each model validates types of known attributes.
 - `alpha`: used only for renderers whose config declares alpha support (V-Ray rewire enum 3/7 alpha selection); passing it for an unsupported renderer raises `ValueError`. When omitted, RGB-only file textures use implicit `Alpha = 0.3 R + 0.59 G + 0.11 B` (Rec.601 luma).
-- Module layout: `__init__.py` (public entry and capability/alpha dispatch through `cc_lab.registry`), `_common.py` (shape validation), `arnold.py`, `redshift.py`, `vray.py`, `reference_cases.json` (embedded accepted reference samples). Registration lives in `config/renderers/*.json`; registry loading lives in `cc_lab/registry.py`.
+- Module layout: `__init__.py` (public entry and capability/alpha dispatch through `cc_lab.registry`), `_common.py` (shape validation), `arnold.py`, `redshift.py`, `renderman.py` (also exports the `texture_transfer` half-float file-texture helper), `vray.py`, `reference_cases.json` (embedded accepted reference samples). Registration lives in `config/renderers/*.json`; registry loading lives in `cc_lab/registry.py`.
 
 Models are **forward numerical predictions** (predict output RGB given input RGB and attributes), do not mutate input, do not model output alpha/transparency channels, have no CLI and perform no file/asset I/O.
 
@@ -28,15 +28,18 @@ Models are **forward numerical predictions** (predict output RGB given input RGB
   - Arnold: stage order, equations and envelope are identified by clean fit data; holdout (validation_regular, colorchecker) and stress (hdr, negative) are independent validation only, not fit inputs.
   - Redshift: contrast endpoint `1-1e-5` and updated near-neutral collapse come from fit data; `abs(negative input)` and Rec.709 luma cap come from stress evidence (**fit/non-independent** on those stress sets); binary16 input/output rounding and channel gains come from accepted edge probes (closing residuals), cross-checked on holdout and stress. Holdout validation was not used to select these rules.
   - V-Ray: base equations and defaults are fit from fit charts; `FLOOR=-1e-4`, `mid<0` gate, plain additive offset, Standard without pre-clamp, negative integer/non-integer powers come from fit and approved historical probes; accepted fit extra probes confirmed mode isolation, F-Stop/Printer per-channel order/units and RGB-only implicit Alpha; stress negative is **fit/non-independent** review.
+  - RenderMan: equations/order follow the installed RenderMan 28.0 `PxrColorCorrect.oso` embedded shader logic and are checked against seven real Maya 2027 RIS synthetic 24-patch datasets (configured controls/probe 3, attribute semantics 14, masks 7, negative/HDR boundary 17, extreme half-float overflow/underflow 3, overflow/zero-pivot limit probe 4, RGBA alpha probe 3) plus six-direction cross-render cells; the half-float `texture_transfer` path and zero-pivot zero output were corrected from these real measurements while `gamma<=0` HDR overflow remains explicitly unmodeled. These are new controlled validation data, not historical archive evidence.
   - **Exclusions:** ColorChecker two split results (Redshift/V-Ray) are invalid by quality audit and excluded from evidence conclusions; V-Ray HDR stress run failed with no finite results and is not included in validation; Arnold failed/watermarked runs were not used. This package uses none of the excluded data.
+  - **All-direction study (separate evidence):** `cc_lab.cross_conversion` uses these forward models only to predict training-palette outputs while fitting bounded target native parameters; predicted training metrics are stored under `theory_training` in `cc_cross_scoring.json` and in the frozen plan with basis `forward_model_prediction_on_training_palette_not_render_measurement`, and are never used as measured scores. The 216 measured links in the all-direction study come exclusively from separate real Maya 2027 source/target renders under `data/render/cc_cross_*` and are independently replayed by `cc_lab.cross_validation`; see [CROSS_CONVERSION.md](CROSS_CONVERSION.md).
 
 ## 3. Reference samples and tolerances
 
-`cc_lab/models/reference_cases.json` embeds 53 real cases and 106 samples (2 samples per case), all from accepted holdout / stress / fit extra data:
+`cc_lab/models/reference_cases.json` embeds 66 real cases and 132 samples (2 samples per case): the 53 historical cases/106 samples remain unchanged, and 13 RenderMan cases/26 samples come from the real Maya 2027/RenderMan 28.0 validation run:
 
 - Arnold 15 cases: holdout validation_regular 11, stress negative 3, stress hdr 1.
 - Redshift 18 cases: holdout validation_regular 12, stress negative 2, stress hdr 1, fit extra 3 (near-neutral contrast and legacy default/XSI pairing).
 - V-Ray 20 cases: holdout validation_regular 14, stress negative 2, fit extra 4 (implicit Alpha selection, achromatic tint, Printer `per=0`, saturation endpoint zero-channel crosstalk).
+- RenderMan 13 cases: `renderman_maya2027_semantics` 10 (probe, gamma, contrast, contrast pivot, rgb gain, HSV hue/sat/value, input range, output range, clamp output, combined stage order) and `renderman_maya2027_masks` 3 (mask mix, mask invert, negative hue with saturation/value). The full real cells for boundary, extreme, limit-probe, alpha and six-direction cross mapping are tracked separately under `data/render/` and are not duplicated into the embedded reference subset.
 
 Each case's `attrs` omits keys equal to native defaults; `tolerance` is the per-channel absolute error budget covering **all samples** of that case (rounded up after about 2× margin over measured max error, floor `2e-5`), not relaxed just for the 2 embedded samples. Embedded samples prefer the case's worst-error sample plus another sample with largest input difference; luma cap cases additionally include the over-limit sample.
 
@@ -162,9 +165,45 @@ Limitations and safety envelope:
 - Extreme HDR powers: `adv_contrast=0.01` on input 8 is about `8^100`, exceeding float32 and failing/overflowing natively; conservatively require `adv_contrast>=0.05`. Absolute error grows with magnitude for outputs around `1e4–1e18` (ULP itself can exceed 0.05); evaluate by relative error only (about `≤2e-6`).
 - Negative `per` with non-integer brightness, `adv_base<=0`, `adv_contrast<=0`, invalid rewire enum (outside 0..10), invalid exposure mode (outside 0/1/2) and NaN/Inf inputs are unsupported (most raise `ValueError` explicitly).
 
-## 7. Accepted validation summary (recomputed by this package)
+## 7. RenderMan `PxrColorCorrect`
 
-The `model` column is model prediction, `observed` is accepted historical render data; error is per-channel absolute error, `pass` means single-case `MaxAE <= 0.05`:
+Native defaults: `inputMask=1.0, invertMask=False, mixMask=1.0, inputMin=[0,0,0], inputMax=[1,1,1], gamma=[1,1,1], contrast=[0,0,0], contrastPivot=[0.5,0.5,0.5], rgbGain=[1,1,1], hsv=[0,1,1], exposure=0.0, outputMin=[0,0,0], outputMax=[1,1,1], clampOutput=False, clampMin=[0,0,0], clampMax=[1,1,1]`. There is no independent saturation attribute; saturation and value are HSV multipliers in `hsv=[hue_offset, saturation, value]`.
+
+Operation order (from the installed RenderMan 28.0 shader logic and confirmed by real Maya 2027 renders):
+
+```
+1. maskValue = inputMask; if invertMask: 1 - inputMask
+   maskValue = mix(0, maskValue, mixMask) = maskValue * mixMask
+2. if maskValue > 0:
+   a. input range  (f - inputMin) / (inputMax - inputMin); neutral 0..1
+   b. gamma        max(f, 0) ** (1 / max(gamma, 1e-5)); neutral 1
+   c. contrast     C = min(clamp(contrast,-1,1)*0.5 + 0.5, 0.999)
+                   power = log(1-C) / F_LOGDOTFIVE (-0.30102999566, natural log)
+                   signedPivot = -pivot when f and pivot have opposite signs, else pivot
+                   result = abs(f / pivot) ** power * signedPivot
+   d. rgbGain      result *= rgbGain
+   e. HSV          standard RGB->HSV; hue = fmod(hue + hsv[0], 1);
+                   S = clamp(S * hsv[1], 0, 1);
+                   V = clamp(V * hsv[2], 0, 1); HSV->RGB
+   f. exposure     result *= 2 ** exposure
+   g. output range (outputMax - outputMin) * f + outputMin; neutral 0..1
+   h. clampOutput  clamp(result, clampMin, clampMax) when enabled
+3. final mix = inputRGB + maskValue * (resultRGB - inputRGB)
+```
+
+Evidence and limits:
+
+- Real Maya 2027 / RenderMan 28.0 (RIS, 1 max sample, pixel variance 0) synthetic 24-patch data validate seven datasets: configured controls/probe (3 cases), attribute semantics (14), masks (7), negative/mixed-sign/HDR boundary inputs (17; values down to `-1000` and up to `60000`), extreme half-float overflow/underflow inputs (3; values up to `1e10` and subnormal `1e-12`), an overflow/zero-pivot limit probe (4) and an RGBA alpha-texture probe (3).
+- **Texture path separation:** RfM converts the `240x160` source EXR with `rmanoiiotool -d half` into a `256x256` half-float mipmapped `.tex` before shading. `cc_lab.models.renderman.texture_transfer(rgb)` models the observed storage step: finite values saturate to `+/-65504`, then round to binary16 (including subnormal underflow; e.g. `70000 -> 65504`, `1e6 -> 65504`, `1e10 -> 65504`, `-1e10 -> -65504`, `65000 -> 64992`, `1e-12 -> 0`, `1e-6 -> 1.01327896e-6`). It reproduces measured bypass cells to `<=4.2e-9` relative (spatial resize/mip filtering is not modeled beyond uniform patch-center crops). Feeding `texture_transfer(source_rgb)` into `predict()` matches real cells: configured `4.68e-8`, semantics `5.12e-5` (worst combined `combo_order`), masks `1.10e-7`, boundary `7.74e-4` absolute (`1.2e-7` relative at `60000`-scale mask output), extreme `4.87e-7`, alpha probe `2.45e-8` and modeled zero-pivot limit probe `2.38e-7`. Without the half-float transfer, extreme source-input residuals reach `0.01997` because `>65504` values are clamped by the texture path. From measured bypass inputs the shader model itself matches within `~5e-6` absolute on normal outputs (relative `~1e-7` at large masked outputs).
+- Contrast is a per-channel power curve (not an S-curve) around each `contrastPivot`; `contrast=0` is exact identity. A zero pivot with non-zero contrast is the native division-by-zero edge: real boundary renders returned `0` in that channel for all finite inputs (including negative/HDR values), so `contrast_scalar` returns zero there; this replaced the earlier `ValueError` and matches all 24 boundary patches to `2.38e-7`.
+- HSV runs every time (including neutral defaults) and clamps `S` and `V` to `[0,1]`, so intermediate contrast/gain values above 1 or below 0 are clamped/coupled through HSV exactly as in the measured native behavior. Neutral defaults are identity on `[0,1]` inputs (bypass/neutral within `4.5e-8`); on deliberately out-of-range boundary/extreme palettes neutral differs from bypass because native range/HSV/output clamping applies — that is shader behavior, matched from measured bypass inputs, not texture error.
+- `gamma <= 0` follows `max(gamma,1e-5)` on inputs `<=1` (including `f=0`). For `f>1` the exponent can overflow: real boundary-palette renders returned finite saturated primaries (`[1,0,0]` when R overflows, `[0,1,0]` when G overflows; no NaN/Inf reached the EXR), but this overflow rule is **not modeled** and that case is excluded from tolerance claims; `predict()` now raises `ValueError` on overflow instead of returning NaN.
+- **Alpha capability is false:** `PxrColorCorrect` exposes no alpha/transparency/compositing input or output (RGB-only `float3` ports plus scalar `resultR/G/B`); a real RGBA texture with 24 varying alpha values `0..1` left RGB constant per case (`<=7e-9`) and output alpha `1.0` at every patch center (zero-alpha pixels exist only on the outer 1-pixel frame from 1-sample coverage). File `outAlpha` cannot connect to `inputRGB`/`emitColor` (type mismatch) or nonexistent `inputAlpha`; it can connect only to scalar `inputMask` or `PxrConstant.presence` (node probe only, not a real-render alpha claim). Public `predict(..., alpha=...)` rejects non-`None` alpha.
+- NaN/Inf inputs are unsupported; non-finite attributes raise `ValueError`. Unknown attrs are ignored. Output R/G/B scalar ports, `inputMin==inputMax` edge behavior beyond the formula and compensation nodes are not modeled.
+
+## 8. Accepted validation summary (recomputed by this package)
+
+The `model` column is model prediction, `observed` is accepted render data; error is per-channel absolute error, `pass` means single-case `MaxAE <= 0.05` (historical rows use the historical archive; RenderMan rows use the real Maya 2027 datasets under `data/render/`):
 
 | Renderer | Dataset (role) | cases pass/total | MaxAE | Notes/labels |
 |---|---|---:|---:|---|
@@ -180,21 +219,30 @@ The `model` column is model prediction, `observed` is accepted historical render
 | V-Ray | holdout validation_regular (independent) | 34/34 | 6.00e-5 | max `holdout_vr_11` high gain |
 | V-Ray | stress negative (fit review) | 43/43 | 1.27e-2 | max `stress_vr_21` printer/power endpoint |
 | V-Ray | fit extra probes (fit) | 18/20 (two only zero-channel over threshold) | 1.06 (known zero channel) | all nonzero channels pass; `x_fstop_rgb_order`/`x_printer_rgb_order` zero-input-channel crosstalk errors 1.06/0.65; `x_gain_sat_p1_offset_c2` known saturation-endpoint zero-channel crosstalk, 1.29e-4 |
+| RenderMan | configured controls + probe (real Maya 2027, with texture_transfer) | 3/3 | 4.68e-8 | `2.34e-4` without half-float transfer; bypass/neutral/probe |
+| RenderMan | attribute semantics validation (real) | 14/14 | 5.12e-5 | max `combo_order`; `1.21e-3` without texture_transfer |
+| RenderMan | mask and edge validation (real) | 7/7 | 1.10e-7 | mask mix/invert, negative hue, gamma <= 0 on `< 1` inputs |
+| RenderMan | negative/mixed-sign/HDR boundary (real) | 17/17 | 7.74e-4 | relative `1.2e-7` at `60000`-scale masked output; texture_transfer applied |
+| RenderMan | extreme half-float overflow/underflow (real) | 3/3 | 4.87e-7 | `70000/1e6/1e10 -> 65504`, `1e-12 -> 0`; `0.01997` without texture_transfer |
+| RenderMan | zero-pivot limit probe (real) | 1/1 modeled | 2.38e-7 | `contrast_zero_pivot`; `gamma_neg_zero_hdr` measured finite primaries but unmodeled (model raises ValueError) |
+| RenderMan | RGBA alpha texture probe (real) | 3/3 | 2.45e-8 | varying file alpha ignored; alpha capability false |
 
-Excluded: V-Ray HDR stress (run failed, no valid results); two ColorChecker splits (quality audit invalid, diagnostic only); known-bad quarantined fit runs. Table values were recomputed by this package on read-only archive data for explanation only; embedded reference samples are in `reference_cases.json`.
+Excluded: V-Ray HDR stress (run failed, no valid results); two ColorChecker splits (quality audit invalid, diagnostic only); known-bad quarantined fit runs; RenderMan `gamma_neg_zero_hdr` overflow case is real measured data but excluded from model tolerance claims because its native finite saturation rule is not modeled. Historical table values were recomputed by this package on read-only archive data for explanation only; RenderMan values were recomputed from the tracked real validation cells. Embedded reference samples are in `reference_cases.json`.
 
-## 8. Tests and reproduction
+The separate all-direction study (`data/render/cc_cross_*`, [CROSS_CONVERSION.md](CROSS_CONVERSION.md)) uses these forward models for training-palette-only fitting on a fixed 130-patch palette and stores predictions in its own `theory_training` section (72 links; basis `forward_model_prediction_on_training_palette_not_render_measurement`), excluded from measured totals. Its 216 measured links are real Maya 2027 render cells scored with the same `MaxAE <= 0.05` rule and independently replayed by `cc_lab.cross_validation`; no model prediction is substituted for measurement.
+
+## 9. Tests and reproduction
 
 ```powershell
 python -B -m unittest discover -s tests -p "test_models.py" -v
 python -B -m unittest discover -s tests
 ```
 
-- Models tests use only `unittest`; the only skip condition is missing `numpy` (all 7 tests skip). No other third-party dependency, archive directory, environment variable or `sys.path` modification is needed. `tests/test_registry.py` additionally exercises predict-only/capability-filtering and alpha dispatch through a temporary configuration.
-- `test_models.py` covers: embedded real reference samples and per-case tolerances; public API shape/errors/unknown attributes/alpha limits; Arnold stage order and mask/add/gain/contrast/alpha ignore; Redshift updated/legacy difference, XSI dormancy, binary16 quantization, luma cap, near-neutral collapse, contrast curve endpoints; V-Ray mode isolation, mid<0 gate and FLOOR, three exposure units, curve/power/NaN/offset, rewire, hue/tint, implicit/explicit Alpha and invalid inputs.
+- Models tests use only `unittest`; the only skip condition is missing `numpy` (all model tests skip). `tests/test_cross_conversion.py` additionally checks the optional numpy fitting path with bounded output and separated theory basis, while the stdlib cross-study replay/validator and tamper tests do not require numpy. No other third-party dependency, archive directory, environment variable or `sys.path` modification is needed; `tests/test_registry.py` additionally exercises predict-only/capability-filtering and alpha dispatch through a temporary configuration; `tests/test_renderman.py` additionally checks RenderMan configuration, seven real datasets, texture_transfer/zero-pivot/overflow behavior, alpha capability, six-direction conversion mapping, real cross-render scores, camera calibration helpers and independent validation replay/export with tamper fail-closed checks. The standalone stdlib validator is `python -B -m cc_lab.renderman_validation`; replay/evidence opt in with `--renderman` while preserving the historical 152-link baseline. The 12-direction cross-study validator is `python -B -m cc_lab.cross_validation` (tamper fail-closed, no archive/Maya/numpy).
+- `test_models.py` covers: embedded real reference samples and per-case tolerances; public API shape/errors/unknown attributes/alpha limits; Arnold stage order and mask/add/gain/contrast/alpha ignore; Redshift updated/legacy difference, XSI dormancy, binary16 quantization, luma cap, near-neutral collapse, contrast curve endpoints; V-Ray mode isolation, mid<0 gate and FLOOR, three exposure units, curve/power/NaN/offset, rewire, hue/tint, implicit/explicit Alpha and invalid inputs; RenderMan power contrast around a per-channel pivot, HSV clamps, ranges, clamp output, mask mix/invert, zero-pivot zero output, overflow `ValueError`, texture_transfer half-float saturation/rounding and non-finite attribute rejection.
 - Additionally verified: copying `cc_lab/models/` and `tests/test_models.py` alone into a clean directory without archive data (works as a namespace package without `cc_lab/__init__.py`) and running tests passes completely; all tests skip when `numpy` is unavailable.
 
-## 9. File list
+## 10. File list
 
 | File | Role |
 |---|---|
@@ -202,10 +250,18 @@ python -B -m unittest discover -s tests
 | `cc_lab/models/_common.py` | `(N,3)` shape normalization |
 | `cc_lab/models/arnold.py` | `aiColorCorrect` forward model |
 | `cc_lab/models/redshift.py` | `RedshiftColorCorrection` forward model (binary16/gain/luma cap) |
+| `cc_lab/models/renderman.py` | `PxrColorCorrect` forward model (ranges/gamma/power contrast/HSV/exposure/mask) plus `texture_transfer` half-float texture path helper |
 | `cc_lab/models/vray.py` | `VRayColorCorrection` forward model (Standard/Advanced/rewire) |
-| `cc_lab/models/reference_cases.json` | 53 accepted reference cases, 106 real samples and per-case tolerances |
+| `cc_lab/models/reference_cases.json` | 66 accepted reference cases, 132 real samples and per-case tolerances (53 historical + 13 RenderMan) |
+| `cc_lab/renderman_conversion.py` | Six-direction RenderMan↔Arnold/Redshift/V-Ray parameter conversion formulas and rejected/unrepresentable reasons |
+| `cc_lab/renderman_validation.py` | Independent stdlib RenderMan real-data validation and cross-render score replay; tamper fail-closed |
+| `cc_lab/cross_conversion.py` | All-direction 12-pair scenarios, strict direct baseline, training-only bounded fitting, frozen plan/case builder |
+| `cc_lab/cross_scoring.py` | Stdlib controls/metrics aggregation and scoring replay for the all-direction real-render study |
+| `cc_lab/cross_validation.py` | Independent stdlib validation/replay of the 12-direction real-render study; tamper fail-closed |
 | `cc_lab/registry.py` | Renderer registry loading, `predict`/alpha capability queries and model module/function lookup |
 | `config/renderers/*.json` | Per-renderer capability, alpha and model registration |
 | `tests/test_models.py` | `unittest` model verification and behavior tests |
+| `tests/test_renderman.py` | `unittest` RenderMan config, real-data/model validation and adapter helper tests |
+| `tests/test_cross_conversion.py` | `unittest` all-direction scenario/baseline/fitting, 400-patch/patch-grid, camera calibration and validator tamper tests |
 | `tests/test_registry.py` | `unittest` virtual renderer extension and capability filtering tests |
 | `docs/MODELS.md` | This document |

@@ -199,16 +199,23 @@ def run_cli(args, env, cwd):
 class RegistryDefaultTests(unittest.TestCase):
     def test_default_registry_capabilities_and_extension_refs(self):
         reg = registry.load_registry(ROOT / "config" / "renderers.json")
-        self.assertEqual(reg.ids(), ("arnold", "redshift", "vray"))
+        self.assertEqual(reg.ids(),
+                         ("arnold", "redshift", "vray", "renderman"))
         for rid in reg.ids():
             self.assertEqual(rid, rid.lower())
             self.assertNotIn(rid, registry.RESERVED_RENDERER_IDS)
-        for capability in registry.CAPABILITIES:
-            self.assertEqual(reg.capability_ids(capability),
-                             ("arnold", "redshift", "vray"), capability)
+        self.assertEqual(reg.capability_ids("render"),
+                         ("arnold", "redshift", "vray", "renderman"))
+        self.assertEqual(reg.capability_ids("predict"),
+                         ("arnold", "redshift", "vray", "renderman"))
+        self.assertEqual(reg.capability_ids("replay"),
+                         ("arnold", "redshift", "vray"))
+        self.assertEqual(reg.capability_ids("evidence"),
+                         ("arnold", "redshift", "vray"))
         self.assertTrue(reg.supports_alpha("vray"))
         self.assertFalse(reg.supports_alpha("arnold"))
         self.assertFalse(reg.supports_alpha("redshift"))
+        self.assertFalse(reg.supports_alpha("renderman"))
         self.assertEqual(reg.alpha_spec("vray"),
                          {"supported": True, "default": "rec601_luma"})
         self.assertIn("arnold", reg)
@@ -237,6 +244,8 @@ class RegistryDefaultTests(unittest.TestCase):
              for rid in reg.evidence_ids()},
             {"arnold": 40, "redshift": 24, "vray": 58},
         )
+        with self.assertRaises(registry.RegistryError):
+            reg.native_export("renderman")
 
     def test_registry_rejects_uppercase_and_reserved_ids(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,339 @@
+{
+  "schema": "maya_cc_renderman_validation_cases_v1",
+  "renderer": "renderman",
+  "description": "Real RenderMan validation input cases rendered in Maya 2027 and extracted into renderman_maya2027_semantics_cells.json and renderman_maya2027_masks_cells.json.",
+  "semantics": [
+    {
+      "id": "bypass",
+      "bypass": true
+    },
+    {
+      "id": "neutral",
+      "attrs": {
+        "inputMask": 1.0,
+        "invertMask": false,
+        "mixMask": 1.0,
+        "inputMin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "inputMax": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "gamma": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "contrast": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "contrastPivot": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "rgbGain": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hsv": [
+          0.0,
+          1.0,
+          1.0
+        ],
+        "exposure": 0.0,
+        "outputMin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "outputMax": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "clampOutput": false,
+        "clampMin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "clampMax": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "probe",
+      "attrs": {
+        "hsv": [
+          0.0,
+          0.7,
+          1.0
+        ],
+        "exposure": 1.0
+      }
+    },
+    {
+      "id": "gamma",
+      "attrs": {
+        "gamma": [
+          2.2,
+          0.5,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "contrast",
+      "attrs": {
+        "contrast": [
+          0.5,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "contrast_pivot",
+      "attrs": {
+        "contrast": [
+          0.5,
+          0.5,
+          0.0
+        ],
+        "contrastPivot": [
+          0.2,
+          0.8,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "rgb_gain",
+      "attrs": {
+        "rgbGain": [
+          1.2,
+          0.8,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "hsv_hue_sat_val",
+      "attrs": {
+        "hsv": [
+          0.1,
+          0.5,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "input_range",
+      "attrs": {
+        "inputMin": [
+          0.1,
+          0.02,
+          0.0
+        ],
+        "inputMax": [
+          0.8,
+          0.8,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "output_range",
+      "attrs": {
+        "outputMin": [
+          0.05,
+          0.02,
+          0.1
+        ],
+        "outputMax": [
+          1.1,
+          0.9,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "clamp_output",
+      "attrs": {
+        "outputMin": [
+          0.1,
+          0.02,
+          0.1
+        ],
+        "outputMax": [
+          1.1,
+          0.9,
+          1.2
+        ],
+        "clampOutput": true,
+        "clampMin": [
+          0.15,
+          0.1,
+          0.2
+        ],
+        "clampMax": [
+          0.6,
+          0.5,
+          0.7
+        ]
+      }
+    },
+    {
+      "id": "mask_mix",
+      "attrs": {
+        "mixMask": 0.5
+      }
+    },
+    {
+      "id": "mask_input_invert",
+      "attrs": {
+        "inputMask": 0.25,
+        "invertMask": true,
+        "mixMask": 0.6
+      }
+    },
+    {
+      "id": "combo_order",
+      "attrs": {
+        "inputMin": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "inputMax": [
+          0.9,
+          0.9,
+          0.9
+        ],
+        "gamma": [
+          1.5,
+          0.7,
+          1.0
+        ],
+        "contrast": [
+          0.4,
+          -0.3,
+          0.0
+        ],
+        "contrastPivot": [
+          0.2,
+          0.6,
+          0.5
+        ],
+        "rgbGain": [
+          1.1,
+          0.9,
+          0.8
+        ],
+        "hsv": [
+          0.05,
+          0.6,
+          1.1
+        ],
+        "exposure": 0.5,
+        "outputMin": [
+          0.02,
+          0.01,
+          0.0
+        ],
+        "outputMax": [
+          1.05,
+          0.95,
+          1.1
+        ]
+      }
+    }
+  ],
+  "masks": [
+    {
+      "id": "bypass",
+      "bypass": true
+    },
+    {
+      "id": "mask_mix_probe",
+      "attrs": {
+        "hsv": [
+          0.0,
+          0.7,
+          1.0
+        ],
+        "exposure": 1.0,
+        "mixMask": 0.5
+      }
+    },
+    {
+      "id": "mask_invert_probe",
+      "attrs": {
+        "hsv": [
+          0.0,
+          0.7,
+          1.0
+        ],
+        "exposure": 1.0,
+        "inputMask": 0.25,
+        "invertMask": true,
+        "mixMask": 0.6
+      }
+    },
+    {
+      "id": "mask_zero_probe",
+      "attrs": {
+        "hsv": [
+          0.0,
+          0.7,
+          1.0
+        ],
+        "exposure": 1.0,
+        "mixMask": 0.0
+      }
+    },
+    {
+      "id": "hue_neg_sat_val",
+      "attrs": {
+        "hsv": [
+          -0.1,
+          0.7,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "gamma_neg_zero",
+      "attrs": {
+        "gamma": [
+          -1.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "input_mask_only",
+      "attrs": {
+        "hsv": [
+          0.0,
+          0.7,
+          1.0
+        ],
+        "exposure": 1.0,
+        "inputMask": 0.25
+      }
+    }
+  ]
+}

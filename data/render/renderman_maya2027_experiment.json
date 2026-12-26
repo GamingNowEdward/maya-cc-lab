@@ -1,0 +1,544 @@
+{
+  "schema": "maya_cc_renderman_experiment_v1",
+  "renderer": "renderman",
+  "maya_version": "2027",
+  "actual_maya_version": "2027",
+  "maya_version_verified": true,
+  "plugin": {
+    "name": "RenderMan_for_Maya.py",
+    "version": "28.0 @ 2437931"
+  },
+  "engine": {
+    "product": "Pixar PhotoRealistic RenderMan",
+    "version": "28.0",
+    "build": "2437931",
+    "variant": "ris",
+    "max_samples": 1,
+    "min_samples": 1,
+    "pixel_variance": 0.0
+  },
+  "node_contract": {
+    "cc_node": "PxrColorCorrect",
+    "cc_input": "inputRGB",
+    "cc_output": "resultRGB",
+    "material_node": "PxrConstant",
+    "material_input": "emitColor",
+    "material_output": "outColor",
+    "bypass": "file.outColor directly to PxrConstant.emitColor; no CC node",
+    "helper_nodes": false
+  },
+  "render_settings": {
+    "render_variant": "ris",
+    "hider_min_samples": 1,
+    "hider_max_samples": 1,
+    "pixel_variance": 0.0,
+    "color_management": "ACEScg",
+    "ocio_config_off_in_rfm": true,
+    "display_driver": "d_openexr",
+    "exr_pixel_type": "float",
+    "exr_compression": "zip",
+    "exr_channels": [
+      "R",
+      "G",
+      "B",
+      "A"
+    ]
+  },
+  "camera_calibration": {
+    "note": "RfM screens Maya's logical orthographic width through the film aperture; the adapter switches the renderable orthographic camera to horizontal film fit (1) and scales Maya orthographicWidth by horizontalFilmAperture / 2 so RfM's screen window equals the layout world width",
+    "film_fit_after": 1,
+    "horizontal_film_aperture": 1.4173200000000001,
+    "logical_orthographic_width": 4.0,
+    "applied_orthographic_width": 2.8346400000000003,
+    "screen_window_width": 4.0
+  },
+  "license": {
+    "valid": true,
+    "type": "non-commercial",
+    "is_ncr": true,
+    "is_floating": false,
+    "can_connect": true,
+    "native_abortOnLicenseFail": false,
+    "note": "RfM reports a valid non-commercial (NCR) license; no native abortOnLicenseFail attribute exists in this installed RfM 28.0. The real Render.exe run completed with no watermark, failed-authorization, license-checkout or abort markers.",
+    "scope_verified": {
+      "mode": "non-commercial (NCR) node-locked RfM license reported valid; is_floating=false; can_connect=true",
+      "feature_status": {
+        "PhotoRealistic-RenderMan": {
+          "found": true,
+          "is_counted": true,
+          "is_available": true
+        },
+        "RPS-Stylized": {
+          "found": false,
+          "is_counted": false,
+          "is_available": false
+        },
+        "RPS-XPU": {
+          "found": true,
+          "is_counted": true,
+          "is_available": true
+        }
+      },
+      "local_use": "isolated local Maya 2027 synthetic chart renders for non-commercial research only",
+      "no_license_bypass": true,
+      "no_watermark_markers": true,
+      "notes": "No RenderMan license file contents, hostnames or secrets are read into formal data. NCR terms restrict use to non-commercial purposes; no commercial use, redistribution of RenderMan assets or license bypass is performed. Real RIS CPU renders succeeded with no watermark, failed-authorization, license-checkout or abort markers."
+    }
+  },
+  "texture_path": {
+    "source": "240x160 float ACEScg EXR patch grid written by the toolkit (3-channel RGB or 4-channel RGBA)",
+    "rfm_conversion": "RenderMan for Maya's texture manager converts the source with rmanoiiotool -d half, resizing to a 256x256 half-float mipmapped periodic Catmull-Rom .tex (3-channel for RGB or 4-channel RGBA).",
+    "half_float_transfer_model": "cc_lab.models.renderman.texture_transfer: saturate finite values to +/-65504 then round to IEEE binary16 (subnormal underflow to zero); spatial resize/mip filtering is not modeled beyond patch-center uniform regions.",
+    "measured": {
+      "bypass_vs_source_max_abs_by_dataset": {
+        "configured": 0.00011718771913471482,
+        "semantics": 0.00011718717129793887,
+        "masks": 0.00011718717129793887,
+        "boundary": 4.882850848578202e-05,
+        "extreme": 9999934496.000143,
+        "alpha": 9.765712653891923e-05,
+        "limit_probe": 8.616728155175224e-05
+      },
+      "bypass_vs_texture_transfer_max_abs_by_dataset": {
+        "configured": 1.5339430836647239e-09,
+        "semantics": 1.9722125044197014e-09,
+        "masks": 1.9722125044197014e-09,
+        "boundary": 1.4361212379299104e-05,
+        "extreme": 0.0002728630497585982,
+        "alpha": 1.9722125044197014e-09,
+        "limit_probe": 8.616728155175224e-05
+      },
+      "bypass_vs_texture_transfer_max_rel_by_dataset": {
+        "configured": 1.5339430836647239e-09,
+        "semantics": 1.9722125044197014e-09,
+        "masks": 1.9722125044197014e-09,
+        "boundary": 2.0195456004472098e-09,
+        "extreme": 4.198409782942629e-09,
+        "alpha": 1.9722125044197014e-09,
+        "limit_probe": 3.926894278761194e-09
+      },
+      "extreme_examples": [
+        {
+          "patch": "patch_r1_c0",
+          "source_rgb": [
+            70000.0,
+            1.0,
+            1.0
+          ],
+          "bypass_mean_rgb": [
+            65503.999971277575,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "patch": "patch_r1_c1",
+          "source_rgb": [
+            -70000.0,
+            -1.0,
+            -1.0
+          ],
+          "bypass_mean_rgb": [
+            -65503.99998563879,
+            -1.0,
+            -1.0
+          ]
+        },
+        {
+          "patch": "patch_r1_c2",
+          "source_rgb": [
+            1000000.0,
+            1000.0,
+            100.0
+          ],
+          "bypass_mean_rgb": [
+            65503.99998563879,
+            1000.000000224394,
+            100.00000008414773
+          ]
+        },
+        {
+          "patch": "patch_r1_c3",
+          "source_rgb": [
+            -1000000.0,
+            -1000.0,
+            -100.0
+          ],
+          "bypass_mean_rgb": [
+            -65504.00008616728,
+            -1000.0000020195456,
+            -100.00000030854169
+          ]
+        },
+        {
+          "patch": "patch_r1_c4",
+          "source_rgb": [
+            10000000000.0,
+            0.1,
+            1.0
+          ],
+          "bypass_mean_rgb": [
+            65504.00008616728,
+            0.09997558588271632,
+            1.0
+          ]
+        },
+        {
+          "patch": "patch_r1_c5",
+          "source_rgb": [
+            -10000000000.0,
+            -0.1,
+            -1.0
+          ],
+          "bypass_mean_rgb": [
+            -65503.99985638787,
+            -0.09997558580054079,
+            -1.0
+          ]
+        },
+        {
+          "patch": "patch_r2_c0",
+          "source_rgb": [
+            1e-12,
+            1e-11,
+            1e-10
+          ],
+          "bypass_mean_rgb": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "patch": "patch_r2_c1",
+          "source_rgb": [
+            1e-06,
+            1e-05,
+            0.0001
+          ],
+          "bypass_mean_rgb": [
+            1.0132789611816406e-06,
+            1.0013580325609355e-05,
+            0.00010001659390635563
+          ]
+        },
+        {
+          "patch": "patch_r2_c4",
+          "source_rgb": [
+            65000.0,
+            65000.0,
+            65000.0
+          ],
+          "bypass_mean_rgb": [
+            64992.00027286305,
+            64992.00027286305,
+            64992.00027286305
+          ]
+        },
+        {
+          "patch": "patch_r2_c5",
+          "source_rgb": [
+            -65000.0,
+            -65000.0,
+            -65000.0
+          ],
+          "bypass_mean_rgb": [
+            -64992.00001436121,
+            -64992.00001436121,
+            -64992.00001436121
+          ]
+        },
+        {
+          "patch": "patch_r3_c0",
+          "source_rgb": [
+            65504.0,
+            32768.0,
+            16384.0
+          ],
+          "bypass_mean_rgb": [
+            65503.999755859375,
+            32768.0,
+            16384.0
+          ]
+        },
+        {
+          "patch": "patch_r3_c1",
+          "source_rgb": [
+            -65504.0,
+            -32768.0,
+            -16384.0
+          ],
+          "bypass_mean_rgb": [
+            -65503.99985638787,
+            -32768.0,
+            -16384.0
+          ]
+        }
+      ],
+      "boundary_neutral_note": "On the boundary/extreme palettes neutral differs from bypass because native input/HSV/output range behavior clamps negative and >1 values and HSV clamps V to [0,1]; that is shader behavior (validated from measured bypass inputs), not a texture artifact. Within [0,1] neutral equals bypass within 4.5e-8."
+    }
+  },
+  "alpha_capability_file": "data/render/renderman_maya2027_alpha_capability.json",
+  "mapping_file": "data/render/renderman_maya2027_mapping.json",
+  "cases_file": "data/render/cases_renderman.json",
+  "validation_cases_file": "data/render/renderman_maya2027_validation_cases.json",
+  "datasets": [
+    {
+      "file": "data/render/renderman_maya2027_cells.json",
+      "kind": "configured_controls_and_probe",
+      "cases_file": "data/render/cases_renderman.json",
+      "palette_file": "data/render/synthetic_cc24.json",
+      "case_count": 3,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 4.146455169544776e-08,
+      "sha256": "7a6de27f0153743d3b8c74c31a924d1216549ebe11c89106ce7d01268c80e359",
+      "bytes": 122305,
+      "cases_sha256": "c93f46221629e036a641cb677f4574cf6ab83348d7ea478139c6adbff3832a26",
+      "palette_sha256": "2a2f23796077387f65283bc871895f6a9f90086a7ef8f266bc3eba9a9a22637a",
+      "bypass_max_abs_error_vs_source": 0.00011718771913471482,
+      "bypass_max_abs_error_vs_texture_transfer": 1.5339430836647239e-09,
+      "bypass_max_rel_error_vs_texture_transfer": 1.5339430836647239e-09,
+      "model_max_abs_error_from_texture_inputs": 4.6807177023211466e-08,
+      "model_max_abs_error_from_measured_bypass": 4.49883585940114e-08,
+      "model_max_abs_error_from_source_inputs": 0.0002343769722125133,
+      "neutral_vs_bypass_max_abs": 4.4922618305798245e-08
+    },
+    {
+      "file": "data/render/renderman_maya2027_semantics_cells.json",
+      "kind": "attribute_semantics_validation",
+      "cases_file": "data/render/renderman_maya2027_validation_cases.json",
+      "palette_file": "data/render/synthetic_cc24.json",
+      "case_count": 14,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 1.4274768754447956e-07,
+      "sha256": "ff4ae399a076641daf5ce98cc19a63f6e242afaf8e725e39e7c3e117c3291920",
+      "bytes": 563852,
+      "cases_sha256": "10d5633359dfc76fd759a59ff0bf8b012e2b83cc5dc68581755b228417a5872c",
+      "palette_sha256": "2a2f23796077387f65283bc871895f6a9f90086a7ef8f266bc3eba9a9a22637a",
+      "bypass_max_abs_error_vs_source": 0.00011718717129793887,
+      "bypass_max_abs_error_vs_texture_transfer": 1.9722125044197014e-09,
+      "bypass_max_rel_error_vs_texture_transfer": 1.9722125044197014e-09,
+      "model_max_abs_error_from_texture_inputs": 5.121404291963394e-05,
+      "model_max_abs_error_from_measured_bypass": 5.12074358340886e-05,
+      "model_max_abs_error_from_source_inputs": 0.0012138987939391832,
+      "neutral_vs_bypass_max_abs": 4.4593916226354224e-08
+    },
+    {
+      "file": "data/render/renderman_maya2027_masks_cells.json",
+      "kind": "mask_and_edge_validation",
+      "cases_file": "data/render/renderman_maya2027_validation_cases.json",
+      "palette_file": "data/render/synthetic_cc24.json",
+      "case_count": 7,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 3.207442990605053e-08,
+      "sha256": "c3eb2d17c8d4337f339d9887c05ccd9964b53f6db1bccb2f1802656e6506a8c0",
+      "bytes": 280169,
+      "cases_sha256": "10d5633359dfc76fd759a59ff0bf8b012e2b83cc5dc68581755b228417a5872c",
+      "palette_sha256": "2a2f23796077387f65283bc871895f6a9f90086a7ef8f266bc3eba9a9a22637a",
+      "bypass_max_abs_error_vs_source": 0.00011718717129793887,
+      "bypass_max_abs_error_vs_texture_transfer": 1.9722125044197014e-09,
+      "bypass_max_rel_error_vs_texture_transfer": 1.9722125044197014e-09,
+      "model_max_abs_error_from_texture_inputs": 1.1013316777996884e-07,
+      "model_max_abs_error_from_measured_bypass": 1.0953464216201247e-07,
+      "model_max_abs_error_from_source_inputs": 0.00022475676007127632
+    },
+    {
+      "file": "data/render/renderman_maya2027_boundary_cells.json",
+      "kind": "negative_mixed_sign_hdr_boundary_validation",
+      "cases_file": "data/render/cases_renderman_boundary.json",
+      "palette_file": "data/render/renderman_maya2027_boundary_palette.json",
+      "case_count": 17,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 0.001657896174786716,
+      "sha256": "e1464529741d3cae34dbb053407722a8cfc0a97d6783027be14af1d0dba042df",
+      "bytes": 617758,
+      "cases_sha256": "297cb7283cea41127ea6ae16a9601ca617352031b7dc2d95f7202d18f3eaf8c2",
+      "palette_sha256": "e1a97b7a4e9e2eb4e3fc903f405f060fb45e147490d4c19dd2b39c6cb46f65e4",
+      "bypass_max_abs_error_vs_source": 4.882850848578202e-05,
+      "bypass_max_abs_error_vs_texture_transfer": 1.4361212379299104e-05,
+      "bypass_max_rel_error_vs_texture_transfer": 2.0195456004472098e-09,
+      "model_max_abs_error_from_texture_inputs": 0.0007740693945379462,
+      "model_max_abs_error_from_measured_bypass": 0.0007695815147599205,
+      "model_max_abs_error_from_source_inputs": 0.0007740693945379462,
+      "neutral_vs_bypass_max_abs": 59999.00001436121
+    },
+    {
+      "file": "data/render/renderman_maya2027_extreme_cells.json",
+      "kind": "extreme_half_float_overflow_underflow_validation",
+      "cases_file": "data/render/cases_renderman_extreme.json",
+      "palette_file": "data/render/renderman_maya2027_extreme_palette.json",
+      "case_count": 3,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 0.0024953408698603122,
+      "sha256": "0e32a6f4f44e5b4d50ff62a80509a4436df04e85b2c2c7afbfec97c4e82fa6cc",
+      "bytes": 107479,
+      "cases_sha256": "8fbef07d2e473e160a2f545f5bb8a684e195683d86c3b1d0d9d8c5d908a8c264",
+      "palette_sha256": "5976aceab45f64eef427b8dcc53fa2185e0a392118749e8247102099bebf1eae",
+      "bypass_max_abs_error_vs_source": 9999934496.000143,
+      "bypass_max_abs_error_vs_texture_transfer": 0.0002728630497585982,
+      "bypass_max_rel_error_vs_texture_transfer": 4.198409782942629e-09,
+      "model_max_abs_error_from_texture_inputs": 4.872730665628211e-07,
+      "model_max_abs_error_from_measured_bypass": 4.872730390292901e-07,
+      "model_max_abs_error_from_source_inputs": 0.01997281894682601,
+      "neutral_vs_bypass_max_abs": 65504.00008616728
+    },
+    {
+      "file": "data/render/renderman_maya2027_limit_probe_cells.json",
+      "kind": "overflow_and_zero_pivot_limit_probe",
+      "cases_file": "data/render/cases_renderman_limit_probe.json",
+      "palette_file": "data/render/renderman_maya2027_boundary_palette.json",
+      "case_count": 4,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 0.0017383594613251392,
+      "sha256": "27723d1626d30e6cbabda96c5cddd95cdb8e7df7c7fe68eb14f4478d6edeba96",
+      "bytes": 140502,
+      "cases_sha256": "6abbe3d7d458d6689d0a52df011f15b1a5125bf33b6063c306bfac5fc50ff504",
+      "palette_sha256": "e1a97b7a4e9e2eb4e3fc903f405f060fb45e147490d4c19dd2b39c6cb46f65e4",
+      "bypass_max_abs_error_vs_source": 8.616728155175224e-05,
+      "bypass_max_abs_error_vs_texture_transfer": 8.616728155175224e-05,
+      "bypass_max_rel_error_vs_texture_transfer": 3.926894278761194e-09,
+      "neutral_vs_bypass_max_abs": 59998.99991383272,
+      "model_max_abs_error_from_texture_inputs": 2.384185791015625e-07,
+      "model_supported_cases": {
+        "neutral": true,
+        "gamma_neg_zero_hdr": false,
+        "contrast_zero_pivot": true
+      },
+      "model_unmodeled_cases": [
+        "gamma_neg_zero_hdr"
+      ],
+      "case_model_results": {
+        "neutral": {
+          "from_texture_transfer": 1.7881393432617188e-07,
+          "model_error": null
+        },
+        "gamma_neg_zero_hdr": {
+          "from_texture_transfer": null,
+          "model_error": "gamma <= 0 exponent overflow for inputs > 1 is not modeled as finite; measured native output is finite primary saturation (see rendering docs)"
+        },
+        "contrast_zero_pivot": {
+          "from_texture_transfer": 2.384185791015625e-07,
+          "model_error": null
+        }
+      }
+    },
+    {
+      "file": "data/render/renderman_maya2027_alpha_cells.json",
+      "kind": "rgba_texture_alpha_capability_validation",
+      "cases_file": "data/render/cases_renderman_alpha.json",
+      "palette_file": "data/render/renderman_maya2027_alpha_palette.json",
+      "case_count": 3,
+      "patches_per_case": 24,
+      "all_finite": true,
+      "max_std": 3.0815516128314845e-08,
+      "sha256": "7a0f38e2995f8e81823cbf6bccce39f15238e5f1113a193b61863a42af61352f",
+      "bytes": 124274,
+      "cases_sha256": "c93f46221629e036a641cb677f4574cf6ab83348d7ea478139c6adbff3832a26",
+      "palette_sha256": "84970ca4ae5392ca25f4dc3bf0d420a3a1d1f0f04b6d4c1fff7aad4a1fd7d564",
+      "bypass_max_abs_error_vs_source": 9.765712653891923e-05,
+      "bypass_max_abs_error_vs_texture_transfer": 1.9722125044197014e-09,
+      "bypass_max_rel_error_vs_texture_transfer": 1.9722125044197014e-09,
+      "model_max_abs_error_from_texture_inputs": 2.4499262007982026e-08,
+      "model_max_abs_error_from_measured_bypass": 2.4565002421095272e-08,
+      "model_max_abs_error_from_source_inputs": 0.00019531644442505325,
+      "neutral_vs_bypass_max_abs": 1.4188973329609667e-08
+    }
+  ],
+  "checks": {
+    "configured_bypass_neutral_max_abs_difference": 4.4922618305798245e-08,
+    "configured_probe_vs_2x_hsv_s0p7_max_abs_error": 0.0002343769722125133,
+    "interior_pixel_scan": {
+      "margin_pixels": 5,
+      "pixels_checked": 122880,
+      "pixels_outside_tolerance": 0,
+      "max_abs_error": 0.00023449420928955966
+    },
+    "model_max_abs_error_from_original_inputs": {
+      "configured": 0.0002343769722125133,
+      "semantics": 0.0012138987939391832,
+      "masks": 0.00022475676007127632,
+      "boundary": 0.0007740693945379462,
+      "extreme": 0.01997281894682601,
+      "alpha": 0.00019531644442505325
+    },
+    "model_max_abs_error_from_texture_inputs": {
+      "configured": 4.6807177023211466e-08,
+      "semantics": 5.121404291963394e-05,
+      "masks": 1.1013316777996884e-07,
+      "boundary": 0.0007740693945379462,
+      "extreme": 4.872730665628211e-07,
+      "alpha": 2.4499262007982026e-08
+    },
+    "model_max_abs_error_from_measured_bypass": {
+      "configured": 4.49883585940114e-08,
+      "semantics": 5.12074358340886e-05,
+      "masks": 1.0953464216201247e-07,
+      "boundary": 0.0007695815147599205,
+      "extreme": 4.872730390292901e-07,
+      "alpha": 2.4565002421095272e-08
+    },
+    "model_limits": [
+      {
+        "case": "gamma_neg_zero_hdr",
+        "dataset": "data/render/renderman_maya2027_limit_probe_cells.json",
+        "status": "measured_native_finite_but_not_modeled",
+        "observed_native_behavior": "gamma [-1,0,1] on boundary inputs >1 produces finite saturated primary outputs ([1,0,0] when R overflows, [0,1,0] when G overflows, zero/underflow for inputs <=1); no NaN/Inf reached the EXR",
+        "model_behavior": "cc_lab.models.renderman raises ValueError on gamma<=0 exponent overflow instead of returning NaN; overflow saturation rule is not modeled and this case is excluded from model tolerance claims"
+      },
+      {
+        "case": "contrast_zero_pivot",
+        "dataset": "data/render/renderman_maya2027_limit_probe_cells.json",
+        "status": "measured_and_modeled",
+        "observed_native_behavior": "contrastPivot=0 with non-zero contrast returns 0 in that channel for all tested boundary inputs (including negative/HDR values); contrast=0 remains identity",
+        "model_behavior": "contrast_scalar returns zeros for pivot=0/non-zero contrast; matches all 24 boundary patches to 2.38e-7"
+      }
+    ],
+    "model_notes": [
+      "The earlier documented ValueError for zero contrastPivot with non-zero contrast was replaced after real Maya 2027 boundary-palette probing showed finite zero channel output; covered by the limit_probe dataset.",
+      "gamma <= 0 on inputs >1 remains unmodeled; the public model now fails clearly with ValueError instead of silently producing NaN.",
+      "RenderMan alpha capability remains false; alpha probes are recorded in renderman_maya2027_alpha_capability.json."
+    ],
+    "alpha_channel_scan": {
+      "min": 0.0,
+      "max": 1.0,
+      "avg": 0.998389,
+      "finite_pixels": 122880,
+      "zero_alpha_pixels": 198,
+      "zero_alpha_pixels_all_on_outer_one_pixel_frame": true,
+      "interior_non_one_alpha_pixels": 0,
+      "patch_center_crops_alpha": "1.0 for all 24 patches in all 3 cases",
+      "note": "Outer-frame pixels with zero alpha are 1-sample geometric coverage misses at the exact plane/atlas border, not watermark pixels and not interior transparency; no interior alpha variation was observed."
+    },
+    "render_log_markers": {
+      "watermark": false,
+      "failed_authorization": false,
+      "license_checkout_failure": false,
+      "aborting_render": false
+    },
+    "mapping_summary": {
+      "links": 42,
+      "mapped_links": 34,
+      "rejected_links": 8,
+      "mapped_pass": 34,
+      "rejected_fail": 8,
+      "unexpected_results": 0
+    },
+    "notes": [
+      "Configured/semantics/masks cells are the original real Maya 2027 renders; boundary/extreme/alpha/limit-probe and mapping cells were freshly rebuilt and re-rendered in Maya 2027 with the calibrated adapters (reproducing the earlier exploratory cells exactly).",
+      "Configured/semantics/masks residuals from original synthetic inputs (up to 1.22e-3) are reduced to <=5.12e-5 by applying texture_transfer before the shader model; extreme source-input residuals (up to 0.01997) are reduced to <=4.87e-7 because half-float saturation at +/-65504 is accounted for explicitly.",
+      "The limit_probe dataset documents two boundary behaviors: zero contrastPivot is now modeled as zero output per channel (matches within 2.38e-7); gamma<=0 overflow on HDR inputs produces finite native primary saturation but is unmodeled (model raises ValueError) and excluded from tolerance claims.",
+      "Boundary and extreme palettes deliberately exceed [0,1] and half-float range; neutral is not expected to be an identity control there and its residual from original inputs is driven by the texture half-float clamp.",
+      "The real Render.exe logs contained non-fatal RfM setup/plugin warnings (already-loaded rfm_volume_aggregate_set.py, unavailable xgmDescription extension, PxrPathTracer lightSelectionMethod warning); none are watermark, authorization, license-checkout or abort markers."
+    ]
+  },
+  "notes": [
+    "Real local Maya 2027 / RenderMan 28.0 RIS validation on synthetic charts, not historical archive evidence.",
+    "Six-direction mapping scores are real cross-render cell comparisons in data/render/renderman_maya2027_mapping.json; model predictions are not substituted for measurements."
+  ]
+}

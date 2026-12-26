@@ -15,6 +15,7 @@ if np is not None:
     from cc_lab.models import SUPPORTED_RENDERERS, predict
     from cc_lab.models import arnold as arnold_model
     from cc_lab.models import redshift as redshift_model
+    from cc_lab.models import renderman as renderman_model
     from cc_lab.models import vray as vray_model
 
 REFERENCE_PATH = Path(__file__).resolve().parent.parent / "cc_lab" / "models" / "reference_cases.json"
@@ -31,12 +32,17 @@ class ModelTests(unittest.TestCase):
             cls.cases_by_renderer[case["renderer"]].append(case)
 
     def test_reference_fixture_is_populated_for_all_renderers(self):
-        self.assertEqual(tuple(self.cases_by_renderer), ("arnold", "redshift", "vray"))
+        self.assertEqual(tuple(self.cases_by_renderer),
+                         ("arnold", "redshift", "vray", "renderman"))
         for name in SUPPORTED_RENDERERS:
             cases = self.cases_by_renderer[name]
             self.assertGreaterEqual(len(cases), 10, name)
             sources = {c["source"] for c in cases}
-            self.assertIn("holdout_validation_regular", sources, name)
+            if name == "renderman":
+                self.assertIn("renderman_maya2027_semantics", sources, name)
+                self.assertIn("renderman_maya2027_masks", sources, name)
+            else:
+                self.assertIn("holdout_validation_regular", sources, name)
             for case in cases:
                 self.assertGreaterEqual(len(case["samples"]), 2, case["case_id"])
                 self.assertGreater(case["tolerance"], 0.0)
@@ -96,6 +102,8 @@ class ModelTests(unittest.TestCase):
             predict("arnold", rgb, {}, alpha=1.0)
         with self.assertRaises(ValueError):
             predict("redshift", rgb, {}, alpha=1.0)
+        with self.assertRaises(ValueError):
+            predict("renderman", rgb, {}, alpha=1.0)
 
     def test_arnold_stage_order_and_semantics(self):
         p = lambda rgb, attrs: predict("arnold", np.array([rgb], dtype=float), attrs)
@@ -292,6 +300,150 @@ class ModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             p(rgb, {"lightness_mode": 1, "adv_use_red": True, "adv_use_green": True, "adv_use_blue": True,
                     "adv_rgb_contrast": [1.0, 2.0, 1.0], "adv_rgb_base": [1.0, -1.0, 1.0]})
+
+    def test_renderman_stages_masks_and_limits(self):
+        def p(rgb, attrs):
+            return predict("renderman", np.array([rgb], dtype=float), attrs)
+
+        rgb = [0.2, 0.3, 0.4]
+        # Neutral defaults are identity and match the explicit neutral spec.
+        np.testing.assert_allclose(p(rgb, {}), [rgb], atol=1e-15)
+        neutral = {
+            "inputMask": 1.0, "invertMask": False, "mixMask": 1.0,
+            "inputMin": [0.0, 0.0, 0.0], "inputMax": [1.0, 1.0, 1.0],
+            "gamma": [1.0, 1.0, 1.0], "contrast": [0.0, 0.0, 0.0],
+            "contrastPivot": [0.5, 0.5, 0.5], "rgbGain": [1.0, 1.0, 1.0],
+            "hsv": [0.0, 1.0, 1.0], "exposure": 0.0,
+            "outputMin": [0.0, 0.0, 0.0], "outputMax": [1.0, 1.0, 1.0],
+            "clampOutput": False, "clampMin": [0.0, 0.0, 0.0],
+            "clampMax": [1.0, 1.0, 1.0],
+        }
+        np.testing.assert_allclose(p(rgb, neutral), [rgb], atol=1e-15)
+        # Per-channel input range and gamma; gamma <= 0 follows max(g,1e-5).
+        np.testing.assert_allclose(
+            p([0.2, 0.4, 0.6], {"inputMin": [0.1, 0.0, 0.0],
+                                "inputMax": [0.5, 1.0, 1.0]}),
+            [[0.25, 0.4, 0.6]], atol=1e-15)
+        np.testing.assert_allclose(p([0.25, 0.0, 0.04], {"gamma": 2.0}),
+                                   [[0.5, 0.0, 0.2]], atol=1e-15)
+        np.testing.assert_allclose(
+            p([0.25, 0.0, 0.04], {"gamma": [2.0, 4.0, 1.0]}),
+            [[0.5, 0.0, 0.04]], atol=1e-15)
+        np.testing.assert_allclose(
+            p([0.5, 1.0, 0.0], {"gamma": [0.0, 1.0, 1.0]}),
+            [[0.0, 1.0, 0.0]], atol=0.0)
+        # Contrast is a per-channel power curve around contrastPivot, not an S-curve.
+        contrast_expected = (
+            abs(0.28 / 0.2) ** (np.log(0.25) / renderman_model.F_LOGDOTFIVE)
+            * 0.2)
+        self.assertAlmostEqual(
+            float(renderman_model.contrast_scalar(0.28, 0.5, 0.2)),
+            float(contrast_expected), places=12)
+        self.assertAlmostEqual(
+            float(renderman_model.contrast_scalar(0.28003, 0.5, 0.2)),
+            0.94230, places=5)
+        np.testing.assert_allclose(
+            p([0.4, 0.1, 0.2], {"contrast": [0.5, 0.0, -0.5]}),
+            [[float(renderman_model.contrast_scalar(0.4, 0.5, 0.5)),
+              0.1,
+              float(renderman_model.contrast_scalar(0.2, -0.5, 0.5))]],
+            atol=1e-15)
+        # Gain, HSV hue/saturation/value multipliers with [0,1] S/V clamps,
+        # and exposure stops.
+        np.testing.assert_allclose(
+            p([0.2, 0.3, 0.4], {"rgbGain": [1.2, 0.8, 0.5]}),
+            [[0.24, 0.24, 0.2]], atol=1e-15)
+        np.testing.assert_allclose(p([1.0, 0.0, 0.0], {"hsv": [0.25, 1.0, 1.0]}),
+                                   [[0.5, 1.0, 0.0]], atol=1e-15)
+        np.testing.assert_allclose(p([1.0, 0.0, 0.0], {"hsv": [-0.25, 1.0, 1.0]}),
+                                   [[0.5, 0.0, 1.0]], atol=1e-15)
+        np.testing.assert_allclose(p([1.0, 0.0, 0.0], {"hsv": [0.0, 0.5, 1.0]}),
+                                   [[1.0, 0.5, 0.5]], atol=1e-15)
+        np.testing.assert_allclose(p([0.5, 0.2, 0.1], {"hsv": [0.0, 1.0, 2.0]}),
+                                   [[1.0, 0.4, 0.2]], atol=1e-15)
+        np.testing.assert_allclose(p([0.5, 0.25, 0.25], {"hsv": [0.0, 2.0, 1.0]}),
+                                   [[0.5, 0.0, 0.0]], atol=1e-15)
+        np.testing.assert_allclose(p([0.1, 0.2, 0.3], {"exposure": 1.0}),
+                                   [[0.2, 0.4, 0.6]], atol=1e-15)
+        np.testing.assert_allclose(p([0.1, 0.2, 0.3], {"exposure": -1.0}),
+                                   [[0.05, 0.1, 0.15]], atol=1e-15)
+        # Output range then optional clamp.
+        np.testing.assert_allclose(
+            p([0.25, 0.5, 0.75], {"outputMin": [0.1, 0.0, 0.0],
+                                   "outputMax": [1.1, 1.0, 1.0]}),
+            [[0.35, 0.5, 0.75]], atol=1e-15)
+        np.testing.assert_allclose(
+            p([0.2, 0.3, 0.4], {"exposure": 2.0, "clampOutput": True,
+                                "clampMin": [0.1, 0.1, 0.1],
+                                "clampMax": [0.9, 0.9, 0.9]}),
+            [[0.8, 0.9, 0.9]], atol=1e-15)
+        np.testing.assert_allclose(
+            p([0.2, 0.3, 0.4], {"exposure": 2.0}),
+            [[0.8, 1.2, 1.6]], atol=1e-15)
+        # Mask mix/invert combine as maskValue * mixMask and blend raw input.
+        probe_attrs = {"hsv": [0.0, 0.7, 1.0], "exposure": 1.0}
+        corrected = predict("renderman", np.array([rgb]), probe_attrs)[0]
+        np.testing.assert_allclose(p(rgb, dict(probe_attrs, mixMask=0.0)),
+                                   [rgb], atol=1e-15)
+        np.testing.assert_allclose(
+            p(rgb, dict(probe_attrs, mixMask=0.5)),
+            [0.5 * np.array(rgb) + 0.5 * corrected], atol=1e-15)
+        invert_attrs = dict(probe_attrs, inputMask=0.25, invertMask=True,
+                            mixMask=0.6)
+        np.testing.assert_allclose(
+            p(rgb, invert_attrs),
+            [np.array(rgb) + 0.45 * (corrected - np.array(rgb))], atol=1e-15)
+        mask_attrs = dict(probe_attrs, inputMask=0.25, mixMask=0.6)
+        np.testing.assert_allclose(
+            p(rgb, mask_attrs),
+            [np.array(rgb) + 0.15 * (corrected - np.array(rgb))], atol=1e-15)
+        # Zero pivot with non-zero contrast is the measured native
+        # division-by-zero edge (returns 0 in that channel); contrast=0 with
+        # any pivot still passes through. Unknown keys ignored.
+        np.testing.assert_allclose(
+            p([0.2, 0.3, 0.4],
+              {"contrast": [0.5, 0.0, 0.0],
+               "contrastPivot": [0.0, 0.5, 0.5]}),
+            [[0.0, 0.3, 0.4]], atol=1e-15)
+        np.testing.assert_allclose(
+            p([-0.125, 0.5, -0.25],
+              {"contrast": [0.5, 0.0, 0.0],
+               "contrastPivot": [0.0, 0.5, 0.5]}),
+            [[1.0 / 6.0, 0.5, 0.0]], atol=1e-15)
+        np.testing.assert_allclose(
+            p(rgb, {"contrast": 0.0, "contrastPivot": 0.0}),
+            [rgb], atol=0.0)
+        # gamma <= 0 overflow on inputs > 1 raises instead of returning NaN.
+        with self.assertRaises(ValueError):
+            p([2.0, 1.0, 0.5], {"gamma": [-1.0, 0.0, 1.0]})
+        np.testing.assert_allclose(
+            p([0.5, 0.25, 0.1], {"gamma": [-1.0, 0.0, 1.0]}),
+            [[0.0, 0.0, 0.1]], atol=1e-15)
+        # texture_transfer saturates to half-float range and rounds to binary16.
+        np.testing.assert_allclose(
+            renderman_model.texture_transfer([0.4, 0.25, 0.1]),
+            [[0.39990234375, 0.25, 0.0999755859375]], atol=0.0)
+        np.testing.assert_allclose(
+            renderman_model.texture_transfer([
+                [70000.0, -70000.0, 1e6],
+                [-1e10, 1e10, 65000.0],
+                [1e-12, 1e-6, 65504.0],
+            ]),
+            [[65504.0, -65504.0, 65504.0],
+             [-65504.0, 65504.0, 64992.0],
+             [0.0, 1.0132789611816406e-06, 65504.0]], atol=0.0)
+        self.assertEqual(
+            renderman_model.texture_transfer([0.4, 0.25, 0.1]).shape, (1, 3))
+        np.testing.assert_array_equal(
+            p(rgb, {"unknown_attr": 123}), p(rgb, {}))
+        with self.assertRaises(TypeError):
+            p(rgb, {"exposure": "1.0"})
+        with self.assertRaises(ValueError):
+            p(rgb, {"gamma": [1.0, 2.0]})
+        with self.assertRaises(ValueError):
+            p(rgb, {"gamma": [float("inf"), 1.0, 1.0]})
+        with self.assertRaises(ValueError):
+            p(rgb, {"exposure": float("nan")})
 
     def test_cross_renderer_behavior_is_distinct(self):
         rgb = [0.25, 0.5, 0.75]

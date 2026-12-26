@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .common import (
     BuildError,
+    calibrate_orthographic_cameras,
     normalize_readback,
     readback_attrs,
     set_optional,
@@ -142,8 +143,10 @@ def configure_renderer(cmds, mel, width=None, height=None):
         if not values_match(0, readback.get("colorManagement")):
             raise BuildError("Arnold driver colorManagement must be Raw(0): %r"
                              % (readback.get("colorManagement"),))
+    cameras = calibrate_orthographic_cameras(cmds, "film_fit_horizontal")
     return {
         "written_settings": written,
+        "camera_adjustment": cameras,
         "missing_optional_settings": missing,
         "settings_readback": readback,
         "imager_attr_names": imager_switch_names,

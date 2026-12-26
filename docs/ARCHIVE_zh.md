@@ -2,7 +2,7 @@
 
 [English](ARCHIVE.md) | [简体中文](ARCHIVE_zh.md)
 
-本仓库的私有研究归档位于 `.local/archive/`，清单为 `.local/archive-inventory.json`。归档是可选的本地证据目录，不随仓库分发；校验工具 `tools/verify_archive.py` 只读、离线、仅用 Python 3.10+ 标准库，不渲染、不加载 Maya、不导入 `tools/verify_archive.py` 之外的任何模块。
+本仓库的私有研究归档位于 `.local/archive/`，清单为 `.local/archive-inventory.json`。归档是可选的本地证据目录，不随仓库分发；校验工具 `tools/verify_archive.py` 只读、离线、仅用 Python 3.10+ 标准库，不渲染、不加载 Maya、不导入 `tools/verify_archive.py` 之外的任何模块。独立 RenderMan 校验/回放/导出扩展只操作 `data/render/` 下的已跟踪文件，从不读取或修改该归档。
 
 ## 命令行用法
 

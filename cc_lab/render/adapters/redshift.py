@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from .common import (
     BuildError,
+    calibrate_orthographic_cameras,
+    normalize_readback,
     readback_attrs,
     set_optional,
     set_value,
@@ -66,8 +68,11 @@ def configure_renderer(cmds, mel, width=None, height=None):
     if not values_match(True, settings_readback.get("abortOnLicenseFail")):
         raise BuildError("Redshift abortOnLicenseFail readback is not TRUE: %r"
                          % (settings_readback.get("abortOnLicenseFail"),))
+    cameras = calibrate_orthographic_cameras(
+        cmds, "width_as_height", width, height)
     return {
         "written_settings": written,
+        "camera_adjustment": cameras,
         "missing_optional_settings": missing,
         "settings_readback": settings_readback,
         "default_render_globals": readback_attrs(

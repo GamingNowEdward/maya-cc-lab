@@ -385,9 +385,18 @@ def main(argv=None):
     )
     parser.add_argument("--archive", default=".local/archive", help="Read-only archive root (default: .local/archive)")
     parser.add_argument("--csv", default=None, help="Optional CSV output path (for example outputs/replay.csv)")
+    parser.add_argument("--renderman", action="store_true",
+                        help="Append an independent RenderMan real Maya 2027 validation/cross-render replay section; historical 152-link fields stay unchanged")
     args = parser.parse_args(argv)
     try:
         summary = replay(args.archive, args.csv, expected_links=152, expected_both_pass=104, expected_fail=48)
+        if args.renderman:
+            from cc_lab.renderman_validation import (
+                RendermanValidationError, validate_renderman_data)
+            try:
+                summary["renderman_validation"] = validate_renderman_data()
+            except RendermanValidationError as exc:
+                raise ReplayError("renderman validation: %s" % exc) from None
     except (ReplayError, ScoreError) as exc:
         print(f"cc_lab.replay: error: {exc}", file=sys.stderr)
         return 2

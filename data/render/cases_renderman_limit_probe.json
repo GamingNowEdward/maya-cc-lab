@@ -1,0 +1,96 @@
+[
+  {
+    "id": "bypass",
+    "bypass": true
+  },
+  {
+    "id": "neutral",
+    "attrs": {
+      "inputMask": 1.0,
+      "invertMask": false,
+      "mixMask": 1.0,
+      "inputMin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inputMax": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "contrast": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contrastPivot": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "rgbGain": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hsv": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "exposure": 0.0,
+      "outputMin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outputMax": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "clampOutput": false,
+      "clampMin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "clampMax": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "id": "gamma_neg_zero_hdr",
+    "attrs": {
+      "gamma": [
+        -1.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "id": "contrast_zero_pivot",
+    "attrs": {
+      "contrast": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "contrastPivot": [
+        0.0,
+        0.5,
+        0.5
+      ]
+    }
+  }
+]

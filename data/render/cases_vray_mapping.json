@@ -1,0 +1,21 @@
+[
+  {"id": "bypass", "bypass": true},
+  {
+    "id": "neutral",
+    "attrs": {
+      "lightness_mode": 1, "adv_exposure_mode": 0, "adv_brightness": 1.0,
+      "adv_contrast": 1.0, "adv_base": 1.0, "adv_offset": 0.0,
+      "hue_shift": 0.0, "saturation": 0.0
+    }
+  },
+  {"id": "gain", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_brightness": 1.5}},
+  {"id": "offset", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_offset": 0.1}},
+  {"id": "gamma", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_brightness": 1.0, "adv_contrast": 2.0, "adv_base": 1.0}},
+  {"id": "contrast_renderman", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_contrast": 0.2171472409487541, "adv_base": 0.5}},
+  {"id": "pivot_renderman", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_contrast": 0.28674380986564846, "adv_base": 0.3}},
+  {"id": "contrast_source", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_contrast": 2.0, "adv_base": 0.5}},
+  {"id": "pivot_source", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "adv_contrast": 1.5, "adv_base": 0.25}},
+  {"id": "saturation", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "saturation": -0.5}},
+  {"id": "hue", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 0, "hue_shift": 36.0}},
+  {"id": "exposure", "attrs": {"lightness_mode": 1, "adv_exposure_mode": 1, "adv_brightness": 1.0}}
+]

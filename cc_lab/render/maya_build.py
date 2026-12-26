@@ -334,7 +334,7 @@ def create_unlit_material(cmds, renderer, key):
 
 
 def configure_frame_naming(cmds):
-    """Set and verify frame-extension naming shared by the three renderers."""
+    """Set and verify frame-extension naming shared by configured renderers."""
     written = {}
     for attr, expected in FRAME_NAMING_GLOBALS:
         plug = "defaultRenderGlobals.%s" % attr
@@ -659,10 +659,21 @@ def build_scene_maya(project, report):
         else:
             abort_on_license_fail = renderer_settings.get(
                 "settings_readback", {}).get("abortOnLicenseFail")
-        report["license_guard"] = {
-            "abortOnLicenseFail": abort_on_license_fail,
-            "note": "abortOnLicenseFail must be TRUE; no license checks disabled",
-        }
+        license_report_hook = getattr(adapter, "license_report", None)
+        adapter_license_report = None
+        if callable(license_report_hook):
+            adapter_license_report = license_report_hook(renderer_settings)
+        if isinstance(adapter_license_report, dict):
+            report["license_guard"] = copy.deepcopy(adapter_license_report)
+            report["license_guard"]["guard_passed"] = bool(
+                abort_on_license_fail)
+            report["license_guard"].setdefault(
+                "note", "license guard verified by renderer adapter")
+        else:
+            report["license_guard"] = {
+                "abortOnLicenseFail": abort_on_license_fail,
+                "note": "abortOnLicenseFail must be TRUE; no license checks disabled",
+            }
 
         scene_path = project["scene_path"]
         cmds.file(rename=str(scene_path))
@@ -710,8 +721,12 @@ def build_scene_maya(project, report):
         report["texture"] = {
             "file": project["texture_path"].name,
             "color_space": "ACEScg",
+            "channels": project["patch_meta"].get("channels", "RGB"),
             "patch_grid": layout["patch_grid"],
         }
+        if "alphas" in project["patch_meta"]:
+            report["texture"]["alpha_values"] = list(
+                project["patch_meta"]["alphas"])
         report["prefs_saved"] = False
         report["status"] = "built"
         return report

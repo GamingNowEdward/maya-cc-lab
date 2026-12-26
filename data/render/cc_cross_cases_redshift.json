@@ -1,0 +1,274 @@
+[
+  {
+    "id": "bypass",
+    "bypass": true
+  },
+  {
+    "id": "neutral",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.0,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 1.0,
+      "hue": 0.0
+    }
+  },
+  {
+    "id": "src_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.3,
+      "gamma": 1.8,
+      "contrast": 0.5,
+      "saturation": 0.65,
+      "hue": 28.8
+    }
+  },
+  {
+    "id": "src_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.35,
+      "gamma": 1.5,
+      "contrast": 0.78,
+      "saturation": 0.68,
+      "hue": 20.0
+    }
+  },
+  {
+    "id": "src_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.45,
+      "gamma": 1.35,
+      "contrast": 0.88,
+      "saturation": 1.35,
+      "hue": 330.0
+    }
+  },
+  {
+    "id": "base_arnold_to_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.3,
+      "gamma": 1.8,
+      "contrast": 0.5,
+      "saturation": 0.65,
+      "hue": 28.799999999999986
+    }
+  },
+  {
+    "id": "fit_arnold_to_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.3363846773811832,
+      "gamma": 1.8824098594173484,
+      "contrast": 0.5001846722664736,
+      "saturation": 0.6360865533087702,
+      "hue": 28.90252418648697
+    }
+  },
+  {
+    "id": "base_arnold_to_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.25,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 0.7,
+      "hue": 43.199999999999996
+    }
+  },
+  {
+    "id": "fit_arnold_to_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.5642498952543706,
+      "gamma": 0.9022707408445478,
+      "contrast": 0.5073300620347192,
+      "saturation": 0.7527595340107015,
+      "hue": 43.01755388367208
+    }
+  },
+  {
+    "id": "base_arnold_to_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.35,
+      "gamma": 1.4,
+      "contrast": 0.5,
+      "saturation": 0.58,
+      "hue": 50.400000000000006
+    }
+  },
+  {
+    "id": "fit_arnold_to_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 2.5853116841588215,
+      "gamma": 1.2739080532644635,
+      "contrast": 0.5269488352456109,
+      "saturation": 0.6195927362059623,
+      "hue": 50.22964224101052
+    }
+  },
+  {
+    "id": "base_vray_to_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.3,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 1.0,
+      "hue": 28.799999999999986
+    }
+  },
+  {
+    "id": "fit_vray_to_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.2421738768899724,
+      "gamma": 1.0515543086681267,
+      "contrast": 0.46128674851451507,
+      "saturation": 0.8140035658154978,
+      "hue": 28.846323283136737
+    }
+  },
+  {
+    "id": "base_vray_to_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.0,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 1.0,
+      "hue": 30.000000000000014
+    }
+  },
+  {
+    "id": "fit_vray_to_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.6670701679479416,
+      "gamma": 0.8235722830691818,
+      "contrast": 0.4364293805378898,
+      "saturation": 0.8213389119858626,
+      "hue": 29.337610649790548
+    }
+  },
+  {
+    "id": "base_vray_to_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.0,
+      "gamma": 1.0,
+      "contrast": 0.5,
+      "saturation": 1.0,
+      "hue": 20.000000000000007
+    }
+  },
+  {
+    "id": "fit_vray_to_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 2.0156721554946446,
+      "gamma": 0.7893578562129199,
+      "contrast": 0.42622413474903004,
+      "saturation": 0.8035300070255452,
+      "hue": 19.644851392840103
+    }
+  },
+  {
+    "id": "base_renderman_to_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.3,
+      "gamma": 1.8,
+      "contrast": 0.5,
+      "saturation": 0.65,
+      "hue": 28.799999999999986
+    }
+  },
+  {
+    "id": "fit_renderman_to_redshift_multistage_chain",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.5309206627158263,
+      "gamma": 2.574451140849092,
+      "contrast": 0.560752751417856,
+      "saturation": 0.7166004772461918,
+      "hue": 28.21676431012077
+    }
+  },
+  {
+    "id": "base_renderman_to_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.25,
+      "gamma": 1.5,
+      "contrast": 0.5,
+      "saturation": 0.68,
+      "hue": 43.199999999999996
+    }
+  },
+  {
+    "id": "fit_renderman_to_redshift_order_conflict",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.1287724814136633,
+      "gamma": 1.9841077129730902,
+      "contrast": 0.691537162888214,
+      "saturation": 0.5945606054885698,
+      "hue": 43.03611402331301
+    }
+  },
+  {
+    "id": "base_renderman_to_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.4,
+      "gamma": 1.6,
+      "contrast": 0.5,
+      "saturation": 0.55,
+      "hue": 25.200000000000024
+    }
+  },
+  {
+    "id": "fit_renderman_to_redshift_approximate_compensation",
+    "attrs": {
+      "xsiMode": false,
+      "updatedMode": true,
+      "level": 1.5992726315420653,
+      "gamma": 2.166244922284655,
+      "contrast": 0.7254869424617106,
+      "saturation": 0.5546155812459768,
+      "hue": 26.853885843002878
+    }
+  },
+  {
+    "id": "bypass_repeat",
+    "bypass": true
+  }
+]

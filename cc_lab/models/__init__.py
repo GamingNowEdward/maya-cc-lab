@@ -13,8 +13,10 @@ is omitted, the RGB-only file texture convention Alpha = 0.3 R + 0.59 G + 0.11 B
 is used).
 
 These are numerical forward predictions fitted/derived from accepted render
-evidence, not claims about native shader source code.  See docs/MODELS.md and
-docs/MODELS_zh.md for equations, envelopes, evidence labels and limitations.
+evidence or the installed shader logic plus real validation renders, not
+claims about source-code implementation beyond documented evidence.  See
+docs/MODELS.md and docs/MODELS_zh.md for equations, envelopes, evidence labels
+and limitations.
 """
 
 from __future__ import annotations

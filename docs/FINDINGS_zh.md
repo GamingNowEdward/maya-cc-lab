@@ -1,4 +1,4 @@
-# 主要发现：Arnold / Redshift / V-Ray Color Correction
+# 主要发现：Arnold / Redshift / V-Ray / RenderMan Color Correction
 
 [English](FINDINGS.md) | [简体中文](FINDINGS_zh.md)
 
@@ -9,6 +9,7 @@
 - **误差定义**：场景线性 ACEScg（线性、非显示编码）色块采样区均值 RGB（`mean_rgb`，未做评估端裁剪）的逐通道绝对误差；逐色块取最差通道 **`MaxAE <= 0.05` 含等号即通过**（未舍入浮点比较）。`>0.05` 只统计严格大于阈值。Redshift/V-Ray 渲染器自身的输出夹取是原生行为，不是评估端裁剪。
 - **数据集**：24 色卡（`colorchecker`）、400 常规（`validation_regular`）、高动态（`hdr`）、负值/低饱和压力（`negative`）。主表只汇总前两者；HDR/NEG 单列，不混算、不取平均。
 - **边界**：只用合成场景/色板；未使用客户场景或资产；未在客户渲染管线验证色彩管理/采样噪声；不添加色彩补偿或辅助节点；alpha 仅在 file→CC→emission/标量 sink 路径验证，不覆盖真实材质 opacity/coverage 合成。
+- **RenderMan 范围**：本文 152 链接 / 48 失败结论只针对三款历史渲染器。独立的 RenderMan `PxrColorCorrect` Maya 2027 真实验证（七个数据集：配置、语义、mask、负值/HDR 边界、极端 half-float、限制探针与 RGBA alpha 探针）、纹理路径修正、六方向交叉渲染映射与真实评分、许可范围和限制见第 10 节、[RENDERING_zh.md](RENDERING_zh.md)、[DATA_zh.md](DATA_zh.md)、[MODELS_zh.md](MODELS_zh.md) 与 `data/render/renderman_maya2027_*`；它们不改变历史 mapping/compatibility/native 表或 152 条链接基线。
 
 ## 2. 生产 `planned_ok` 实测：152 条链接
 
@@ -235,3 +236,50 @@ V-Ray Standard 忽略高级属性（已测子集）；`saturation` 使用 `midpo
 - [Chaos · V-Ray App SDK 节点索引](https://docs.chaos.com/vray_app_sdk/doc/nodejs_plugins/index.html)：TexColorCorrect 底层命名；Maya 暴露范围以现场查询为准。
 
 实验边界：全部实测仅合成场景/合成色板；未使用客户资产或客户渲染管线；未修改产品配置/源码；历史证据副本只读。详细进度、待决策与复现步骤见 [RESEARCH_zh.md](RESEARCH_zh.md)。
+
+## 10. RenderMan `PxrColorCorrect` Maya 2027 验证与六方向映射
+
+### 10.1 负 RGB、HDR、极端输入与纹理路径分离
+
+- **真实条件：** 本地 Maya 2027 / RenderMan for Maya `28.0 @ 2437931`（RIS CPU、1 采样、pixel variance 0、ACEScg、`d_openexr` 32-bit float zip RGBA）、隔离 profile、校准正交相机、已核实有效的 NCR 非商业许可（`is_ncr_license=true`、`is_floating=false`，特性 `PhotoRealistic-RenderMan` 与 `RPS-XPU` 可用、`RPS-Stylized` 不可用）。真实渲染日志不含 watermark/authorization/license-checkout/abort 标记；正式数据不含许可文件内容或本地路径。全部是本地合成色板非商业研究；不做商业使用或许可绕过。
+- **七个入库真实数据集（全部有限，每 case 24 色块）：** 配置对照/探针（3 case，`max_std=4.15e-8`）、属性语义（14）、mask（7）、负值/混合符号/HDR 边界（17；色板从 `-1000` 到 `60000`）、极端 half-float 溢出/下溢（3；`±70000`、`±1e6`、`±1e10`、`±65000`、`±65504`、`1e-12`、`1e-6`）、限制探针（4；零 pivot 与 `gamma<=0` HDR）以及 RGBA alpha 探针（3）。确切文件/计数/哈希见 [DATA_zh.md](DATA_zh.md)。
+- **纹理路径：** RfM 在着色前用 `rmanoiiotool -d half` 把 `240x160` 源 EXR 转成 `256x256` half-float mipmap 周期 Catmull-Rom `.tex`。实测 bypass cells 与 `texture_transfer`（有限值饱和到 `±65504`、binary16 舍入含下溢）相对误差 `<=4.2e-9`：边界值显示 half-float 量化（`-0.1 -> -0.09997559`、`4.2e-1` 量级值舍入）；极端值显示 `70000/1e6/1e10 -> 65504`、`-1e10 -> -65504`、`65000 -> 64992`、`1e-12 -> 0`、`1e-6 -> 1.013279e-6`。因此早先泛泛归因于重采样/half 转换的残差现由显式实测 half-float 饱和/舍入模型解释。
+- **超范围输入上的中性：** neutral 仅在 `[0,1]` 上等于 bypass（`4.49e-8`）；在负值/HDR 边界/极端色板上 neutral 与 bypass 不同（最高 `59999.000014`），因为原生输入/HSV/输出夹取生效：HSV 把 `V` clamp 到 `[0,1]`，负通道 HSV 混合与输出 range 行为从实测 bypass 输入可匹配。这是着色器行为，不是纹理误差。
+- **使用 `texture_transfer` 的源输入前向模型残差：** 配置 `4.68e-8`、语义 `5.12e-5`（最差 `combo_order`）、mask `1.10e-7`、边界 `7.74e-4` 绝对值（`60000` 量级 mask 输出相对 `1.2e-7`）、极端 `4.87e-7`、alpha `2.45e-8`、已建模零 pivot `2.38e-7`。不做 half-float 转换时：语义 `1.21e-3`、极端高达 `0.01997`（`>65504` 输入被夹取）。以实测 bypass 输入计算时着色器函数自身在普通输出误差 `~5e-6` 绝对值以内（大数值 mask 输出相对 `~1e-7`）。
+
+### 10.2 模型修正、限制探针与 Alpha 能力
+
+- **修正：** `cc_lab.models.renderman.texture_transfer` 加入实测 half-float 纹理路径；`contrast_scalar` 对零 `contrastPivot` 配非零 contrast 现返回 0（真实边界渲染对所有已测有限输入在该通道返回 0；与全部 24 色块匹配到 `2.38e-7`），取代早先 `ValueError`；非有限属性被拒绝。
+- **实测但未建模的溢出限制：** `gamma=[-1,0,1]` 在 HDR 输入 `>1` 上产生有限原生饱和基色（R 溢出时 `[1,0,0]`，G 溢出时 `[0,1,0]`），EXR 无 NaN/Inf；该溢出饱和规则未建模且不纳入容差声明；`predict()` 现抛出 `ValueError` 而非返回 NaN。
+- **Alpha 能力为 false：** `PxrColorCorrect` 没有 alpha/透明度/合成端口（仅 RGB-only `float3` `inputRGB/resultRGB` 与标量 `resultR/G/B`；`PxrConstant` 没有 `outAlpha`）。含 24 个 `0..1` 变化文件 alpha 的真实 RGBA 纹理使逐 case RGB 恒定（`<=7e-9`），每个色块中心输出 alpha `1.0`；198 个零 alpha 像素全部位于外圈 1 像素边框（1 采样覆盖，无内部透明度或水印）。节点探针：文件 `outAlpha` 不能连到 `inputRGB`/`emitColor`（类型不匹配）或不存在的 `inputAlpha`；只能连到标量 `inputMask`/`PxrConstant.presence`（仅探针，不作为已渲染 alpha 结论）；公开 `predict(..., alpha=...)` 拒绝非 `None`。
+- **剩余限制：** 不支持 NaN/Inf 输入；均匀色块中心之外的空间缩放/mip 滤波未建模；`inputMin==inputMax` 边界未经真实渲染验证；输出标量端口未建模；NCR 许可限制为非商业本地研究；alpha 合成/mask 连线未做真实渲染。
+
+### 10.3 六方向参数转换映射与真实交叉渲染评分
+
+- **实测基础：** Maya 2027 真实交叉渲染（Arnold `7.5.4.0`/MtoA `5.6.4`、Redshift `2027.1.0`、V-Ray、RenderMan 28.0），使用合成 24 色块非负色板；4 个交叉用例文件与 4 个真实提取 cell 文件；42 条有向链接用 `cc_lab.score.compute_metrics` 评分（`real_maya2027_extracted_cells`，不用模型预测替代实测；模型预测单独交叉检查）。**汇总：34 条 mapped 链接通过、8 条 rejected 链接失败、0 条意外。**
+
+| 方向 | mapped 通过/总数 | rejected 失败/总数 | 被拒参数 |
+|---|---:|---:|---|
+| `renderman->arnold` | 6/6 | 2/2 | contrast、contrast_pivot（线性对幂曲线） |
+| `arnold->renderman` | 6/6 | 2/2 | contrast、contrast_pivot |
+| `renderman->redshift` | 4/4 | 1/1 | contrast（Redshift 曲线对幂曲线） |
+| `redshift->renderman` | 4/4 | 1/1 | contrast |
+| `renderman->vray` | 7/7 | 1/1 | saturation（V-Ray 中点对 HSV `V=max` 枢轴；实测 MaxAE `0.0987378`） |
+| `vray->renderman` | 7/7 | 1/1 | saturation |
+
+- **已映射参数（实测值 => mapped MaxAE）：** gain `g=1.5`：RM `rgbGain=[g]*3` ↔ Arnold `multiply=[g]*3` ↔ Redshift updated `level=g` ↔ V-Ray advanced gain `adv_brightness=g`（通过值 `1.18e-4`–`2.77e-4`）；offset `o=0.1`：RM `outputMin=[o]*3/outputMax=[1+o]*3` ↔ Arnold `add=[o]*3` ↔ V-Ray `adv_offset=o`（通过 `1.17e-4`–`1.18e-4`），Redshift 不可表示；gamma `g=2`：RM `gamma=[g]*3` ↔ Arnold `gamma=g` ↔ Redshift updated `gamma=g` ↔ V-Ray `adv_brightness=1, adv_contrast=g, adv_base=1`（通过 `9.51e-5`–`2.10e-4`）；saturation `s=0.5`：RM `hsv=[0,s,1]` ↔ Arnold `saturation=s` ↔ Redshift updated `saturation=s`（通过 `1.17e-4`–`1.45e-4`），对 V-Ray 被拒；hue `h=0.1`（36°）：RM `hsv=[h,1,1]` ↔ Arnold `hueShift=h` ↔ Redshift updated `hue=360h` ↔ V-Ray `hue_shift=360h`（通过 `7.90e-5`–`2.39e-4`）；exposure `e=1`：RM `exposure=1` ↔ Arnold `exposure=1` ↔ V-Ray `adv_exposure_mode=1` F-Stops `adv_brightness=1`（通过 `2.34e-4`），Redshift 不可表示。
+- **RenderMan↔V-Ray contrast/pivot：** 解析转换 `C=min(clamp(rm_contrast,-1,1)*0.5+0.5,0.999)`、`P=log(1-C)/F_LOGDOTFIVE`；RM→V-Ray `adv_contrast=1/P`、`adv_base=rm_pivot`；V-Ray→RM `P=1/adv_contrast`、`rm_contrast=2*(1-exp(P*F_LOGDOTFIVE))-1`、`contrastPivot=adv_base`；真实实测：RM contrast `.5/.5` → V-Ray `0.2171472409487541/.5`（`2.02e-4`）、RM pivot `.3/.3` → V-Ray `0.28674380986564846/.3`（`7.37e-4`）、V-Ray `2.0/.5` → RM `-0.7205296556100369/.5`（`6.77e-5`）、V-Ray `1.5/.25` → RM `-0.6363375066085084/.25`（`6.89e-5`）。范围为正值输入与正 pivot；负值 signed-pivot 行为不同且未映射。Arnold/Redshift contrast 算法不同，保持被拒。
+- **已记录阻塞与失败：** 探索阶段 Arnold（`512x640`）与 Redshift（`256x1120`）交叉 atlas 渲染空间错位（Arnold film-aperture 投影缩放/裁剪；Redshift 把 `orthographicWidth` 当高度）；这些 cells 被拒绝且未采用。适配器现校准相机（Arnold `filmFit=1` horizontal；Redshift `orthographicWidth *= pixel_height/pixel_width`），新渲染 bypass 对色板误差 Arnold `<=4.2e-8`、Redshift `<=1.31e-4`，neutral 对 bypass `<=1.0e-8`/`3.3e-10`；以上全部 42 条评分均使用重新校准的真实渲染。不支持/未测：Redshift legacy/default/XSI 模式、其它 V-Ray 模式族、逐通道向量 gain 交叉映射（仅标量）、负值/HDR 跨渲染器映射、多参数交互、alpha 映射；全部记录在 `renderman_maya2027_mapping.json`。
+
+### 10.4 回放/证据扩展与历史基线保留
+
+- RenderMan `replay`/`evidence` 能力保持 false，历史 152 条链接回放保持 **104 双通过、48 至少一项失败、41 双失败、reference_match=true**；历史五个 curated 数据文件与 manifest 重新导出逐字节相同。
+- 独立显式扩展：`python -B -m cc_lab.renderman_validation` 校验七个数据集/哈希/alpha 兼容性并重算全部 42 条真实交叉链接（34 mapped 通过/8 rejected 失败），篡改 fail-closed；`python -B -m cc_lab.replay --archive .local/archive --renderman` 追加独立 `renderman_validation` 字段而不改变历史字段；`python -B tools/export_evidence.py --archive .local/archive --out outputs/export --renderman` 保持历史文件/manifest 逐字节不变并追加 `renderman_validation.json` + `renderman_validation_manifest.json`。
+
+## 11. 全方向 Maya 2027 转换研究（12 个有向组合）
+
+- **范围与隔离：** `data/render/cc_cross_*` 下的独立 Maya 2027 真实渲染研究覆盖 Arnold/Redshift-updated/V-Ray-Advanced-Gain/RenderMan 全部 12 个有向组合，每方向 3 个多参数场景（常规多阶段链、显式 contrast+HSV+gain/exposure 顺序冲突、不兼容/困难参数近似补偿）× 3 个评估数据集（独立 400 色常规留出、64 色负值、64 色 HDR 压力）。固定 130 色训练色板（颜色两两无交集）仅用于前向模型参数拟合；参数在真实渲染前冻结。216 条实测链接（基线/拟合）用真实 cells 按不变的含等号 `MaxAE <= 0.05` 规则评分；单独的 72 条 `theory_training` 章节保存预测，不计入实测总数。历史 152 条审计与 RenderMan 42 条基线保持未改动。
+- **直接基线与拟合转换：** 严格语义直接直译只映射精确原生操作并丢弃不兼容/不可表示项（contrast 曲线不匹配 20、saturation 枢轴不匹配 18、Redshift offset 9、Redshift exposure 6、V-Ray 单曝光槽 4、V-Ray 单 curve 槽 2 条记录；32/36 个 case 至少丢弃 1 个参数）。训练预测上的有界拟合（35/36 预测改善、1 个实际等同直接基线、9 个触及搜索边界、0 个塌缩到中性）显著降低 holdout 平均误差，但不能让随机 400 色上的多阶段冲突真正等价。
+- **实测结果：** holdout400 基线与拟合均仅通过 **2/36** 条链接；拟合把平均 MAE 从 `0.2373` 降至 `0.0761`、RMSE `0.2703` 降至 `0.0937`、P95 最大值 `1.2639` 降至 `0.4774`、超阈比例 `0.8883` 降至 `0.6623`、MaxAE 最大值 `1.3578` 降至 `0.5595`，在 **71/108** 对中降低 MaxAE，但新增通过 **0** 对、回退 1 对 HDR。总计仅 **7/216** 条链接通过（基线 4、拟合 3；双模式均通过 3 对；`arnold_to_redshift`/`redshift_to_arnold` 多阶段链）。negative 压力两模式均 **0/36**；HDR 基线 **2/36**、拟合 **1/36**。压力失败反映原生负值夹取/门控、RenderMan HSV `V` 上界夹取与 Redshift luma cap 行为；HDR 绝对误差（最差基线 `34.8`、拟合 `48.4`）只作域限制证据，绝不混入 holdout。
+- **渲染/对照/许可：** 全部 12 个 renderer×dataset 运行均核验 Maya 2027、隔离 profile、ACEScg 工作/文件色彩空间、原始 32-bit float EXR、有限像素（`max_std=6.47e-5`）、干净日志标记、Arnold/Redshift `abortOnLicenseFail=true`、V-Ray 无原生守卫属性但真实批处理日志干净，以及 RenderMan 有效 NCR 非商业许可。holdout bypass 对色板最大误差为 Arnold `1.40e-7`、Redshift `2.73e-4`、V-Ray `4.19e-8`、RenderMan `2.44e-4`（对 half-float 转换 `3.57e-5`）；holdout bypass 重复与 neutral 对照最大为 `4.43e-7` 与 `4.26e-6`。Redshift 原仅面向竖版的相机校准在横版 atlas 上错位，已改为方向感知校准并全新重跑全部 12 个运行，被丢弃尝试记录为不参与评分。
+- **回放/工具：** `python -B -m cc_lab.cross_validation` 独立校验 manifest 哈希、无交集色板、冻结计划/直接基线重放、case 文件、对照、条件/许可/相机、全部 216 条实测指标/汇总与理论分离，篡改 fail-closed；`python -B -m cc_lab.cross_scoring --json` 重算实测汇总；`cc_lab.cross_conversion` + `tools/run_cross_maya2027.py` + `tools/finalize_cross_data.py` 复现计划、实时渲染与暂存数据。完整表格、最坏样本、限制与文件清单见 [CROSS_CONVERSION_zh.md](CROSS_CONVERSION_zh.md)。

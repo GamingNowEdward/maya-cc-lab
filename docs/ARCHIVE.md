@@ -2,7 +2,7 @@
 
 [English](ARCHIVE.md) | [简体中文](ARCHIVE_zh.md)
 
-The private research archive in this repository lives at `.local/archive/` with inventory `.local/archive-inventory.json`. The archive is an optional local evidence directory not distributed with the repository. The verification tool `tools/verify_archive.py` is read-only, offline and uses only Python 3.10+ stdlib; it renders nothing, does not load Maya and imports no module outside `tools/verify_archive.py`.
+The private research archive in this repository lives at `.local/archive/` with inventory `.local/archive-inventory.json`. The archive is an optional local evidence directory not distributed with the repository. The verification tool `tools/verify_archive.py` is read-only, offline and uses only Python 3.10+ stdlib; it renders nothing, does not load Maya and imports no module outside `tools/verify_archive.py`. The independent RenderMan validation/replay/export extension operates only on tracked files under `data/render/` and never reads or modifies the archive.
 
 ## Command-line usage
 

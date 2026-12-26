@@ -97,6 +97,11 @@ def build_parser():
         "--cases", default=None,
         help="optional custom cases JSON for a single renderer (read-only)")
     parser.add_argument(
+        "--texture-meta", default=None, metavar="PATH",
+        help="optional custom synthetic patch-grid texture metadata JSON "
+             "(read-only; declared patch_count allows non-24 grids; default: "
+             "data/render/synthetic_cc24.json)")
+    parser.add_argument(
         "--plugin-path", default=None,
         help="optional explicit renderer plugin file if load by name fails")
     parser.add_argument(
@@ -173,6 +178,8 @@ def _resolve_cases_override(args):
 def run_dry_run(args):
     if getattr(args, "maya_env", None) or getattr(args, "no_maya_env", False):
         raise CliError("--maya-env and --no-maya-env are only valid with --build")
+    if getattr(args, "texture_meta", None):
+        raise CliError("--texture-meta is only valid with --build")
     if args.renderer == "all" and not renderer_ids():
         raise CliError(
             "no render-capable renderers are configured; cannot plan renderer "
@@ -255,7 +262,12 @@ def _preflight_build(args, selected):
         if not cases_path.is_file():
             raise CliError("custom cases file missing: %s" % cases_path)
         cases_override = load_json_strict(cases_path)
-    meta_path = bundled_texture_meta_path().resolve()
+    if getattr(args, "texture_meta", None):
+        meta_path = Path(args.texture_meta).resolve()
+        if not meta_path.is_file():
+            raise CliError("custom texture metadata file missing: %s" % meta_path)
+    else:
+        meta_path = bundled_texture_meta_path().resolve()
     meta_doc = load_json_strict(meta_path)
     validate_texture_meta(meta_doc, require_colors=True)
     entries = []
@@ -494,6 +506,17 @@ def run_build(args):
                 run_dir, renderer, mayapy, args, camera_shape,
                 target_version, tools["render_exe"]["display"],
                 tools["oiiotool"]["display"])
+            render_environment = profile_mod.render_environment(
+                profile_dir, tmp_dir, project_dir)
+            renderer_settings = build_report.get("renderer_settings")
+            if isinstance(renderer_settings, dict):
+                adapter_environment = renderer_settings.get(
+                    "render_environment")
+                if isinstance(adapter_environment, dict):
+                    render_environment.update({
+                        str(key): str(value)
+                        for key, value in adapter_environment.items()
+                    })
             built.append({
                 "renderer": renderer,
                 "maya_version": target_version,
@@ -509,8 +532,7 @@ def run_build(args):
                 "isolated_profile": str(profile_dir),
                 "profile_version_dir": str(profile_version_dir.resolve()),
                 "maya_env": maya_env_info,
-                "render_environment": profile_mod.render_environment(
-                    profile_dir, tmp_dir, project_dir),
+                "render_environment": render_environment,
                 "returncode": returncode,
                 "commands": commands,
             })
@@ -530,7 +552,9 @@ def run_build(args):
             % target_version,
             "Before running render_batch, apply the paths in render_environment "
             "so Maya %s uses the isolated profile and its copied Maya.env in "
-            "profile/%s; never log or publish Maya.env contents." % (
+            "profile/%s; never log or publish Maya.env contents. RenderMan "
+            "additionally supplies local MAYA_RENDER_DESC_PATH/MAYA_PLUG_IN_PATH "
+            "entries, and its -im writes the exact EXR file path." % (
                 target_version, target_version),
             "For Arnold license authorization failures, use Maya %s official "
             "Render Sequence while keeping abortOnLicenseFail=TRUE and license "

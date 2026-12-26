@@ -665,8 +665,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Export curated Maya CC evidence datasets from the read-only archive.")
     parser.add_argument("--archive", default=".local/archive", help="read-only archive directory (default: .local/archive)")
     parser.add_argument("--out", default="outputs/export", help="output directory (default: outputs/export)")
+    parser.add_argument("--renderman", action="store_true",
+                        help="also write the independent RenderMan validation export (renderman_validation.json + manifest) without modifying historical 5-file output or manifest")
     args = parser.parse_args(argv)
     summary = export(args.archive, args.out)
+    if args.renderman:
+        from cc_lab.renderman_validation import (
+            RendermanValidationError, write_evidence_export)
+        try:
+            summary["renderman_validation"] = write_evidence_export(args.out)
+        except RendermanValidationError as exc:
+            raise SystemExit("renderman validation export failed: %s" % exc)
     print("EXPORT_OK " + json.dumps(summary, sort_keys=True))
 
 

@@ -1,0 +1,18 @@
+[
+  {"id": "bypass", "bypass": true},
+  {
+    "id": "neutral",
+    "attrs": {
+      "multiply": [1.0, 1.0, 1.0], "exposure": 0.0, "add": [0.0, 0.0, 0.0],
+      "gamma": 1.0, "contrast": 1.0, "contrastPivot": 0.18,
+      "saturation": 1.0, "hueShift": 0.0
+    }
+  },
+  {"id": "gain", "attrs": {"multiply": [1.5, 1.5, 1.5], "exposure": 0.0}},
+  {"id": "offset", "attrs": {"add": [0.1, 0.1, 0.1]}},
+  {"id": "gamma", "attrs": {"gamma": 2.0}},
+  {"id": "contrast_probe", "attrs": {"contrast": 2.0, "contrastPivot": 0.3}},
+  {"id": "saturation", "attrs": {"saturation": 0.5}},
+  {"id": "hue", "attrs": {"hueShift": 0.1}},
+  {"id": "exposure", "attrs": {"exposure": 1.0}}
+]

@@ -1,0 +1,28 @@
+[
+  {"id": "bypass", "bypass": true},
+  {
+    "id": "neutral",
+    "attrs": {
+      "inputMask": 1.0, "invertMask": false, "mixMask": 1.0,
+      "inputMin": [0.0, 0.0, 0.0], "inputMax": [1.0, 1.0, 1.0],
+      "gamma": [1.0, 1.0, 1.0], "contrast": [0.0, 0.0, 0.0],
+      "contrastPivot": [0.5, 0.5, 0.5], "rgbGain": [1.0, 1.0, 1.0],
+      "hsv": [0.0, 1.0, 1.0], "exposure": 0.0,
+      "outputMin": [0.0, 0.0, 0.0], "outputMax": [1.0, 1.0, 1.0],
+      "clampOutput": false, "clampMin": [0.0, 0.0, 0.0], "clampMax": [1.0, 1.0, 1.0]
+    }
+  },
+  {"id": "gain", "attrs": {"rgbGain": [1.5, 1.5, 1.5]}},
+  {"id": "offset", "attrs": {"outputMin": [0.1, 0.1, 0.1], "outputMax": [1.1, 1.1, 1.1]}},
+  {"id": "gamma", "attrs": {"gamma": [2.0, 2.0, 2.0]}},
+  {"id": "contrast_probe", "attrs": {"contrast": [0.5, 0.5, 0.5], "contrastPivot": [0.3, 0.3, 0.3]}},
+  {"id": "contrast_v", "attrs": {"contrast": [0.5, 0.5, 0.5], "contrastPivot": [0.5, 0.5, 0.5]}},
+  {"id": "pivot_v", "attrs": {"contrast": [0.3, 0.3, 0.3], "contrastPivot": [0.3, 0.3, 0.3]}},
+  {"id": "contrast_from_vray", "attrs": {"contrast": [-0.7205296556100369, -0.7205296556100369, -0.7205296556100369], "contrastPivot": [0.5, 0.5, 0.5]}},
+  {"id": "pivot_from_vray", "attrs": {"contrast": [-0.6363375066085084, -0.6363375066085084, -0.6363375066085084], "contrastPivot": [0.25, 0.25, 0.25]}},
+  {
+    "id": "saturation", "attrs": {"hsv": [0.0, 0.5, 1.0]}
+  },
+  {"id": "hue", "attrs": {"hsv": [0.1, 1.0, 1.0]}},
+  {"id": "exposure", "attrs": {"exposure": 1.0}}
+]

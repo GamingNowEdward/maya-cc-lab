@@ -22,12 +22,14 @@ DEFAULT_TILE_HEIGHT = 160
 MAX_ATLAS_DIM = 8192
 MAX_CASES = 256
 PATCH_COUNT = 24
+MAX_PATCHES = 4096
 CASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 
 LAYOUT_SCHEMA = "maya_cc_render_layout_v1"
 PLAN_SCHEMA = "maya_cc_render_dry_run_plan_v1"
 CELLS_SCHEMA = "maya_cc_render_cells_v1"
 SYNTHETIC_META_SCHEMA = "synthetic_cc24_v1"
+SYNTHETIC_PALETTE_SCHEMA = "synthetic_cc_palette_v1"
 BUILD_REPORT_SCHEMA = "maya_cc_render_build_report_v1"
 
 # Runtime-facing defaults populated from the renderer configuration registry.
@@ -251,10 +253,20 @@ def validate_texture_meta(meta, require_colors=False):
         raise SpecError("texture metadata must be an object")
     cols = _require_int(meta.get("cols"), "texture cols", 1)
     rows = _require_int(meta.get("rows"), "texture rows", 1)
-    if cols * rows != PATCH_COUNT:
+    total = cols * rows
+    if "patch_count" in meta:
+        declared = _require_int(meta.get("patch_count"), "texture patch_count", 1)
+        if declared != total:
+            raise SpecError(
+                "patch_count must equal cols*rows (%d); got %d for %dx%d" % (
+                    total, declared, cols, rows))
+        if total > MAX_PATCHES:
+            raise SpecError("patch grid exceeds %d patches: %dx%d" % (
+                MAX_PATCHES, cols, rows))
+    elif total != PATCH_COUNT:
         raise SpecError(
-            "patch grid must total exactly %d patches; got %dx%d" % (
-                PATCH_COUNT, cols, rows))
+            "patch grid must total exactly %d patches unless patch_count is "
+            "declared; got %dx%d" % (PATCH_COUNT, cols, rows))
     center_fraction = _require_number(meta.get("center_fraction"), "center_fraction")
     if not (0.0 < center_fraction <= 1.0):
         raise SpecError("center_fraction must be in (0, 1]")
@@ -265,7 +277,7 @@ def validate_texture_meta(meta, require_colors=False):
         "rows": rows,
         "center_fraction": center_fraction,
         "patch_px": patch_px,
-        "patch_count": cols * rows,
+        "patch_count": total,
     }
     colors = meta.get("colors")
     if colors is not None or require_colors:
@@ -280,12 +292,30 @@ def validate_texture_meta(meta, require_colors=False):
                 for channel, value in enumerate(triple)
             ])
         out["colors"] = clean_colors
+    alphas = meta.get("alphas")
+    if alphas is not None:
+        if colors is None:
+            raise SpecError("alphas require an RGB colors list")
+        if not isinstance(alphas, list) or len(alphas) != cols * rows:
+            raise SpecError("alphas must be a list of %d numbers" % (cols * rows))
+        clean_alphas = []
+        for index, value in enumerate(alphas):
+            number = _require_number(value, "alphas[%d]" % index)
+            if not (0.0 <= number <= 1.0):
+                raise SpecError("alphas[%d] must be in [0, 1]" % index)
+            clean_alphas.append(number)
+        out["alphas"] = clean_alphas
+    if "channels" in meta:
+        expected_channels = "RGBA" if alphas is not None else "RGB"
+        if meta["channels"] != expected_channels:
+            raise SpecError("texture channels must be %s" % expected_channels)
     if "schema" in meta:
-        if meta["schema"] != SYNTHETIC_META_SCHEMA:
+        if meta["schema"] not in (SYNTHETIC_META_SCHEMA, SYNTHETIC_PALETTE_SCHEMA):
             raise SpecError("unsupported texture metadata schema: %r" % meta["schema"])
     if "color_space" in meta and meta["color_space"] != "ACEScg":
         raise SpecError("texture color_space must be ACEScg")
     out["color_space"] = "ACEScg"
+    out["channels"] = "RGBA" if alphas is not None else "RGB"
     return out
 
 
@@ -313,15 +343,18 @@ def validate_layout(meta):
     patch_grid = meta.get("patch_grid")
     if not isinstance(patch_grid, dict):
         raise SpecError("layout patch_grid must be an object")
-    grid_meta = validate_texture_meta({
+    grid_request = {
         "cols": patch_grid.get("cols"),
         "rows": patch_grid.get("rows"),
         "center_fraction": patch_grid.get("center_fraction"),
-    })
+    }
+    if "patch_count" in patch_grid:
+        grid_request["patch_count"] = patch_grid["patch_count"]
+    grid_meta = validate_texture_meta(grid_request)
     if "patch_count" in patch_grid:
         if (isinstance(patch_grid["patch_count"], bool)
-                or patch_grid["patch_count"] != PATCH_COUNT):
-            raise SpecError("layout patch_grid.patch_count must be %d" % PATCH_COUNT)
+                or patch_grid["patch_count"] != grid_meta["patch_count"]):
+            raise SpecError("layout patch_grid.patch_count must be %d" % grid_meta["patch_count"])
     tiles_raw = meta.get("tiles")
     if not isinstance(tiles_raw, list) or not tiles_raw:
         raise SpecError("layout tiles must be a non-empty list")
@@ -384,7 +417,7 @@ def validate_layout(meta):
         "cols": grid_meta["cols"],
         "rows": grid_meta["rows"],
         "center_fraction": grid_meta["center_fraction"],
-        "patch_count": PATCH_COUNT,
+        "patch_count": grid_meta["patch_count"],
     }
     out["tiles"] = tiles
     return out
@@ -494,7 +527,7 @@ def build_layout(renderer, cases, tile_w, tile_h, patch_meta, tag=None,
             "cols": grid_meta["cols"],
             "rows": grid_meta["rows"],
             "center_fraction": grid_meta["center_fraction"],
-            "patch_count": PATCH_COUNT,
+            "patch_count": grid_meta["patch_count"],
         },
         "camera": {
             "transform": "cc_ortho",

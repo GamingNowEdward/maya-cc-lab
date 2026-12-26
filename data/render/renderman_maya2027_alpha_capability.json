@@ -1,0 +1,243 @@
+{
+  "schema": "maya_cc_renderman_alpha_capability_v1",
+  "renderer": "renderman",
+  "maya_version": "2027",
+  "description": "Real Maya 2027 / RenderMan for Maya 28.0 read-only node introspection and RGBA-texture render probe for PxrColorCorrect / PxrConstant alpha capability.",
+  "plugin": {
+    "name": "RenderMan_for_Maya.py",
+    "loaded": true,
+    "version": "28.0 @ 2437931"
+  },
+  "license": {
+    "fields": {
+      "is_valid_license": true,
+      "is_ncr_license": true,
+      "is_floating": false,
+      "can_connect": true,
+      "rman_version": "28.0"
+    },
+    "license_type": "non-commercial",
+    "feature_status": {
+      "PhotoRealistic-RenderMan": {
+        "found": true,
+        "is_counted": true,
+        "is_available": true
+      },
+      "RPS-Stylized": {
+        "found": false,
+        "is_counted": false,
+        "is_available": false
+      },
+      "RPS-XPU": {
+        "found": true,
+        "is_counted": true,
+        "is_available": true
+      }
+    },
+    "note": "Read-only RfM license metadata; no license file, hostname or secret is read into this report."
+  },
+  "capability": {
+    "supported": false,
+    "summary": "PxrColorCorrect exposes no alpha/transparency input or output attribute and is RGB-only (float3 inputRGB/resultRGB plus scalar resultR/G/B); PxrConstant has no outAlpha port. File texture alpha cannot connect to inputRGB or emitColor (type mismatch); it is only a scalar source that can connect to scalar inputMask or material presence. Varying file alpha 0..1 left RGB and interior output alpha unchanged in the real RGBA render.",
+    "public_predict_alpha_supported": false
+  },
+  "port_checks": {
+    "cc_resultA_exists": false,
+    "cc_inputAlpha_exists": false,
+    "cc_outAlpha_exists": false,
+    "cc_resultRGB_type": "float3",
+    "cc_inputRGB_type": "float3",
+    "cc_resultR_type": "float",
+    "mat_emitColor_type": "float3",
+    "mat_presence_type": "float",
+    "file_outColor_type": "float3",
+    "file_outAlpha_exists": true,
+    "file_outAlpha_type": "float"
+  },
+  "alpha_like_attrs": {
+    "cc": [],
+    "material": [
+      "outMatteOpacity",
+      "outMatteOpacityB",
+      "outMatteOpacityG",
+      "outMatteOpacityR",
+      "outTransparency",
+      "outTransparencyB",
+      "outTransparencyG",
+      "outTransparencyR",
+      "presence"
+    ],
+    "file": [
+      "alphaGain",
+      "alphaIsLuminance",
+      "alphaOffset",
+      "coverage",
+      "coverageU",
+      "coverageV",
+      "fileHasAlpha",
+      "outAlpha",
+      "outTransparency",
+      "outTransparencyB",
+      "outTransparencyG",
+      "outTransparencyR"
+    ]
+  },
+  "connection_attempts": {
+    "alpha_to_cc_inputMask": {
+      "source": "probe_file.outAlpha",
+      "destination": "probe_cc.inputMask",
+      "connected": true,
+      "disconnected_after_probe": true
+    },
+    "alpha_to_cc_inputRGB": {
+      "source": "probe_file.outAlpha",
+      "destination": "probe_cc.inputRGB",
+      "connected": false,
+      "error": "Connection not made: 'probe_file.outAlpha' -> 'probe_cc.inputRGB'. Data types of source and destination are not compatible. The attribute 'probe_file.outAlpha' cannot be connected to 'probe_cc.inputRGB'."
+    },
+    "alpha_to_cc_nonexistent": {
+      "source": "probe_file.outAlpha",
+      "destination": "probe_cc.inputAlpha",
+      "connected": false,
+      "error": "The destination attribute 'probe_cc.inputAlpha' cannot be found."
+    },
+    "alpha_to_mat_emitColor": {
+      "source": "probe_file.outAlpha",
+      "destination": "probe_mat.emitColor",
+      "connected": false,
+      "error": "Connection not made: 'probe_file.outAlpha' -> 'probe_mat.emitColor'. Data types of source and destination are not compatible. The attribute 'probe_file.outAlpha' cannot be connected to 'probe_mat.emitColor'."
+    },
+    "alpha_to_mat_presence": {
+      "source": "probe_file.outAlpha",
+      "destination": "probe_mat.presence",
+      "connected": true,
+      "disconnected_after_probe": true
+    },
+    "cc_to_mat": {
+      "source": "probe_cc.resultRGB",
+      "destination": "probe_mat.emitColor",
+      "connected": true,
+      "disconnected_after_probe": true
+    },
+    "color_to_cc": {
+      "source": "probe_file.outColor",
+      "destination": "probe_cc.inputRGB",
+      "connected": true,
+      "disconnected_after_probe": true
+    },
+    "color_to_mat": {
+      "source": "probe_file.outColor",
+      "destination": "probe_mat.emitColor",
+      "connected": true,
+      "disconnected_after_probe": true
+    }
+  },
+  "rgba_texture_render_probe": {
+    "palette_file": "data/render/renderman_maya2027_alpha_palette.json",
+    "palette_sha256": "84970ca4ae5392ca25f4dc3bf0d420a3a1d1f0f04b6d4c1fff7aad4a1fd7d564",
+    "cases_file": "data/render/cases_renderman_alpha.json",
+    "cases_sha256": "c93f46221629e036a641cb677f4574cf6ab83348d7ea478139c6adbff3832a26",
+    "cells_file": "data/render/renderman_maya2027_alpha_cells.json",
+    "cells_sha256": "7a0f38e2995f8e81823cbf6bccce39f15238e5f1113a193b61863a42af61352f",
+    "texture_alpha_values": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      0.33,
+      0.66,
+      0.9,
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "texture_constant_rgb": [
+      0.4,
+      0.25,
+      0.1
+    ],
+    "rfm_texture": {
+      "format": "256x256 half-float mipmapped EXR .tex",
+      "channels": "R, G, B, A",
+      "source": "240x160 float EXR RGBA"
+    },
+    "case_rgb_constancy": {
+      "bypass": {
+        "min_rgb": [
+          0.3999023428734611,
+          0.25,
+          0.09997558571836528
+        ],
+        "max_rgb": [
+          0.3999023457222125,
+          0.25,
+          0.09997558643055313
+        ],
+        "max_span": 2.8487514014408077e-09
+      },
+      "neutral": {
+        "min_rgb": [
+          0.3999023419969222,
+          0.24999998581102667,
+          0.09997558558140607
+        ],
+        "max_rgb": [
+          0.39990234495524096,
+          0.24999998668756554,
+          0.09997558629359393
+        ],
+        "max_span": 2.958318756629552e-09
+      },
+      "sat_0p7_level_2": {
+        "min_rgb": [
+          0.799804683555575,
+          0.5899413852568935,
+          0.3799072482130107
+        ],
+        "max_rgb": [
+          0.7998046905678862,
+          0.5899413878865102,
+          0.3799072510617621
+        ],
+        "max_span": 7.0123111761688506e-09
+      }
+    },
+    "rendered_exr_channels": [
+      "R",
+      "G",
+      "B",
+      "A"
+    ],
+    "rendered_alpha_channel": {
+      "min": 0.0,
+      "max": 1.0,
+      "avg": 0.998389,
+      "finite_pixels": 122880,
+      "zero_alpha_pixels": 198,
+      "zero_alpha_pixels_all_on_outer_one_pixel_frame": true,
+      "interior_non_one_alpha_pixels": 0,
+      "patch_center_crops_alpha": "1.0 for all 24 patches in all 3 cases",
+      "note": "Outer-frame pixels with zero alpha are 1-sample geometric coverage misses at the exact plane/atlas border, not watermark pixels and not interior transparency; no interior alpha variation was observed."
+    },
+    "conclusion": "Varying file alpha values did not alter PxrColorCorrect RGB or output alpha inside tiles; texture alpha is not an RGB or alpha channel input of PxrColorCorrect and RenderMan alpha capability remains false."
+  },
+  "notes": [
+    "Node introspection used read-only getAttr/listAttr and temporary connect/disconnect probes in an isolated standalone mayapy session; no license or machine paths are stored.",
+    "Connection attempts were disconnected after probing; no scene wiring was kept.",
+    "No helper or compensation nodes were used in any real render."
+  ]
+}

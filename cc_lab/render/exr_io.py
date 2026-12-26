@@ -61,25 +61,38 @@ def _normalize_row(row, width, where):
     return [_finite_float32(value, "%s entry" % where) for value in flat]
 
 
-def write_rgb_exr(path, width, height, rows, chromaticities=True,
-                  max_pixels=16_000_000):
-    """Write uncompressed 32-bit float RGB scanline EXR, top-left origin."""
+def _write_float_scanline_exr(path, width, height, channel_names,
+                              channel_rows, chromaticities=True,
+                              max_pixels=16_000_000):
+    """Write uncompressed 32-bit float scanline EXR with given channel planes."""
     width = int(width)
     height = int(height)
     if width < 1 or height < 1 or width > 8192 or height > 8192:
         raise ExrError("invalid EXR dimensions: %dx%d" % (width, height))
     if width * height > int(max_pixels):
         raise ExrError("EXR pixel count exceeds safety limit: %dx%d" % (width, height))
-    normalized = []
-    for y, row in enumerate(rows):
-        if y >= height:
-            raise ExrError("too many rows for height %d" % height)
-        normalized.append(_normalize_row(row, width, "row %d" % y))
-    if len(normalized) != height:
-        raise ExrError("expected %d rows, got %d" % (height, len(normalized)))
+    n_channels = len(channel_names)
+    if n_channels not in (3, 4):
+        raise ExrError("unsupported EXR channel count: %d" % n_channels)
+    planes = {}
+    for name in channel_names:
+        rows = channel_rows[name]
+        if len(rows) != height:
+            raise ExrError("%s channel has %d rows, expected %d" % (
+                name, len(rows), height))
+        clean = []
+        for y, row in enumerate(rows):
+            if len(row) != width:
+                raise ExrError("%s row %d has %d pixels, expected %d" % (
+                    name, y, len(row), width))
+            clean.append([
+                _finite_float32(value, "%s row %d" % (name, y))
+                for value in row
+            ])
+        planes[name] = clean
 
     channel_list = b""
-    for name in ("B", "G", "R"):
+    for name in channel_names:
         channel_list += _cstring(name) + struct.pack("<iB3xii", 2, 0, 1, 1)
     channel_list += b"\x00"
 
@@ -102,19 +115,16 @@ def write_rgb_exr(path, width, height, rows, chromaticities=True,
     header = b"".join(attr_chunks)
     header_end = b"\x00"
 
-    row_bytes = width * 3 * 4
+    row_bytes = width * n_channels * 4
     block_bytes = 8 + row_bytes
     header_size = len(EXR_MAGIC) + 4 + len(header) + len(header_end) + height * 8
     blocks = []
     offsets = []
     cursor = header_size
-    for y, flat in enumerate(normalized):
-        blue = [flat[3 * x + 2] for x in range(width)]
-        green = [flat[3 * x + 1] for x in range(width)]
-        red = [flat[3 * x] for x in range(width)]
-        payload = (struct.pack("<%df" % width, *blue)
-                   + struct.pack("<%df" % width, *green)
-                   + struct.pack("<%df" % width, *red))
+    for y in range(height):
+        payload = b"".join(
+            struct.pack("<%df" % width, *planes[name][y])
+            for name in channel_names)
         if len(payload) != row_bytes:
             raise ExrError("internal scanline size mismatch")
         blocks.append(struct.pack("<ii", y, row_bytes) + payload)
@@ -131,6 +141,75 @@ def write_rgb_exr(path, width, height, rows, chromaticities=True,
         for block in blocks:
             handle.write(block)
     return target
+
+
+def write_rgb_exr(path, width, height, rows, chromaticities=True,
+                  max_pixels=16_000_000):
+    """Write uncompressed 32-bit float RGB scanline EXR, top-left origin."""
+    width = int(width)
+    height = int(height)
+    if width < 1 or height < 1 or width > 8192 or height > 8192:
+        raise ExrError("invalid EXR dimensions: %dx%d" % (width, height))
+    if width * height > int(max_pixels):
+        raise ExrError("EXR pixel count exceeds safety limit: %dx%d" % (width, height))
+    normalized = []
+    for y, row in enumerate(rows):
+        if y >= height:
+            raise ExrError("too many rows for height %d" % height)
+        normalized.append(_normalize_row(row, width, "row %d" % y))
+    if len(normalized) != height:
+        raise ExrError("expected %d rows, got %d" % (height, len(normalized)))
+    channel_rows = {
+        name: [
+            [flat[3 * x + index] for x in range(width)]
+            for flat in normalized
+        ]
+        for name, index in (("R", 0), ("G", 1), ("B", 2))
+    }
+    return _write_float_scanline_exr(
+        path, width, height, ("B", "G", "R"), channel_rows,
+        chromaticities=chromaticities, max_pixels=max_pixels)
+
+
+def write_rgba_exr(path, width, height, rows, alpha_rows, chromaticities=True,
+                   max_pixels=16_000_000):
+    """Write uncompressed 32-bit float RGBA scanline EXR, top-left origin.
+
+    ``rows`` accepts the same RGB row forms as :func:`write_rgb_exr`;
+    ``alpha_rows`` is a list of height rows, each containing ``width`` finite
+    numbers.  Channel storage order is alphabetical (A, B, G, R) as expected
+    by OpenEXR readers.
+    """
+    width = int(width)
+    height = int(height)
+    if width < 1 or height < 1 or width > 8192 or height > 8192:
+        raise ExrError("invalid EXR dimensions: %dx%d" % (width, height))
+    if width * height > int(max_pixels):
+        raise ExrError("EXR pixel count exceeds safety limit: %dx%d" % (width, height))
+    normalized = []
+    for y, row in enumerate(rows):
+        if y >= height:
+            raise ExrError("too many rows for height %d" % height)
+        normalized.append(_normalize_row(row, width, "row %d" % y))
+    if len(normalized) != height:
+        raise ExrError("expected %d rows, got %d" % (height, len(normalized)))
+    if len(alpha_rows) != height:
+        raise ExrError("expected %d alpha rows, got %d" % (
+            height, len(alpha_rows)))
+    channel_rows = {
+        name: [
+            [flat[3 * x + index] for x in range(width)]
+            for flat in normalized
+        ]
+        for name, index in (("R", 0), ("G", 1), ("B", 2))
+    }
+    channel_rows["A"] = [
+        [_finite_float32(value, "A row %d" % y) for value in row]
+        for y, row in enumerate(alpha_rows)
+    ]
+    return _write_float_scanline_exr(
+        path, width, height, ("A", "B", "G", "R"), channel_rows,
+        chromaticities=chromaticities, max_pixels=max_pixels)
 
 
 def _read_cstring(handle, limit=256):
@@ -275,7 +354,7 @@ def synthetic_texture_meta_from_doc(meta):
 
 
 def write_synthetic_texture(path, meta, patch_px=None):
-    """Write a deterministic 24-patch synthetic ACEScg texture as EXR."""
+    """Write a deterministic synthetic ACEScg patch-grid texture as EXR."""
     clean = validate_texture_meta(meta, require_colors=True)
     colors = clean["colors"]
     cols, rows = clean["cols"], clean["rows"]
@@ -296,4 +375,21 @@ def write_synthetic_texture(path, meta, patch_px=None):
                 row.extend(color_tuples[patch_row * cols + patch_col])
             yield row
 
+    alphas = clean.get("alphas")
+    if alphas is not None:
+        def alpha_row_iter():
+            for y in range(height):
+                patch_row = y // px
+                yield [
+                    alphas[patch_row * cols + (x // px)]
+                    for x in range(width)
+                ]
+        alpha_rows = []
+        try:
+            alpha_iter = alpha_row_iter()
+            for _ in range(height):
+                alpha_rows.append(next(alpha_iter))
+        except StopIteration:
+            raise ExrError("internal alpha row generator ended early") from None
+        return write_rgba_exr(path, width, height, row_iter(), alpha_rows)
     return write_rgb_exr(path, width, height, row_iter())

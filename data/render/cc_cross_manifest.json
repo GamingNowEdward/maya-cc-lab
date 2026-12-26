@@ -1,0 +1,95 @@
+{
+  "schema": "maya_cc_cross_manifest_v1",
+  "description": "Hash inventory of all cross-study formal data under data/render/cc_cross_*; independent validator replays every measured conversion link from compact cells and fails closed on tampering, missing files or non-finite values",
+  "manifest_excludes_itself": "cc_cross_manifest.json",
+  "files": [
+    {
+      "path": "data/render/cc_cross_cases_arnold.json",
+      "bytes": 10325,
+      "sha256": "6fad28ebdeb2b04c02a740bc490812033e8442e50d722416933832d6e7fc3193"
+    },
+    {
+      "path": "data/render/cc_cross_cases_redshift.json",
+      "bytes": 6182,
+      "sha256": "47670731324a238f3b4994a9d1c6b0cda762978c8969fd8e311ff3ef3ef3d4c3"
+    },
+    {
+      "path": "data/render/cc_cross_cases_renderman.json",
+      "bytes": 20956,
+      "sha256": "019fed1ad8629961baa1fd5cbadc364b7b90fa1785012019223e3d4027be614a"
+    },
+    {
+      "path": "data/render/cc_cross_cases_vray.json",
+      "bytes": 7376,
+      "sha256": "3081e7c0284424834bbc292796a8fbe355a948e4ec392a732a8138de284f1517"
+    },
+    {
+      "path": "data/render/cc_cross_frozen_plan.json",
+      "bytes": 403023,
+      "sha256": "b7ba8730354a367c2a7394da948b42eeae813d1dfa72cd72df6e1a5872ca4d72"
+    },
+    {
+      "path": "data/render/cc_cross_hdr_palette.json",
+      "bytes": 6657,
+      "sha256": "09f8a37d4d9082ee2df33130f978e08de5fd938780b3a7b643f51e02fe5a76fc"
+    },
+    {
+      "path": "data/render/cc_cross_holdout400_palette.json",
+      "bytes": 45973,
+      "sha256": "291945879aa0ea237f55ee5ecc2e34fa5d687e42ef2e6e7ae324aca2ee1998dc"
+    },
+    {
+      "path": "data/render/cc_cross_negative_palette.json",
+      "bytes": 6955,
+      "sha256": "fbde9537598b564cc7267b4c5672ad050881d34ff90d9229b1194b4fd95a21ed"
+    },
+    {
+      "path": "data/render/cc_cross_render_cells_arnold.json",
+      "bytes": 762770,
+      "sha256": "eb7adbc9bc97e3483880ba181d91424ea9c5ede38bda2244c12d8f6445c37128"
+    },
+    {
+      "path": "data/render/cc_cross_render_cells_redshift.json",
+      "bytes": 769980,
+      "sha256": "9a9330fc1120a7e1756831863306b254b0f8964d630bcac45c73b0006f84ec60"
+    },
+    {
+      "path": "data/render/cc_cross_render_cells_renderman.json",
+      "bytes": 742300,
+      "sha256": "72c97b4762bc052a3204d13a372c41ac9d03a4a1c8139c73888a677b30ed5b61"
+    },
+    {
+      "path": "data/render/cc_cross_render_cells_vray.json",
+      "bytes": 730756,
+      "sha256": "e988c6d12829ca13e40103bf8431e1caa2fef9718e35653349a7c78480341708"
+    },
+    {
+      "path": "data/render/cc_cross_render_conditions.json",
+      "bytes": 39179,
+      "sha256": "40eb17f35c491fa7f38afd54f895a541ef7a8e234e1c05683f2ed83cd401890e"
+    },
+    {
+      "path": "data/render/cc_cross_scoring.json",
+      "bytes": 809162,
+      "sha256": "1621bdf0ad88bb7f9fe278083b042ee039de081b27dd629b6a8eae41dc6be760"
+    },
+    {
+      "path": "data/render/cc_cross_training_palette.json",
+      "bytes": 11915,
+      "sha256": "9ff1b7b1074a0485ca8d638af14cd735c35bea904d1ba512ffb1f6fa99f52177"
+    }
+  ],
+  "counts": {
+    "directions": 12,
+    "scenarios_per_direction": 3,
+    "datasets": 3,
+    "renderers": 4,
+    "render_cases_per_atlas": 24,
+    "measured_links": 216,
+    "theory_training_links": 72
+  },
+  "historical_baselines_preserved": {
+    "historical_152_link_archive_replay": "unchanged/not modified",
+    "renderman_42_link_validation": "unchanged/not modified"
+  }
+}

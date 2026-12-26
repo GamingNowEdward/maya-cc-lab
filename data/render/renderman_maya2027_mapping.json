@@ -1,0 +1,2245 @@
+{
+  "schema": "maya_cc_renderman_mapping_v1",
+  "description": "Six-direction RenderMan<->Arnold/Redshift/V-Ray parameter conversion mapping and real Maya 2027 cross-render scores on the synthetic 24-patch ACEScg palette; 34 mapped links pass and 8 rejected links fail the inclusive MaxAE <= 0.05 rule.",
+  "score_basis": "real_maya2027_extracted_cells",
+  "threshold": 0.05,
+  "pass_rule": "per-patch per-channel absolute error on unrounded scene-linear ACEScg patch mean_rgb; MaxAE <= 0.05 inclusive; no evaluation-side clamping; no bypass subtraction",
+  "maya_version": "2027",
+  "conversion_rules": {
+    "contrast_renderman_vray": {
+      "renderman_power": "C=min(clamp(contrast,-1,1)*0.5+0.5,0.999); P=log(1-C)/F_LOGDOTFIVE",
+      "renderman_to_vray": "adv_contrast = 1/P; adv_base = contrastPivot",
+      "vray_to_renderman": "P = 1/adv_contrast; C = 1-exp(P*F_LOGDOTFIVE); contrast = 2*C-1; contrastPivot = adv_base",
+      "F_LOGDOTFIVE": -0.30102999566,
+      "scope": "positive inputs and positive pivot/base; negative-input signed-pivot difference is not mapped"
+    },
+    "hue": "RenderMan hsv[0] turns <-> Arnold hueShift turns <-> Redshift hue degrees <-> V-Ray hue_shift degrees (degrees = 360*turns)",
+    "gamma": "RenderMan gamma g <-> Arnold gamma g <-> Redshift updated gamma g <-> V-Ray adv_contrast=g, adv_base=1 (output x**(1/g))",
+    "saturation": "RenderMan hsv[1] multiplier s <-> Arnold saturation s <-> Redshift updated saturation s (rejected for V-Ray midpoint pivot)",
+    "offset": "RenderMan outputMin=[o]*3/outputMax=[1+o]*3 <-> Arnold add=[o]*3 <-> V-Ray adv_offset=o (unrepresentable in Redshift updated)",
+    "gain": "RenderMan rgbGain=[g]*3 <-> Arnold multiply=[g]*3 <-> Redshift updated level=g <-> V-Ray adv_brightness=g in gain mode",
+    "exposure": "RenderMan exposure stops e <-> Arnold exposure=e <-> V-Ray adv_exposure_mode=1 F-Stops adv_brightness=e (unrepresentable in Redshift updated)"
+  },
+  "source_cells": {
+    "renderman": {
+      "renderer": "renderman",
+      "renderer_version": "RenderMan 28.0 / RfM 28.0 @ 2437931",
+      "maya_version": "2027",
+      "cases_file": "data/render/cases_renderman_mapping.json",
+      "cases_sha256": "ed30e3ce501bb7dadc63c4ff83b3f8a5366eb9eb0c5de320711a11a578f45f2f",
+      "cells_file": "data/render/renderman_maya2027_mapping_cells.json",
+      "cells_sha256": "0d32edce2fcf5516f810e61abcfc81d564980bf37e5051fb896a1df6eb008c73",
+      "case_ids": [
+        "bypass",
+        "neutral",
+        "gain",
+        "offset",
+        "gamma",
+        "contrast_probe",
+        "contrast_v",
+        "pivot_v",
+        "contrast_from_vray",
+        "pivot_from_vray",
+        "saturation",
+        "hue",
+        "exposure"
+      ],
+      "resolution": [
+        256,
+        2080
+      ],
+      "max_std": 1.475191781549694e-07,
+      "all_finite": true,
+      "bypass_max_abs_error_vs_palette": 0.00011718728086529406,
+      "neutral_max_abs_error_vs_bypass": 4.470348358154297e-08,
+      "camera_calibration": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 4.0,
+          "filmFit_before": 0,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "verticalFilmAperture": 0.94488,
+          "filmFit_after": 1,
+          "orthographicWidth_applied": 2.8346400000000003,
+          "render_man_screenwindow_width": 4.0
+        },
+        {
+          "camera": "frontShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "verticalFilmAperture": 0.94488
+        },
+        {
+          "camera": "sideShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "verticalFilmAperture": 0.94488
+        },
+        {
+          "camera": "topShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "verticalFilmAperture": 0.94488
+        }
+      ],
+      "render_log_markers": {
+        "watermark": false,
+        "failed_authorization": false,
+        "license_checkout_failure": false,
+        "aborting_render": false
+      },
+      "license_scope": "non-commercial (NCR) local synthetic research render"
+    },
+    "arnold": {
+      "renderer": "arnold",
+      "renderer_version": "Arnold 7.5.4.0 / MtoA 5.6.4",
+      "maya_version": "2027",
+      "cases_file": "data/render/cases_arnold_mapping.json",
+      "cases_sha256": "6ae91c7bdfb42fb05befce87cf6b48651bbbb865666ffd32cdd81518bdbfa487",
+      "cells_file": "data/render/arnold_maya2027_mapping_cells.json",
+      "cells_sha256": "ca068c6a87802f8ba6dfd9f9c592504b6a52f84325edb3fe8517edc6bac4cfc5",
+      "case_ids": [
+        "bypass",
+        "neutral",
+        "gain",
+        "offset",
+        "gamma",
+        "contrast_probe",
+        "saturation",
+        "hue",
+        "exposure"
+      ],
+      "resolution": [
+        768,
+        480
+      ],
+      "max_std": 6.246070024376484e-08,
+      "all_finite": true,
+      "bypass_max_abs_error_vs_palette": 4.189855912217766e-08,
+      "neutral_max_abs_error_vs_bypass": 9.970629877287251e-09,
+      "camera_calibration": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 12.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "orthographicWidth_after": 12.0,
+          "calibration": "horizontal_film_fit"
+        },
+        {
+          "camera": "frontShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1
+        },
+        {
+          "camera": "sideShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1
+        },
+        {
+          "camera": "topShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1
+        }
+      ],
+      "render_log_markers": {
+        "watermark": false,
+        "failed_authorization": false,
+        "license_checkout_failure": false,
+        "aborting_render": false
+      },
+      "license_scope": "local Arnold render, abortOnLicenseFail=true verified in build report"
+    },
+    "redshift": {
+      "renderer": "redshift",
+      "renderer_version": "Redshift 2027.1.0",
+      "maya_version": "2027",
+      "cases_file": "data/render/cases_redshift_mapping.json",
+      "cases_sha256": "037d9c4cc0052fc4616077943675fa516ac5adb80cdfab0651d94d478a077b4d",
+      "cells_file": "data/render/redshift_maya2027_mapping_cells.json",
+      "cells_sha256": "24d1c8cf8011d574dddd663539365f04eeca274a6ca947859c7befe928c00908",
+      "case_ids": [
+        "bypass",
+        "neutral",
+        "gain",
+        "gamma",
+        "contrast_probe",
+        "saturation",
+        "hue"
+      ],
+      "resolution": [
+        256,
+        1120
+      ],
+      "max_std": 1.7219862567043603e-08,
+      "all_finite": true,
+      "bypass_max_abs_error_vs_palette": 0.0001304292678833141,
+      "neutral_max_abs_error_vs_bypass": 3.2870206556623316e-10,
+      "camera_calibration": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 4.0,
+          "filmFit_before": 0,
+          "resolution": [
+            256.0,
+            1120.0
+          ],
+          "orthographicWidth_applied": 17.5,
+          "orthographicHeight_for_redshift": 17.5,
+          "expected_screen_width": 4.0,
+          "calibration": "width_as_height"
+        },
+        {
+          "camera": "frontShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1
+        },
+        {
+          "camera": "sideShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1
+        },
+        {
+          "camera": "topShape",
+          "renderable": false,
+          "orthographicWidth_logical": 30.0,
+          "filmFit_before": 1
+        }
+      ],
+      "render_log_markers": {
+        "watermark": false,
+        "failed_authorization": false,
+        "license_checkout_failure": false,
+        "aborting_render": false
+      },
+      "license_scope": "local Redshift render (build report abortOnLicenseFail=true)"
+    },
+    "vray": {
+      "renderer": "vray",
+      "renderer_version": "V-Ray 7 (vrayformaya)",
+      "maya_version": "2027",
+      "cases_file": "data/render/cases_vray_mapping.json",
+      "cases_sha256": "5bda8d8771f477005a501b89eb88a280749e27cf9e06ca87bdca68e83d06152a",
+      "cells_file": "data/render/vray_maya2027_mapping_cells.json",
+      "cells_sha256": "a278a2ea158e9685962ba4a3e466e604b41525ba57ed4f726243ee42885759fa",
+      "case_ids": [
+        "bypass",
+        "neutral",
+        "gain",
+        "offset",
+        "gamma",
+        "contrast_renderman",
+        "pivot_renderman",
+        "contrast_source",
+        "pivot_source",
+        "saturation",
+        "hue",
+        "exposure"
+      ],
+      "resolution": [
+        768,
+        640
+      ],
+      "max_std": 6.419114018496227e-08,
+      "all_finite": true,
+      "bypass_max_abs_error_vs_palette": 1.605819255345864e-08,
+      "neutral_max_abs_error_vs_bypass": 1.2096236734482346e-07,
+      "camera_calibration": null,
+      "render_log_markers": {
+        "watermark": false,
+        "failed_authorization": false,
+        "license_checkout_failure": false,
+        "aborting_render": false
+      },
+      "license_scope": "local V-Ray render"
+    }
+  },
+  "directions": {
+    "renderman->arnold": {
+      "links": [
+        "renderman_to_arnold_gain",
+        "renderman_to_arnold_offset",
+        "renderman_to_arnold_gamma",
+        "renderman_to_arnold_contrast",
+        "renderman_to_arnold_contrast_pivot",
+        "renderman_to_arnold_saturation",
+        "renderman_to_arnold_hue",
+        "renderman_to_arnold_exposure"
+      ],
+      "mapped": 6,
+      "rejected": 2,
+      "measured_pass": 6,
+      "measured_fail": 2
+    },
+    "arnold->renderman": {
+      "links": [
+        "arnold_to_renderman_gain",
+        "arnold_to_renderman_offset",
+        "arnold_to_renderman_gamma",
+        "arnold_to_renderman_contrast",
+        "arnold_to_renderman_contrast_pivot",
+        "arnold_to_renderman_saturation",
+        "arnold_to_renderman_hue",
+        "arnold_to_renderman_exposure"
+      ],
+      "mapped": 6,
+      "rejected": 2,
+      "measured_pass": 6,
+      "measured_fail": 2
+    },
+    "renderman->redshift": {
+      "links": [
+        "renderman_to_redshift_gain",
+        "renderman_to_redshift_gamma",
+        "renderman_to_redshift_contrast",
+        "renderman_to_redshift_saturation",
+        "renderman_to_redshift_hue"
+      ],
+      "mapped": 4,
+      "rejected": 1,
+      "measured_pass": 4,
+      "measured_fail": 1
+    },
+    "redshift->renderman": {
+      "links": [
+        "redshift_to_renderman_gain",
+        "redshift_to_renderman_gamma",
+        "redshift_to_renderman_contrast",
+        "redshift_to_renderman_saturation",
+        "redshift_to_renderman_hue"
+      ],
+      "mapped": 4,
+      "rejected": 1,
+      "measured_pass": 4,
+      "measured_fail": 1
+    },
+    "renderman->vray": {
+      "links": [
+        "renderman_to_vray_gain",
+        "renderman_to_vray_offset",
+        "renderman_to_vray_gamma",
+        "renderman_to_vray_contrast",
+        "renderman_to_vray_contrast_pivot",
+        "renderman_to_vray_saturation",
+        "renderman_to_vray_hue",
+        "renderman_to_vray_exposure"
+      ],
+      "mapped": 7,
+      "rejected": 1,
+      "measured_pass": 7,
+      "measured_fail": 1
+    },
+    "vray->renderman": {
+      "links": [
+        "vray_to_renderman_gain",
+        "vray_to_renderman_offset",
+        "vray_to_renderman_gamma",
+        "vray_to_renderman_contrast",
+        "vray_to_renderman_contrast_pivot",
+        "vray_to_renderman_saturation",
+        "vray_to_renderman_hue",
+        "vray_to_renderman_exposure"
+      ],
+      "mapped": 7,
+      "rejected": 1,
+      "measured_pass": 7,
+      "measured_fail": 1
+    }
+  },
+  "links": [
+    {
+      "id": "renderman_to_arnold_gain",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "gain",
+      "target_renderer": "arnold",
+      "target_case": "gain",
+      "parameter": "gain",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.000175775850520421,
+        "mae": 5.5151593413362287e-05,
+        "rmse": 7.705582247654026e-05,
+        "p95_abs_channel_error": 0.00016110949218272052,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.000175775850520421,
+        "worst_reference_rgb": [
+          0.5698242169969222,
+          0.2250366096439607,
+          0.2250366096439607
+        ],
+        "worst_candidate_rgb": [
+          0.5699999928474426,
+          0.22500000894069672,
+          0.22500000894069672
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_arnold_offset",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "offset",
+      "target_renderer": "arnold",
+      "target_case": "offset",
+      "parameter": "offset",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00011718415600414644,
+        "mae": 3.677552483756932e-05,
+        "rmse": 5.138424321709415e-05,
+        "p95_abs_channel_error": 0.00010746745940517776,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 0.00011718415600414644,
+        "worst_reference_rgb": [
+          0.12499389082522076,
+          0.4400878807201105,
+          0.4798828051151598
+        ],
+        "worst_candidate_rgb": [
+          0.125,
+          0.4400000074768768,
+          0.47999998927116394
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_arnold_gamma",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "gamma",
+      "target_renderer": "arnold",
+      "target_case": "gamma",
+      "parameter": "gamma",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 9.507181889867322e-05,
+        "mae": 3.9444308046230475e-05,
+        "rmse": 4.7000359424182505e-05,
+        "p95_abs_channel_error": 8.952910190113128e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 9.507181889867322e-05,
+        "worst_reference_rgb": [
+          0.15809457190334797,
+          0.5831704247085487,
+          0.6163463568424478
+        ],
+        "worst_candidate_rgb": [
+          0.158113885561333,
+          0.5830951929092407,
+          0.6164414286613464
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_arnold_contrast",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "contrast_probe",
+      "target_renderer": "arnold",
+      "target_case": "contrast_probe",
+      "parameter": "contrast",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.5000000032870209,
+        "mae": 0.18588739816730757,
+        "rmse": 0.23902806497344553,
+        "p95_abs_channel_error": 0.4999999918701018,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 22,
+        "over_threshold_ratio": 0.9166666666666666,
+        "channel_over_threshold_count": 51,
+        "channel_fraction_gt_threshold": 0.7083333333333334,
+        "pass": false,
+        "worst_sample_id": "patch_r3_c5",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.5000000032870209,
+        "worst_reference_rgb": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "worst_candidate_rgb": [
+          0.4999999967129791,
+          0.4999999967129791,
+          0.4999999967129791
+        ]
+      },
+      "reason": "algorithm_mismatch: PxrColorCorrect is a per-channel power curve around contrastPivot; aiColorCorrect uses a linear contrast around contrastPivot"
+    },
+    {
+      "id": "renderman_to_arnold_contrast_pivot",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "contrast_probe",
+      "target_renderer": "arnold",
+      "target_case": "contrast_probe",
+      "parameter": "contrast_pivot",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.5000000032870209,
+        "mae": 0.18588739816730757,
+        "rmse": 0.23902806497344553,
+        "p95_abs_channel_error": 0.4999999918701018,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 22,
+        "over_threshold_ratio": 0.9166666666666666,
+        "channel_over_threshold_count": 51,
+        "channel_fraction_gt_threshold": 0.7083333333333334,
+        "pass": false,
+        "worst_sample_id": "patch_r3_c5",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.5000000032870209,
+        "worst_reference_rgb": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "worst_candidate_rgb": [
+          0.4999999967129791,
+          0.4999999967129791,
+          0.4999999967129791
+        ]
+      },
+      "reason": "algorithm_mismatch: contrast algorithms differ between PxrColorCorrect and aiColorCorrect"
+    },
+    {
+      "id": "renderman_to_arnold_saturation",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "saturation",
+      "target_renderer": "arnold",
+      "target_case": "saturation",
+      "parameter": "saturation",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00011718316989789423,
+        "mae": 4.4204739798954436e-05,
+        "rmse": 5.393660092197775e-05,
+        "p95_abs_channel_error": 0.00010206102777053363,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00011718316989789423,
+        "worst_reference_rgb": [
+          0.3798828107469222,
+          0.26495361448649096,
+          0.26495361448649096
+        ],
+        "worst_candidate_rgb": [
+          0.3799999939168201,
+          0.2650000141823993,
+          0.2650000141823993
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_arnold_hue",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "hue",
+      "target_renderer": "arnold",
+      "target_case": "hue",
+      "parameter": "hue",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00023903511464595795,
+        "mae": 4.430327585782686e-05,
+        "rmse": 6.257820663328386e-05,
+        "p95_abs_channel_error": 0.00011180625571046435,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c2",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00023903511464595795,
+        "worst_reference_rgb": [
+          0.2237609650063164,
+          0.3999023430925958,
+          0.040008548838908184
+        ],
+        "worst_candidate_rgb": [
+          0.22400000012096236,
+          0.400000028531341,
+          0.039999988053322715
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_arnold_exposure",
+      "direction": "renderman->arnold",
+      "source_renderer": "renderman",
+      "source_case": "exposure",
+      "target_renderer": "arnold",
+      "target_case": "exposure",
+      "parameter": "exposure",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00023436765460405073,
+        "mae": 7.355480064528182e-05,
+        "rmse": 0.00010276672473400134,
+        "p95_abs_channel_error": 0.00021481563282365612,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 0.00023436765460405073,
+        "worst_reference_rgb": [
+          0.0499877853812102,
+          0.6801757751142278,
+          0.7597656228086528
+        ],
+        "worst_candidate_rgb": [
+          0.050000002909013457,
+          0.6799999988254379,
+          0.7599999904632568
+        ]
+      }
+    },
+    {
+      "id": "arnold_to_renderman_gain",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "gain",
+      "target_renderer": "renderman",
+      "target_case": "gain",
+      "parameter": "gain",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.000175775850520421,
+        "mae": 5.5151593413362287e-05,
+        "rmse": 7.705582247654026e-05,
+        "p95_abs_channel_error": 0.00016110949218272052,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.000175775850520421,
+        "worst_reference_rgb": [
+          0.5699999928474426,
+          0.22500000894069672,
+          0.22500000894069672
+        ],
+        "worst_candidate_rgb": [
+          0.5698242169969222,
+          0.2250366096439607,
+          0.2250366096439607
+        ]
+      }
+    },
+    {
+      "id": "arnold_to_renderman_offset",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "offset",
+      "target_renderer": "renderman",
+      "target_case": "offset",
+      "parameter": "offset",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00011718415600414644,
+        "mae": 3.677552483756932e-05,
+        "rmse": 5.138424321709415e-05,
+        "p95_abs_channel_error": 0.00010746745940517776,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 0.00011718415600414644,
+        "worst_reference_rgb": [
+          0.125,
+          0.4400000074768768,
+          0.47999998927116394
+        ],
+        "worst_candidate_rgb": [
+          0.12499389082522076,
+          0.4400878807201105,
+          0.4798828051151598
+        ]
+      }
+    },
+    {
+      "id": "arnold_to_renderman_gamma",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "gamma",
+      "target_renderer": "renderman",
+      "target_case": "gamma",
+      "parameter": "gamma",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 9.507181889867322e-05,
+        "mae": 3.9444308046230475e-05,
+        "rmse": 4.7000359424182505e-05,
+        "p95_abs_channel_error": 8.952910190113128e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 9.507181889867322e-05,
+        "worst_reference_rgb": [
+          0.158113885561333,
+          0.5830951929092407,
+          0.6164414286613464
+        ],
+        "worst_candidate_rgb": [
+          0.15809457190334797,
+          0.5831704247085487,
+          0.6163463568424478
+        ]
+      }
+    },
+    {
+      "id": "arnold_to_renderman_contrast",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "contrast_probe",
+      "target_renderer": "renderman",
+      "target_case": "contrast_probe",
+      "parameter": "contrast",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.5000000032870209,
+        "mae": 0.18588739816730757,
+        "rmse": 0.23902806497344553,
+        "p95_abs_channel_error": 0.4999999918701018,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 22,
+        "over_threshold_ratio": 0.9166666666666666,
+        "channel_over_threshold_count": 51,
+        "channel_fraction_gt_threshold": 0.7083333333333334,
+        "pass": false,
+        "worst_sample_id": "patch_r3_c5",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.5000000032870209,
+        "worst_reference_rgb": [
+          0.4999999967129791,
+          0.4999999967129791,
+          0.4999999967129791
+        ],
+        "worst_candidate_rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "reason": "algorithm_mismatch: linear vs power contrast curve"
+    },
+    {
+      "id": "arnold_to_renderman_contrast_pivot",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "contrast_probe",
+      "target_renderer": "renderman",
+      "target_case": "contrast_probe",
+      "parameter": "contrast_pivot",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.5000000032870209,
+        "mae": 0.18588739816730757,
+        "rmse": 0.23902806497344553,
+        "p95_abs_channel_error": 0.4999999918701018,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 22,
+        "over_threshold_ratio": 0.9166666666666666,
+        "channel_over_threshold_count": 51,
+        "channel_fraction_gt_threshold": 0.7083333333333334,
+        "pass": false,
+        "worst_sample_id": "patch_r3_c5",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.5000000032870209,
+        "worst_reference_rgb": [
+          0.4999999967129791,
+          0.4999999967129791,
+          0.4999999967129791
+        ],
+        "worst_candidate_rgb": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "reason": "algorithm_mismatch: linear vs power contrast curve"
+    },
+    {
+      "id": "arnold_to_renderman_saturation",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "saturation",
+      "target_renderer": "renderman",
+      "target_case": "saturation",
+      "parameter": "saturation",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00011718316989789423,
+        "mae": 4.4204739798954436e-05,
+        "rmse": 5.393660092197775e-05,
+        "p95_abs_channel_error": 0.00010206102777053363,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00011718316989789423,
+        "worst_reference_rgb": [
+          0.3799999939168201,
+          0.2650000141823993,
+          0.2650000141823993
+        ],
+        "worst_candidate_rgb": [
+          0.3798828107469222,
+          0.26495361448649096,
+          0.26495361448649096
+        ]
+      }
+    },
+    {
+      "id": "arnold_to_renderman_hue",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "hue",
+      "target_renderer": "renderman",
+      "target_case": "hue",
+      "parameter": "hue",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00023903511464595795,
+        "mae": 4.430327585782686e-05,
+        "rmse": 6.257820663328386e-05,
+        "p95_abs_channel_error": 0.00011180625571046435,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c2",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00023903511464595795,
+        "worst_reference_rgb": [
+          0.22400000012096236,
+          0.400000028531341,
+          0.039999988053322715
+        ],
+        "worst_candidate_rgb": [
+          0.2237609650063164,
+          0.3999023430925958,
+          0.040008548838908184
+        ]
+      }
+    },
+    {
+      "id": "arnold_to_renderman_exposure",
+      "direction": "arnold->renderman",
+      "source_renderer": "arnold",
+      "source_case": "exposure",
+      "target_renderer": "renderman",
+      "target_case": "exposure",
+      "parameter": "exposure",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00023436765460405073,
+        "mae": 7.355480064528182e-05,
+        "rmse": 0.00010276672473400134,
+        "p95_abs_channel_error": 0.00021481563282365612,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 0.00023436765460405073,
+        "worst_reference_rgb": [
+          0.050000002909013457,
+          0.6799999988254379,
+          0.7599999904632568
+        ],
+        "worst_candidate_rgb": [
+          0.0499877853812102,
+          0.6801757751142278,
+          0.7597656228086528
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_redshift_gain",
+      "direction": "renderman->redshift",
+      "source_renderer": "renderman",
+      "source_case": "gain",
+      "target_renderer": "redshift",
+      "target_case": "gain",
+      "parameter": "gain",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002765642369494392,
+        "mae": 6.773425330821621e-05,
+        "rmse": 9.873067002184554e-05,
+        "p95_abs_channel_error": 0.00024827528087530414,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r3_c5",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.0002765642369494392,
+        "worst_reference_rgb": [
+          0.5998535169398084,
+          0.5998535169398084,
+          0.5998535169398084
+        ],
+        "worst_candidate_rgb": [
+          0.6001067163751406,
+          0.6001300811767578,
+          0.6001071333885193
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_redshift_gamma",
+      "direction": "renderman->redshift",
+      "source_renderer": "renderman",
+      "source_case": "gamma",
+      "target_renderer": "redshift",
+      "target_case": "gamma",
+      "parameter": "gamma",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002096915508017494,
+        "mae": 5.720956540161307e-05,
+        "rmse": 7.595151056620062e-05,
+        "p95_abs_channel_error": 0.00014598277013967988,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c3",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.0002096915508017494,
+        "worst_reference_rgb": [
+          0.23450513151200378,
+          0.5745242809986367,
+          0.21216367234421127
+        ],
+        "worst_candidate_rgb": [
+          0.23450020371991045,
+          0.5747339725494385,
+          0.21216601133346558
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_redshift_contrast",
+      "direction": "renderman->redshift",
+      "source_renderer": "renderman",
+      "source_case": "contrast_probe",
+      "target_renderer": "redshift",
+      "target_case": "contrast_probe",
+      "parameter": "contrast",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.6843284964561462,
+        "mae": 0.1498777872292142,
+        "rmse": 0.26976867741850946,
+        "p95_abs_channel_error": 0.684322926402092,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 20,
+        "over_threshold_ratio": 0.8333333333333334,
+        "channel_over_threshold_count": 35,
+        "channel_fraction_gt_threshold": 0.4861111111111111,
+        "pass": false,
+        "worst_sample_id": "patch_r0_c0",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.6843284964561462,
+        "worst_reference_rgb": [
+          1.0,
+          2.9206255476310616e-06,
+          1.0728836059570312e-06
+        ],
+        "worst_candidate_rgb": [
+          0.31567150354385376,
+          0.01103166864349452,
+          0.008774069137871265
+        ]
+      },
+      "reason": "algorithm_mismatch: PxrColorCorrect power contrast vs RedshiftColorCorrection updated contrast curve"
+    },
+    {
+      "id": "renderman_to_redshift_saturation",
+      "direction": "renderman->redshift",
+      "source_renderer": "renderman",
+      "source_case": "saturation",
+      "target_renderer": "redshift",
+      "target_case": "saturation",
+      "parameter": "saturation",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00014448505552377977,
+        "mae": 2.0582666407566947e-05,
+        "rmse": 3.6111787103266564e-05,
+        "p95_abs_channel_error": 7.752532358554222e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c2",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.00014448505552377977,
+        "worst_reference_rgb": [
+          0.3999023450648083,
+          0.38000490921823415,
+          0.21995544499334166
+        ],
+        "worst_candidate_rgb": [
+          0.39990437030792236,
+          0.38014939427375793,
+          0.21997621655464172
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_redshift_hue",
+      "direction": "renderman->redshift",
+      "source_renderer": "renderman",
+      "source_case": "hue",
+      "target_renderer": "redshift",
+      "target_case": "hue",
+      "parameter": "hue",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 7.90354302701024e-05,
+        "mae": 9.476595628230491e-06,
+        "rmse": 1.6662728704578874e-05,
+        "p95_abs_channel_error": 4.1049751727026424e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 7.90354302701024e-05,
+        "worst_reference_rgb": [
+          0.3798828122808653,
+          0.2879394587567624,
+          0.150024402557927
+        ],
+        "worst_candidate_rgb": [
+          0.37988346815109253,
+          0.2878604233264923,
+          0.15002854316331007
+        ]
+      }
+    },
+    {
+      "id": "redshift_to_renderman_gain",
+      "direction": "redshift->renderman",
+      "source_renderer": "redshift",
+      "source_case": "gain",
+      "target_renderer": "renderman",
+      "target_case": "gain",
+      "parameter": "gain",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002765642369494392,
+        "mae": 6.773425330821621e-05,
+        "rmse": 9.873067002184554e-05,
+        "p95_abs_channel_error": 0.00024827528087530414,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r3_c5",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.0002765642369494392,
+        "worst_reference_rgb": [
+          0.6001067163751406,
+          0.6001300811767578,
+          0.6001071333885193
+        ],
+        "worst_candidate_rgb": [
+          0.5998535169398084,
+          0.5998535169398084,
+          0.5998535169398084
+        ]
+      }
+    },
+    {
+      "id": "redshift_to_renderman_gamma",
+      "direction": "redshift->renderman",
+      "source_renderer": "redshift",
+      "source_case": "gamma",
+      "target_renderer": "renderman",
+      "target_case": "gamma",
+      "parameter": "gamma",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002096915508017494,
+        "mae": 5.720956540161307e-05,
+        "rmse": 7.595151056620062e-05,
+        "p95_abs_channel_error": 0.00014598277013967988,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c3",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.0002096915508017494,
+        "worst_reference_rgb": [
+          0.23450020371991045,
+          0.5747339725494385,
+          0.21216601133346558
+        ],
+        "worst_candidate_rgb": [
+          0.23450513151200378,
+          0.5745242809986367,
+          0.21216367234421127
+        ]
+      }
+    },
+    {
+      "id": "redshift_to_renderman_contrast",
+      "direction": "redshift->renderman",
+      "source_renderer": "redshift",
+      "source_case": "contrast_probe",
+      "target_renderer": "renderman",
+      "target_case": "contrast_probe",
+      "parameter": "contrast",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.6843284964561462,
+        "mae": 0.1498777872292142,
+        "rmse": 0.26976867741850946,
+        "p95_abs_channel_error": 0.684322926402092,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 20,
+        "over_threshold_ratio": 0.8333333333333334,
+        "channel_over_threshold_count": 35,
+        "channel_fraction_gt_threshold": 0.4861111111111111,
+        "pass": false,
+        "worst_sample_id": "patch_r0_c0",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.6843284964561462,
+        "worst_reference_rgb": [
+          0.31567150354385376,
+          0.01103166864349452,
+          0.008774069137871265
+        ],
+        "worst_candidate_rgb": [
+          1.0,
+          2.9206255476310616e-06,
+          1.0728836059570312e-06
+        ]
+      },
+      "reason": "algorithm_mismatch: Redshift contrast vs PxrColorCorrect power contrast"
+    },
+    {
+      "id": "redshift_to_renderman_saturation",
+      "direction": "redshift->renderman",
+      "source_renderer": "redshift",
+      "source_case": "saturation",
+      "target_renderer": "renderman",
+      "target_case": "saturation",
+      "parameter": "saturation",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00014448505552377977,
+        "mae": 2.0582666407566947e-05,
+        "rmse": 3.6111787103266564e-05,
+        "p95_abs_channel_error": 7.752532358554222e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c2",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.00014448505552377977,
+        "worst_reference_rgb": [
+          0.39990437030792236,
+          0.38014939427375793,
+          0.21997621655464172
+        ],
+        "worst_candidate_rgb": [
+          0.3999023450648083,
+          0.38000490921823415,
+          0.21995544499334166
+        ]
+      }
+    },
+    {
+      "id": "redshift_to_renderman_hue",
+      "direction": "redshift->renderman",
+      "source_renderer": "redshift",
+      "source_case": "hue",
+      "target_renderer": "renderman",
+      "target_case": "hue",
+      "parameter": "hue",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 7.90354302701024e-05,
+        "mae": 9.476595628230491e-06,
+        "rmse": 1.6662728704578874e-05,
+        "p95_abs_channel_error": 4.1049751727026424e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 7.90354302701024e-05,
+        "worst_reference_rgb": [
+          0.37988346815109253,
+          0.2878604233264923,
+          0.15002854316331007
+        ],
+        "worst_candidate_rgb": [
+          0.3798828122808653,
+          0.2879394587567624,
+          0.150024402557927
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_gain",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "gain",
+      "target_renderer": "vray",
+      "target_case": "gain",
+      "parameter": "gain",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00017583238727902906,
+        "mae": 5.5157038397646154e-05,
+        "rmse": 7.707130469890738e-05,
+        "p95_abs_channel_error": 0.0001610753181226443,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00017583238727902906,
+        "worst_reference_rgb": [
+          0.5698242169969222,
+          0.2250366096439607,
+          0.2250366096439607
+        ],
+        "worst_candidate_rgb": [
+          0.5700000493842012,
+          0.22499999206732302,
+          0.22500008306301691
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_offset",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "offset",
+      "target_renderer": "vray",
+      "target_case": "offset",
+      "parameter": "offset",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00011721089044036681,
+        "mae": 3.676906340676745e-05,
+        "rmse": 5.1377233898549115e-05,
+        "p95_abs_channel_error": 0.00010739147443981911,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00011721089044036681,
+        "worst_reference_rgb": [
+          0.47988280642996817,
+          0.2500244090881418,
+          0.2500244090881418
+        ],
+        "worst_candidate_rgb": [
+          0.48000001732040853,
+          0.24999999808257117,
+          0.2500000601524816
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_gamma",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "gamma",
+      "target_renderer": "vray",
+      "target_case": "gamma",
+      "parameter": "gamma",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 9.507291457233613e-05,
+        "mae": 3.943207454593398e-05,
+        "rmse": 4.6987606719570874e-05,
+        "p95_abs_channel_error": 8.946740451981072e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 9.507291457233613e-05,
+        "worst_reference_rgb": [
+          0.6163463570615825,
+          0.38732984760666594,
+          0.38732984760666594
+        ],
+        "worst_candidate_rgb": [
+          0.6164414299761548,
+          0.38729831674957976,
+          0.3872984045130365
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_contrast",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "contrast_v",
+      "target_renderer": "vray",
+      "target_case": "contrast_renderman",
+      "parameter": "contrast",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00020182094372370174,
+        "mae": 4.064295241111337e-05,
+        "rmse": 8.297455868776327e-05,
+        "p95_abs_channel_error": 0.00020181694451498755,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c5",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 0.00020182094372370174,
+        "worst_reference_rgb": [
+          4.442310891844874e-06,
+          8.037517516319949e-05,
+          0.17872807361623821
+        ],
+        "worst_candidate_rgb": [
+          4.441329122407885e-06,
+          8.030308553690488e-05,
+          0.17892989455996192
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_contrast_pivot",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "pivot_v",
+      "target_renderer": "vray",
+      "target_case": "pivot_renderman",
+      "parameter": "contrast_pivot",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0007366524899706794,
+        "mae": 0.00015442841637332912,
+        "rmse": 0.0002990667633511035,
+        "p95_abs_channel_error": 0.0006979265633751952,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.0007366524899706794,
+        "worst_reference_rgb": [
+          0.6834102270796019,
+          0.026763572946519536,
+          0.026763572946519536
+        ],
+        "worst_candidate_rgb": [
+          0.6841468795695725,
+          0.026748472852084565,
+          0.026748506427632972
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_saturation",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "saturation",
+      "target_renderer": "vray",
+      "target_case": "saturation",
+      "parameter": "saturation",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0987378070678781,
+        "mae": 0.047353814736090814,
+        "rmse": 0.05855412951665805,
+        "p95_abs_channel_error": 0.09495045486289788,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 11,
+        "over_threshold_ratio": 0.4583333333333333,
+        "channel_over_threshold_count": 33,
+        "channel_fraction_gt_threshold": 0.4583333333333333,
+        "pass": false,
+        "worst_sample_id": "patch_r0_c1",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.0987378070678781,
+        "worst_reference_rgb": [
+          0.41992187445216317,
+          0.2999877947218278,
+          0.22245788546826908
+        ],
+        "worst_candidate_rgb": [
+          0.32124999253188863,
+          0.2012499876539497,
+          0.12374998705790323
+        ]
+      },
+      "reason": "algorithm_mismatch: PxrColorCorrect HSV saturation uses V=max pivot; V-Ray saturation uses midpoint pivot"
+    },
+    {
+      "id": "renderman_to_vray_hue",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "hue",
+      "target_renderer": "vray",
+      "target_case": "hue",
+      "parameter": "hue",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002389534321778075,
+        "mae": 4.4293856583808784e-05,
+        "rmse": 6.256467151088862e-05,
+        "p95_abs_channel_error": 0.00011180851279812556,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c2",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.0002389534321778075,
+        "worst_reference_rgb": [
+          0.2237609650063164,
+          0.3999023430925958,
+          0.040008548838908184
+        ],
+        "worst_candidate_rgb": [
+          0.2239999184384942,
+          0.40000000552219506,
+          0.04000000662499053
+        ]
+      }
+    },
+    {
+      "id": "renderman_to_vray_exposure",
+      "direction": "renderman->vray",
+      "source_renderer": "renderman",
+      "source_case": "exposure",
+      "target_renderer": "vray",
+      "target_case": "exposure",
+      "parameter": "exposure",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002344287931919098,
+        "mae": 7.354135981158694e-05,
+        "rmse": 0.00010275749147953917,
+        "p95_abs_channel_error": 0.00021478343097603437,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.0002344287931919098,
+        "worst_reference_rgb": [
+          0.7597656265339431,
+          0.300048803581911,
+          0.300048803581911
+        ],
+        "worst_candidate_rgb": [
+          0.760000055327135,
+          0.299999983762117,
+          0.30000010297140656
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_gain",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "gain",
+      "target_renderer": "renderman",
+      "target_case": "gain",
+      "parameter": "gain",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00017583238727902906,
+        "mae": 5.5157038397646154e-05,
+        "rmse": 7.707130469890738e-05,
+        "p95_abs_channel_error": 0.0001610753181226443,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00017583238727902906,
+        "worst_reference_rgb": [
+          0.5700000493842012,
+          0.22499999206732302,
+          0.22500008306301691
+        ],
+        "worst_candidate_rgb": [
+          0.5698242169969222,
+          0.2250366096439607,
+          0.2250366096439607
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_offset",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "offset",
+      "target_renderer": "renderman",
+      "target_case": "offset",
+      "parameter": "offset",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.00011721089044036681,
+        "mae": 3.676906340676745e-05,
+        "rmse": 5.1377233898549115e-05,
+        "p95_abs_channel_error": 0.00010739147443981911,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.00011721089044036681,
+        "worst_reference_rgb": [
+          0.48000001732040853,
+          0.24999999808257117,
+          0.2500000601524816
+        ],
+        "worst_candidate_rgb": [
+          0.47988280642996817,
+          0.2500244090881418,
+          0.2500244090881418
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_gamma",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "gamma",
+      "target_renderer": "renderman",
+      "target_case": "gamma",
+      "parameter": "gamma",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 9.507291457233613e-05,
+        "mae": 3.943207454593398e-05,
+        "rmse": 4.6987606719570874e-05,
+        "p95_abs_channel_error": 8.946740451981072e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 9.507291457233613e-05,
+        "worst_reference_rgb": [
+          0.6164414299761548,
+          0.38729831674957976,
+          0.3872984045130365
+        ],
+        "worst_candidate_rgb": [
+          0.6163463570615825,
+          0.38732984760666594,
+          0.38732984760666594
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_contrast",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "contrast_source",
+      "target_renderer": "renderman",
+      "target_case": "contrast_from_vray",
+      "parameter": "contrast",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 6.77390352768481e-05,
+        "mae": 2.8265884383491906e-05,
+        "rmse": 3.363626666576753e-05,
+        "p95_abs_channel_error": 6.255261490451247e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c4",
+        "worst_channel": 2,
+        "worst_channel_name": "B",
+        "worst_abs_error": 6.77390352768481e-05,
+        "worst_reference_rgb": [
+          0.1118033825803329,
+          0.41231047942796173,
+          0.4358898994019803
+        ],
+        "worst_candidate_rgb": [
+          0.11178994233555653,
+          0.41236281636006694,
+          0.43582216036670346
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_contrast_pivot",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "pivot_source",
+      "target_renderer": "renderman",
+      "target_case": "pivot_from_vray",
+      "parameter": "contrast_pivot",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 6.89367161077481e-05,
+        "mae": 2.5114001937553495e-05,
+        "rmse": 3.1768712304183225e-05,
+        "p95_abs_channel_error": 6.243422189178283e-05,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 6.89367161077481e-05,
+        "worst_reference_rgb": [
+          0.33049819070626707,
+          0.17784465871313038,
+          0.1778447036357487
+        ],
+        "worst_candidate_rgb": [
+          0.3304292539901593,
+          0.17786334849455776,
+          0.17786334849455776
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_saturation",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "saturation",
+      "target_renderer": "renderman",
+      "target_case": "saturation",
+      "parameter": "saturation",
+      "status": "rejected",
+      "expected_pass": false,
+      "measured_pass": false,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0987378070678781,
+        "mae": 0.047353814736090814,
+        "rmse": 0.05855412951665805,
+        "p95_abs_channel_error": 0.09495045486289788,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 11,
+        "over_threshold_ratio": 0.4583333333333333,
+        "channel_over_threshold_count": 33,
+        "channel_fraction_gt_threshold": 0.4583333333333333,
+        "pass": false,
+        "worst_sample_id": "patch_r0_c1",
+        "worst_channel": 1,
+        "worst_channel_name": "G",
+        "worst_abs_error": 0.0987378070678781,
+        "worst_reference_rgb": [
+          0.32124999253188863,
+          0.2012499876539497,
+          0.12374998705790323
+        ],
+        "worst_candidate_rgb": [
+          0.41992187445216317,
+          0.2999877947218278,
+          0.22245788546826908
+        ]
+      },
+      "reason": "algorithm_mismatch: V-Ray midpoint saturation vs PxrColorCorrect HSV V=max saturation"
+    },
+    {
+      "id": "vray_to_renderman_hue",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "hue",
+      "target_renderer": "renderman",
+      "target_case": "hue",
+      "parameter": "hue",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002389534321778075,
+        "mae": 4.4293856583808784e-05,
+        "rmse": 6.256467151088862e-05,
+        "p95_abs_channel_error": 0.00011180851279812556,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r0_c2",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.0002389534321778075,
+        "worst_reference_rgb": [
+          0.2239999184384942,
+          0.40000000552219506,
+          0.04000000662499053
+        ],
+        "worst_candidate_rgb": [
+          0.2237609650063164,
+          0.3999023430925958,
+          0.040008548838908184
+        ]
+      }
+    },
+    {
+      "id": "vray_to_renderman_exposure",
+      "direction": "vray->renderman",
+      "source_renderer": "vray",
+      "source_case": "exposure",
+      "target_renderer": "renderman",
+      "target_case": "exposure",
+      "parameter": "exposure",
+      "status": "mapped",
+      "expected_pass": true,
+      "measured_pass": true,
+      "matches_expectation": true,
+      "measured": {
+        "threshold": 0.05,
+        "sample_count": 24,
+        "channel_count": 72,
+        "max_abs_error": 0.0002344287931919098,
+        "mae": 7.354135981158694e-05,
+        "rmse": 0.00010275749147953917,
+        "p95_abs_channel_error": 0.00021478343097603437,
+        "p95_method": "linear interpolation between closest ranks over flattened abs RGB channel errors",
+        "over_threshold_count": 0,
+        "over_threshold_ratio": 0.0,
+        "channel_over_threshold_count": 0,
+        "channel_fraction_gt_threshold": 0.0,
+        "pass": true,
+        "worst_sample_id": "patch_r1_c3",
+        "worst_channel": 0,
+        "worst_channel_name": "R",
+        "worst_abs_error": 0.0002344287931919098,
+        "worst_reference_rgb": [
+          0.760000055327135,
+          0.299999983762117,
+          0.30000010297140656
+        ],
+        "worst_candidate_rgb": [
+          0.7597656265339431,
+          0.300048803581911,
+          0.300048803581911
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "links": 42,
+    "mapped_links": 34,
+    "rejected_links": 8,
+    "mapped_pass": 34,
+    "rejected_fail": 8,
+    "unexpected_results": 0
+  },
+  "unsupported": [
+    {
+      "source": "redshift",
+      "target": "renderman",
+      "parameter": "exposure",
+      "status": "unrepresentable",
+      "reason": "RedshiftColorCorrection updated mode has no exposure-stop parameter (use gain/level for 2x stops)"
+    },
+    {
+      "source": "redshift",
+      "target": "renderman",
+      "parameter": "offset",
+      "status": "unrepresentable",
+      "reason": "RedshiftColorCorrection updated mode has no additive offset parameter"
+    },
+    {
+      "source": "renderman",
+      "target": "redshift",
+      "parameter": "exposure",
+      "status": "unrepresentable",
+      "reason": "RedshiftColorCorrection updated mode has no exposure-stop parameter (use gain/level for 2x stops)"
+    },
+    {
+      "source": "renderman",
+      "target": "redshift",
+      "parameter": "offset",
+      "status": "unrepresentable",
+      "reason": "RedshiftColorCorrection updated mode has no additive offset parameter"
+    },
+    {
+      "source": "*",
+      "target": "*",
+      "parameter": "legacy_redshift_modes",
+      "status": "out_of_scope",
+      "reason": "only Redshift updatedMode=true/xsiMode=false is mapped; legacy/default/XSI modes are out of scope"
+    },
+    {
+      "source": "*",
+      "target": "*",
+      "parameter": "vray_other_modes",
+      "status": "out_of_scope",
+      "reason": "only V-Ray lightness_mode=1 advanced gain/F-Stop modes are mapped"
+    },
+    {
+      "source": "renderman",
+      "target": "*",
+      "parameter": "per_channel_gain",
+      "status": "not_measured",
+      "reason": "cross renders use achromatic scalar gain only; per-channel vector gain was validated on RenderMan alone"
+    },
+    {
+      "source": "*",
+      "target": "*",
+      "parameter": "negative_hdr_extreme_inputs",
+      "status": "not_measured",
+      "reason": "cross-render mapping scores use the non-negative synthetic 24-patch palette only; negative/HDR/extreme inputs were validated for RenderMan alone"
+    },
+    {
+      "source": "*",
+      "target": "*",
+      "parameter": "multi_parameter_interactions",
+      "status": "not_measured",
+      "reason": "each cross case varies one parameter family; simultaneous multi-stage equivalence across renderers is not claimed"
+    },
+    {
+      "source": "*",
+      "target": "*",
+      "parameter": "alpha",
+      "status": "unsupported",
+      "reason": "RenderMan PxrColorCorrect has no alpha channel/port; alpha capability is false in registry/model and rejected by public predict"
+    }
+  ],
+  "blockers_and_failures": [
+    {
+      "id": "initial_cross_atlas_camera_misalignment",
+      "status": "failed_then_fixed",
+      "renderers": [
+        "arnold",
+        "redshift"
+      ],
+      "description": "Exploratory Arnold (512x640) and Redshift (256x1120) cross-atlas renders were spatially misaligned: Arnold projected logical orthographicWidth through film aperture (zoom/crop) and Redshift mapped orthographicWidth to orthographic height. Those extracted cells (bypass vs palette up to ~0.42/0.61, max_std up to ~0.34) were rejected and not used as measurements.",
+      "resolution": "Arnold adapter now sets horizontal film fit (filmFit=1) and records camera_adjustment; Redshift adapter scales orthographicWidth by pixel height/width so orthoHeight equals atlas world height and the screen width matches the layout; fresh builds/renders were used for all cells in this file (bypass vs palette <=4.2e-8 Arnold, <=1.31e-4 Redshift; neutral vs bypass <=1.0e-8/3.3e-10)."
+    },
+    {
+      "id": "alias_viewer_preview_not_evidence",
+      "status": "process_note",
+      "description": "All mapping scores are computed from real extracted 24-patch cells in the referenced *_mapping_cells.json files; model predictions were not substituted for measured cells."
+    }
+  ],
+  "render_log_markers": {
+    "watermark": false,
+    "failed_authorization": false,
+    "license_checkout_failure": false,
+    "aborting_render": false
+  },
+  "notes": [
+    "Scores recomputed with cc_lab.score.compute_metrics from unrounded real cell mean_rgb values.",
+    "RenderMan half-float texture conversion gives bypass vs palette residuals ~1.17e-4; cross-render mapped pass margins are all <=7.4e-4 MaxAE, far under 0.05.",
+    "Rejected links are real measured negative controls, not missing data."
+  ]
+}

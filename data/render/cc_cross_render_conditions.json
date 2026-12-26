@@ -1,0 +1,1104 @@
+{
+  "schema": "maya_cc_cross_render_conditions_v1",
+  "description": "Sanitized Maya 2027 render conditions, color-space checks, camera calibration, license guards, log markers and artifact hashes for the all-direction CC study; no local absolute paths or license file contents",
+  "environment": {
+    "target_maya_version": "2027",
+    "actual_maya_version": "2027",
+    "maya_version_verified": true,
+    "maya_api_version": 20270300,
+    "standalone_batch_build": true,
+    "renderer_batches_executed_with_isolated_profile": true,
+    "license_checks_not_bypassed": true
+  },
+  "color_management": {
+    "working_space_verified": "ACEScg",
+    "file_texture_color_space_verified": "ACEScg",
+    "ignore_color_space_file_rules": true,
+    "raw_linear_float_exr_output": true,
+    "display_transform_applied": false,
+    "oc_color_management_verified": true
+  },
+  "datasets": {
+    "holdout400": {
+      "palette_file": "data/render/cc_cross_holdout400_palette.json",
+      "palette_sha256": "291945879aa0ea237f55ee5ecc2e34fa5d687e42ef2e6e7ae324aca2ee1998dc",
+      "patch_count": 400,
+      "patch_grid": [
+        20,
+        20
+      ],
+      "tile_width": 400,
+      "tile_height": 400,
+      "expected_atlas_resolution": [
+        2400,
+        1600
+      ],
+      "tile_layout": "6x4 tiles; 24 cases",
+      "color_space": "ACEScg",
+      "linear_scene_referred": true
+    },
+    "negative": {
+      "palette_file": "data/render/cc_cross_negative_palette.json",
+      "palette_sha256": "fbde9537598b564cc7267b4c5672ad050881d34ff90d9229b1194b4fd95a21ed",
+      "patch_count": 64,
+      "patch_grid": [
+        8,
+        8
+      ],
+      "tile_width": 160,
+      "tile_height": 160,
+      "expected_atlas_resolution": [
+        960,
+        640
+      ],
+      "tile_layout": "6x4 tiles; 24 cases",
+      "color_space": "ACEScg",
+      "linear_scene_referred": true
+    },
+    "hdr": {
+      "palette_file": "data/render/cc_cross_hdr_palette.json",
+      "palette_sha256": "09f8a37d4d9082ee2df33130f978e08de5fd938780b3a7b643f51e02fe5a76fc",
+      "patch_count": 64,
+      "patch_grid": [
+        8,
+        8
+      ],
+      "tile_width": 160,
+      "tile_height": 160,
+      "expected_atlas_resolution": [
+        960,
+        640
+      ],
+      "tile_layout": "6x4 tiles; 24 cases",
+      "color_space": "ACEScg",
+      "linear_scene_referred": true
+    }
+  },
+  "renderers": {
+    "arnold": {
+      "plugin": {
+        "requested_name": "mtoa",
+        "version": "5.6.4",
+        "loaded": true,
+        "load_via": "name"
+      },
+      "runs": {
+        "holdout400": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            2400,
+            1600
+          ],
+          "expected_atlas_resolution": [
+            2400,
+            1600
+          ],
+          "raw_exr_sha256": "ee72ed918f7a3ed918b568bace3eb67e98ca01b4febde464646c0a66938d5c47",
+          "raw_exr_bytes": 5417863,
+          "render_log_sha256": "648de140d230dcbb5206adece388e0718b13d327bcf4f7318f34fcca52994df8",
+          "build_report_sha256": "3563ebd677381584533ecfa48600e41f8ab29d92a7046818b29b8ad7921b2f42",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "AASamples": 1,
+            "aiTranslator": "exr",
+            "halfPrecision": false,
+            "colorManagement": 0
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "filmFit_after": 1,
+              "orthographicWidth_after": 24.0,
+              "calibration": "horizontal_film_fit"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": true,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        },
+        "negative": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "423ba2904e741ec83828c55a1e4ad1496161617bd9a1b5e351f9dbf4279083e1",
+          "raw_exr_bytes": 763536,
+          "render_log_sha256": "1d6adea27694f9c36d4b989ed254ce0c48776f3b5a51aaf6aceff4abcb9608e4",
+          "build_report_sha256": "f6eb92e891efb985e14374f03dca04c7f36986ebc0ed3f25a9d89a52891b644a",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "AASamples": 1,
+            "aiTranslator": "exr",
+            "halfPrecision": false,
+            "colorManagement": 0
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "filmFit_after": 1,
+              "orthographicWidth_after": 24.0,
+              "calibration": "horizontal_film_fit"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": true,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        },
+        "hdr": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "093fb328b71820d5f18adcbe6c708b03383a869df96f686055744d95e5c8f53d",
+          "raw_exr_bytes": 829829,
+          "render_log_sha256": "62b306aaa20278808a3e889525c11fb600a443c60d5100e3a7e6b6fc60638603",
+          "build_report_sha256": "326dbb204696fcc1dd16330e981cd8d2b4d4d506a6837ad1b5758c7432fb615b",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "AASamples": 1,
+            "aiTranslator": "exr",
+            "halfPrecision": false,
+            "colorManagement": 0
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "filmFit_after": 1,
+              "orthographicWidth_after": 24.0,
+              "calibration": "horizontal_film_fit"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": true,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        }
+      },
+      "license": {
+        "native_guard_attribute": "abortOnLicenseFail",
+        "abortOnLicenseFail": true,
+        "license_checks_disabled": false,
+        "render_log_markers_clean": true,
+        "scope": "local batch render; abortOnLicenseFail read back true"
+      }
+    },
+    "redshift": {
+      "plugin": {
+        "requested_name": "redshift4maya",
+        "version": "2027.1.0",
+        "loaded": true,
+        "load_via": "name"
+      },
+      "runs": {
+        "holdout400": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            2400,
+            1600
+          ],
+          "expected_atlas_resolution": [
+            2400,
+            1600
+          ],
+          "raw_exr_sha256": "f6a61e49c49184548667c9380f09567f77abdf245d2240266f02560a5e1602e9",
+          "raw_exr_bytes": 20689493,
+          "render_log_sha256": "9ce4230d487895a8276b2b7b455061f0858d4a3a8533f1e75e15a79e4fe2a6bb",
+          "build_report_sha256": "21fff00c253bf72052b9057fa077f926cbe4c14e461e8abe15bc4c87a7351e84",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "imageFormat": 1,
+            "exrBits": 32,
+            "exrCompression": 4,
+            "autocrop": false,
+            "denoisingEnabled": false,
+            "applyColorManagementToHdrFiles": false
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "orthographicWidth_applied": 24.0,
+              "redshift_ortho_height_expected": 16.0,
+              "expected_screen_width": 24.0,
+              "calibration": "horizontal_width_landscape",
+              "resolution": [
+                2400.0,
+                1600.0
+              ]
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": true,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        },
+        "negative": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "897b1bec34c8f97e78de0e10296fcc21016232bf7fd544946740396b633e591b",
+          "raw_exr_bytes": 3389331,
+          "render_log_sha256": "c29affbe4616b919c81abf1826cb451b94cab0c563ed3f674b49f027b7121793",
+          "build_report_sha256": "768b2c92c9cee021126330a85cce7175b2c657630f4b635100a99c1ea201030d",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "imageFormat": 1,
+            "exrBits": 32,
+            "exrCompression": 4,
+            "autocrop": false,
+            "denoisingEnabled": false,
+            "applyColorManagementToHdrFiles": false
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "orthographicWidth_applied": 24.0,
+              "redshift_ortho_height_expected": 16.0,
+              "expected_screen_width": 24.0,
+              "calibration": "horizontal_width_landscape",
+              "resolution": [
+                960.0,
+                640.0
+              ]
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": true,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        },
+        "hdr": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "b980536a803d6026c580367c964e60a06b3ed88e8c84eecf4ec8c9f3309fd07b",
+          "raw_exr_bytes": 3361700,
+          "render_log_sha256": "f8bc23602871cda47ded4e72c334b07b8d48e91664653b89f8b18fd0fb183835",
+          "build_report_sha256": "e440207adde3960c1e0f502e8d6786ad30a659fbcad0f38dd70917ef7b1012fa",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "imageFormat": 1,
+            "exrBits": 32,
+            "exrCompression": 4,
+            "autocrop": false,
+            "denoisingEnabled": false,
+            "applyColorManagementToHdrFiles": false
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "orthographicWidth_applied": 24.0,
+              "redshift_ortho_height_expected": 16.0,
+              "expected_screen_width": 24.0,
+              "calibration": "horizontal_width_landscape",
+              "resolution": [
+                960.0,
+                640.0
+              ]
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": true,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        }
+      },
+      "license": {
+        "native_guard_attribute": "abortOnLicenseFail",
+        "abortOnLicenseFail": true,
+        "license_checks_disabled": false,
+        "render_log_markers_clean": true,
+        "scope": "local batch render; abortOnLicenseFail read back true"
+      }
+    },
+    "vray": {
+      "plugin": {
+        "requested_name": "vrayformaya",
+        "version": "7",
+        "loaded": true,
+        "load_via": "name"
+      },
+      "runs": {
+        "holdout400": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            2400,
+            1600
+          ],
+          "expected_atlas_resolution": [
+            2400,
+            1600
+          ],
+          "raw_exr_sha256": "cbf35aabc2fe4539d73d5bb232e8665f148844ae1d6e7dd89a58045107029cac",
+          "raw_exr_bytes": 21367418,
+          "render_log_sha256": "0a6ee4c288fe86df570f98ddc56e334870b83007176abf69cc1362e24461a806",
+          "build_report_sha256": "fe7bb90e8220a1772041e0db589fbdffa7c3083362c0d5c4b6ec6aaffb2b7891",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "imageFormatStr": "exr",
+            "imgOpt_exr_bitsPerChannel": 32,
+            "useFixedSampler": true,
+            "fixedSubdivs": 1,
+            "cmap_clampOutput": false,
+            "cam_autoExposure": false,
+            "globopt_ray_maxIntens_on": false
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "calibration": "generic_fill_orthographic_verified_by_bypass"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": null,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        },
+        "negative": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "43c8ae18ea6cf78efbddaaa906ec06f3f97810fd473b9bb8708cbc84e0526249",
+          "raw_exr_bytes": 2543778,
+          "render_log_sha256": "abd9810f57f8764f6d45e7fa0da632b246104529173b80447d977ad1651f3206",
+          "build_report_sha256": "73e46f85b1680370f4b10d5fbfbcf1c8bd37dd744917b883cb2a88ee9d6366cc",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "imageFormatStr": "exr",
+            "imgOpt_exr_bitsPerChannel": 32,
+            "useFixedSampler": true,
+            "fixedSubdivs": 1,
+            "cmap_clampOutput": false,
+            "cam_autoExposure": false,
+            "globopt_ray_maxIntens_on": false
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "calibration": "generic_fill_orthographic_verified_by_bypass"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": null,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        },
+        "hdr": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "991a7c747e1d866d9c156cbf44ea28979c73676739399cc20a160f55e4535286",
+          "raw_exr_bytes": 3515528,
+          "render_log_sha256": "5d714a7d5169edb60504c916d50123a95046e1edc3f5df3023245dcdaac93796",
+          "build_report_sha256": "0508b827a6b4927133d99323f83556ffb5eb8426f93dd80553b55748ad7fefbe",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "imageFormatStr": "exr",
+            "imgOpt_exr_bitsPerChannel": 32,
+            "useFixedSampler": true,
+            "fixedSubdivs": 1,
+            "cmap_clampOutput": false,
+            "cam_autoExposure": false,
+            "globopt_ray_maxIntens_on": false
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "calibration": "generic_fill_orthographic_verified_by_bypass"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": null,
+            "license_valid": null,
+            "license_type": null,
+            "is_ncr_license": null,
+            "guard_passed": null
+          }
+        }
+      },
+      "license": {
+        "native_guard_attribute": "abortOnLicenseFail",
+        "abortOnLicenseFail": null,
+        "native_guard_attribute_present": false,
+        "license_checks_disabled": false,
+        "render_log_markers_clean": true,
+        "scope": "vraySettings exposed no abortOnLicenseFail attribute in the inspected build readback; real Render.exe batch renders completed and logs had no watermark/authorization/license-checkout/abort markers; no checks were disabled"
+      }
+    },
+    "renderman": {
+      "plugin": {
+        "requested_name": "RenderMan_for_Maya.py",
+        "version": "28.0 @ 2437931",
+        "loaded": true,
+        "load_via": "name"
+      },
+      "runs": {
+        "holdout400": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            2400,
+            1600
+          ],
+          "expected_atlas_resolution": [
+            2400,
+            1600
+          ],
+          "raw_exr_sha256": "44cf91244dd91f3737fe0b9c057e4c494c7464d1c2272709a24684e4acf5c89a",
+          "raw_exr_bytes": 23346388,
+          "render_log_sha256": "e8a20d8eb255370350bc99892edd97ed6ddd6c2208a6c94882e9bc647290096c",
+          "build_report_sha256": "a40a95b84c6bf60309fcac70da6086f013a30255c5655d2452decd27652932ff",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "rmanGlobals.renderVariant": "ris",
+            "rmanGlobals.hider_maxSamples": 1,
+            "rmanGlobals.hider_minSamples": 1,
+            "rmanGlobals.ri_pixelVariance": 0.0,
+            "rmanGlobals.ocioConfig": 0,
+            "compression": "zip",
+            "exrpixeltype": "float",
+            "d_openexr.compression": "zip"
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "filmFit_after": 1,
+              "horizontalFilmAperture": 1.4173200000000001,
+              "orthographicWidth_applied": 17.00784,
+              "render_man_screenwindow_width": 24.0,
+              "calibration": "horizontal_film_fit_aperture_scaled"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": null,
+            "license_valid": true,
+            "license_type": "non-commercial",
+            "is_ncr_license": true,
+            "guard_passed": true
+          }
+        },
+        "negative": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "44bad60706c8d6b5492aa797fc81cb8a3941270a424a18decbf977401d543a89",
+          "raw_exr_bytes": 2895958,
+          "render_log_sha256": "32b9923e3451d85fda2431afeccd8d113b1afa5ba886d7b1ea1df3134274c5e2",
+          "build_report_sha256": "1e303622687d3701afaf890514282bb8d2e44991586bf2b16dff79f9629c363b",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "rmanGlobals.renderVariant": "ris",
+            "rmanGlobals.hider_maxSamples": 1,
+            "rmanGlobals.hider_minSamples": 1,
+            "rmanGlobals.ri_pixelVariance": 0.0,
+            "rmanGlobals.ocioConfig": 0,
+            "compression": "zip",
+            "exrpixeltype": "float",
+            "d_openexr.compression": "zip"
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "filmFit_after": 1,
+              "horizontalFilmAperture": 1.4173200000000001,
+              "orthographicWidth_applied": 17.00784,
+              "render_man_screenwindow_width": 24.0,
+              "calibration": "horizontal_film_fit_aperture_scaled"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": null,
+            "license_valid": true,
+            "license_type": "non-commercial",
+            "is_ncr_license": true,
+            "guard_passed": true
+          }
+        },
+        "hdr": {
+          "scene_build_status": "built",
+          "render_status": "completed",
+          "maya_version_target": "2027",
+          "maya_version_actual": "2027",
+          "maya_version_verified": true,
+          "render_log_markers": {
+            "watermark": false,
+            "failed_authorization": false,
+            "license_checkout_failure": false,
+            "aborting_render": false
+          },
+          "raw_render_resolution": [
+            960,
+            640
+          ],
+          "expected_atlas_resolution": [
+            960,
+            640
+          ],
+          "raw_exr_sha256": "e7a8e9daa6fce4ccfb025deb1fafe77e28735243d301d085dd8df3d078a3302e",
+          "raw_exr_bytes": 2756012,
+          "render_log_sha256": "87d55d7a8b0c5155d573d3afd52f8fce2bda680229308736c5d426d9a7669085",
+          "build_report_sha256": "b8efe13c7c2bedcac847501620e44ad438a805fda77c68a83afc1b70029411cd",
+          "color_management": {
+            "cm_enabled": true,
+            "rendering_space": "ACEScg",
+            "file_color_space": "ACEScg",
+            "ignore_color_space_file_rules": true,
+            "display_transform_applied_to_output": false
+          },
+          "engine_settings": {
+            "rmanGlobals.renderVariant": "ris",
+            "rmanGlobals.hider_maxSamples": 1,
+            "rmanGlobals.hider_minSamples": 1,
+            "rmanGlobals.ri_pixelVariance": 0.0,
+            "rmanGlobals.ocioConfig": 0,
+            "compression": "zip",
+            "exrpixeltype": "float",
+            "d_openexr.compression": "zip"
+          },
+          "camera_calibration": [
+            {
+              "camera": "cc_orthoShape1",
+              "renderable": true,
+              "orthographicWidth_logical": 24.0,
+              "filmFit_before": 0,
+              "filmFit_after": 1,
+              "horizontalFilmAperture": 1.4173200000000001,
+              "orthographicWidth_applied": 17.00784,
+              "render_man_screenwindow_width": 24.0,
+              "calibration": "horizontal_film_fit_aperture_scaled"
+            }
+          ],
+          "license_guard_readback": {
+            "abortOnLicenseFail": null,
+            "license_valid": true,
+            "license_type": "non-commercial",
+            "is_ncr_license": true,
+            "guard_passed": true
+          }
+        }
+      },
+      "license": {
+        "native_guard_attribute": "abortOnLicenseFail",
+        "abortOnLicenseFail": null,
+        "native_guard_attribute_present": false,
+        "license_valid": true,
+        "license_type": "non-commercial",
+        "is_ncr_license": true,
+        "is_floating_license": false,
+        "can_connect": true,
+        "rman_version": "28.0",
+        "license_checks_disabled": false,
+        "render_log_markers_clean": true,
+        "scope": "local synthetic non-commercial research renders under a valid RfM NCR node-locked license; no commercial use or license bypass; license file contents not read or stored"
+      }
+    }
+  },
+  "camera_calibration_summary": {
+    "arnold": {
+      "holdout400": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "orthographicWidth_after": 24.0,
+          "calibration": "horizontal_film_fit"
+        }
+      ],
+      "negative": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "orthographicWidth_after": 24.0,
+          "calibration": "horizontal_film_fit"
+        }
+      ],
+      "hdr": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "orthographicWidth_after": 24.0,
+          "calibration": "horizontal_film_fit"
+        }
+      ]
+    },
+    "redshift": {
+      "holdout400": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "orthographicWidth_applied": 24.0,
+          "redshift_ortho_height_expected": 16.0,
+          "expected_screen_width": 24.0,
+          "calibration": "horizontal_width_landscape",
+          "resolution": [
+            2400.0,
+            1600.0
+          ]
+        }
+      ],
+      "negative": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "orthographicWidth_applied": 24.0,
+          "redshift_ortho_height_expected": 16.0,
+          "expected_screen_width": 24.0,
+          "calibration": "horizontal_width_landscape",
+          "resolution": [
+            960.0,
+            640.0
+          ]
+        }
+      ],
+      "hdr": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "orthographicWidth_applied": 24.0,
+          "redshift_ortho_height_expected": 16.0,
+          "expected_screen_width": 24.0,
+          "calibration": "horizontal_width_landscape",
+          "resolution": [
+            960.0,
+            640.0
+          ]
+        }
+      ]
+    },
+    "vray": {
+      "holdout400": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "calibration": "generic_fill_orthographic_verified_by_bypass"
+        }
+      ],
+      "negative": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "calibration": "generic_fill_orthographic_verified_by_bypass"
+        }
+      ],
+      "hdr": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "calibration": "generic_fill_orthographic_verified_by_bypass"
+        }
+      ]
+    },
+    "renderman": {
+      "holdout400": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "orthographicWidth_applied": 17.00784,
+          "render_man_screenwindow_width": 24.0,
+          "calibration": "horizontal_film_fit_aperture_scaled"
+        }
+      ],
+      "negative": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "orthographicWidth_applied": 17.00784,
+          "render_man_screenwindow_width": 24.0,
+          "calibration": "horizontal_film_fit_aperture_scaled"
+        }
+      ],
+      "hdr": [
+        {
+          "camera": "cc_orthoShape1",
+          "renderable": true,
+          "orthographicWidth_logical": 24.0,
+          "filmFit_before": 0,
+          "filmFit_after": 1,
+          "horizontalFilmAperture": 1.4173200000000001,
+          "orthographicWidth_applied": 17.00784,
+          "render_man_screenwindow_width": 24.0,
+          "calibration": "horizontal_film_fit_aperture_scaled"
+        }
+      ]
+    }
+  },
+  "license_summary": {
+    "arnold": {
+      "native_guard_attribute": "abortOnLicenseFail",
+      "abortOnLicenseFail": true,
+      "license_checks_disabled": false,
+      "render_log_markers_clean": true,
+      "scope": "local batch render; abortOnLicenseFail read back true"
+    },
+    "redshift": {
+      "native_guard_attribute": "abortOnLicenseFail",
+      "abortOnLicenseFail": true,
+      "license_checks_disabled": false,
+      "render_log_markers_clean": true,
+      "scope": "local batch render; abortOnLicenseFail read back true"
+    },
+    "vray": {
+      "native_guard_attribute": "abortOnLicenseFail",
+      "abortOnLicenseFail": null,
+      "native_guard_attribute_present": false,
+      "license_checks_disabled": false,
+      "render_log_markers_clean": true,
+      "scope": "vraySettings exposed no abortOnLicenseFail attribute in the inspected build readback; real Render.exe batch renders completed and logs had no watermark/authorization/license-checkout/abort markers; no checks were disabled"
+    },
+    "renderman": {
+      "native_guard_attribute": "abortOnLicenseFail",
+      "abortOnLicenseFail": null,
+      "native_guard_attribute_present": false,
+      "license_valid": true,
+      "license_type": "non-commercial",
+      "is_ncr_license": true,
+      "is_floating_license": false,
+      "can_connect": true,
+      "rman_version": "28.0",
+      "license_checks_disabled": false,
+      "render_log_markers_clean": true,
+      "scope": "local synthetic non-commercial research renders under a valid RfM NCR node-locked license; no commercial use or license bypass; license file contents not read or stored"
+    }
+  },
+  "all_render_log_markers_clean": true,
+  "non_finite_pixels": 0,
+  "finite_check_basis": "extractor rejects any NaN/Inf pixel in the rendered EXR and records per-cell finite/nan_count/inf_count; all compact cells are finite",
+  "recovery": [
+    {
+      "issue": "Redshift landscape-atlas orthographic camera mismatch: the earlier portrait-oriented calibration scaled the logical width by height/width, which zoomed the 3:2 holdout atlas and misaligned tiles; all three Redshift datasets in the discarded attempt showed large bypass errors and patch standard deviations",
+      "discarded_attempt": {
+        "renderer": "redshift",
+        "reason": "camera calibration mismatch; not used in any score",
+        "observed_controls": [
+          {
+            "dataset": "holdout400",
+            "renderer": "redshift",
+            "bypass_vs_palette_max_abs_error": 1.1508512468239978,
+            "bypass_repeat_max_abs_error": 1.9410177352838218,
+            "neutral_vs_bypass_max_abs_error": 1.2384188913274556,
+            "max_std": 1.1060787598980326,
+            "used_for_scoring": false
+          },
+          {
+            "dataset": "negative",
+            "renderer": "redshift",
+            "bypass_vs_palette_max_abs_error": 1.6980654006558855,
+            "bypass_repeat_max_abs_error": 1.384841322666034,
+            "neutral_vs_bypass_max_abs_error": 1.0405820310115814,
+            "max_std": 0.986131454387655,
+            "used_for_scoring": false
+          },
+          {
+            "dataset": "hdr",
+            "renderer": "redshift",
+            "bypass_vs_palette_max_abs_error": 9.482151855679163,
+            "bypass_repeat_max_abs_error": 10.395553731825203,
+            "neutral_vs_bypass_max_abs_error": 8.815195372328162,
+            "max_std": 17.27055357146563,
+            "used_for_scoring": false
+          }
+        ]
+      },
+      "resolution": "orientation-aware Redshift orthographic calibration now keeps logical width for landscape/square atlases and scales only for portrait atlases; the complete 12-pair run was repeated from fresh scenes and all final controls pass",
+      "resolved": true,
+      "format_rerun_of_all_renderers": true
+    }
+  ],
+  "remaining_render_gaps": [],
+  "scope_note": "These are synthetic chart renders; native negative-input/HSV clamp semantics can appear in stress palette outputs and are real shader behavior, not render setup gaps"
+}

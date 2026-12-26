@@ -1,0 +1,75 @@
+{
+  "schema": "maya_cc_renderer_spec_v1",
+  "id": "renderman",
+  "display_name": "RenderMan",
+  "capabilities": {
+    "render": true,
+    "predict": true,
+    "replay": false,
+    "evidence": false
+  },
+  "plugin": "RenderMan_for_Maya.py",
+  "cc_node": "PxrColorCorrect",
+  "material_node": "PxrConstant",
+  "cc_input": "inputRGB",
+  "cc_output": "resultRGB",
+  "material_input": "emitColor",
+  "material_output": "outColor",
+  "mode_priority": [],
+  "neutral": {
+    "inputMask": 1.0,
+    "invertMask": false,
+    "mixMask": 1.0,
+    "inputMin": [0.0, 0.0, 0.0],
+    "inputMax": [1.0, 1.0, 1.0],
+    "gamma": [1.0, 1.0, 1.0],
+    "contrast": [0.0, 0.0, 0.0],
+    "contrastPivot": [0.5, 0.5, 0.5],
+    "rgbGain": [1.0, 1.0, 1.0],
+    "hsv": [0.0, 1.0, 1.0],
+    "exposure": 0.0,
+    "outputMin": [0.0, 0.0, 0.0],
+    "outputMax": [1.0, 1.0, 1.0],
+    "clampOutput": false,
+    "clampMin": [0.0, 0.0, 0.0],
+    "clampMax": [1.0, 1.0, 1.0]
+  },
+  "probe": {
+    "hsv": [0.0, 0.7, 1.0],
+    "exposure": 1.0
+  },
+  "matched_semantics": "hsv=[0.0, 0.7, 1.0] (saturation multiplier 0.7) and exposure=1.0 (+1 stop = 2x linear gain = L2); plain PxrColorCorrect, no compensation nodes",
+  "experiment": {
+    "cases": [
+      {
+        "id": "bypass",
+        "kind": "bypass",
+        "role": "control",
+        "note": "bypass control: file.outColor -> material input; no CC node"
+      },
+      {
+        "id": "neutral",
+        "kind": "neutral",
+        "role": "control",
+        "note": "neutral control: native CC node with identity parameters"
+      },
+      {
+        "id": "sat_0p7_level_2",
+        "kind": "probe",
+        "role": "probe",
+        "note": "matched S=.7 L2 plain probe: native CC node; no helper nodes"
+      }
+    ]
+  },
+  "cases_file": "data/render/cases_renderman.json",
+  "alpha": {
+    "supported": false
+  },
+  "model": {
+    "module": "cc_lab.models.renderman",
+    "function": "predict"
+  },
+  "adapter": {
+    "module": "cc_lab.render.adapters.renderman"
+  }
+}

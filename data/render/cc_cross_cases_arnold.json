@@ -1,0 +1,516 @@
+[
+  {
+    "id": "bypass",
+    "bypass": true
+  },
+  {
+    "id": "neutral",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0,
+      "saturation": 1.0,
+      "hueShift": 0.0,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "add": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "src_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.8,
+      "saturation": 0.65,
+      "hueShift": 0.08,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.3,
+        1.3,
+        1.3
+      ],
+      "add": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "src_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0,
+      "saturation": 0.7,
+      "hueShift": 0.12,
+      "contrast": 1.35,
+      "contrastPivot": 0.35,
+      "exposure": 0.0,
+      "multiply": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "add": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "src_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.4,
+      "saturation": 0.58,
+      "hueShift": 0.14,
+      "contrast": 1.5,
+      "contrastPivot": 0.32,
+      "exposure": 0.5,
+      "multiply": [
+        1.35,
+        1.35,
+        1.35
+      ],
+      "add": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_redshift_to_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.8,
+      "saturation": 0.65,
+      "hueShift": 0.07999999999999996,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.3,
+        1.3,
+        1.3
+      ],
+      "add": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_redshift_to_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.8002375031366893,
+      "saturation": 0.6500549350146512,
+      "hueShift": 0.07999999999999996,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.3,
+        1.3,
+        1.3
+      ],
+      "add": [
+        2.7467507325585946e-05,
+        2.7467507325585946e-05,
+        2.7467507325585946e-05
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_redshift_to_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.5,
+      "saturation": 0.68,
+      "hueShift": 0.05555555555555558,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.35,
+        1.35,
+        1.35
+      ],
+      "add": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_redshift_to_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.535110354644978,
+      "saturation": 0.6705289060733434,
+      "hueShift": 0.053918862103573176,
+      "contrast": 0.8728416981098072,
+      "contrastPivot": 0.40084399342211263,
+      "exposure": 0.0,
+      "multiply": [
+        1.794703281751235,
+        1.794703281751235,
+        1.794703281751235
+      ],
+      "add": [
+        -0.21150362170470632,
+        -0.21150362170470632,
+        -0.21150362170470632
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_redshift_to_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.35,
+      "saturation": 1.35,
+      "hueShift": -0.08333333333333348,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.45,
+        1.45,
+        1.45
+      ],
+      "add": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_redshift_to_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.2824784272311085,
+      "saturation": 1.4230891774513825,
+      "hueShift": -0.08333333333333348,
+      "contrast": 1.0011827525989532,
+      "contrastPivot": 0.180204995316095,
+      "exposure": 0.0,
+      "multiply": [
+        1.45,
+        1.45,
+        1.45
+      ],
+      "add": [
+        0.0006063699774322267,
+        0.0006063699774322267,
+        0.0006063699774322267
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_vray_to_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0,
+      "saturation": 1.0,
+      "hueShift": 0.07999999999999996,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.0,
+      "multiply": [
+        1.3,
+        1.3,
+        1.3
+      ],
+      "add": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_vray_to_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0141987502813172,
+      "saturation": 0.8245788314642163,
+      "hueShift": 0.07858195621822223,
+      "contrast": 1.732359264816402,
+      "contrastPivot": 0.067898317851561,
+      "exposure": 0.0,
+      "multiply": [
+        0.699043338780244,
+        0.699043338780244,
+        0.699043338780244
+      ],
+      "add": [
+        0.0662831162539034,
+        0.0662831162539034,
+        0.0662831162539034
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_vray_to_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0,
+      "saturation": 1.0,
+      "hueShift": 0.08333333333333337,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.5,
+      "multiply": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "add": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_vray_to_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 0.8432906382230384,
+      "saturation": 0.8416773673199732,
+      "hueShift": 0.08000036704042066,
+      "contrast": 1.50904547031559,
+      "contrastPivot": 0.05234524269530826,
+      "exposure": 0.0,
+      "multiply": [
+        1.1012140789708065,
+        1.1012140789708065,
+        1.1012140789708065
+      ],
+      "add": [
+        0.035539056168003756,
+        0.035539056168003756,
+        0.035539056168003756
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_vray_to_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0,
+      "saturation": 1.0,
+      "hueShift": 0.05555555555555558,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.6,
+      "multiply": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "add": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_vray_to_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 0.6885365354052969,
+      "saturation": 0.8477364132497857,
+      "hueShift": 0.05576421247466367,
+      "contrast": 1.146908739599246,
+      "contrastPivot": 0.4403170048688611,
+      "exposure": 0.0,
+      "multiply": [
+        1.5932762489613954,
+        1.5932762489613954,
+        1.5932762489613954
+      ],
+      "add": [
+        0.29364575689765404,
+        0.29364575689765404,
+        0.29364575689765404
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_renderman_to_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.8,
+      "saturation": 0.65,
+      "hueShift": 0.07999999999999996,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.5,
+      "multiply": [
+        1.3,
+        1.3,
+        1.3
+      ],
+      "add": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_renderman_to_arnold_multistage_chain",
+    "attrs": {
+      "invert": false,
+      "gamma": 2.7083748729783506,
+      "saturation": 0.7302962604064435,
+      "hueShift": 0.0804743983270087,
+      "contrast": 1.251586407584711,
+      "contrastPivot": 0.4970644067774487,
+      "exposure": 0.0,
+      "multiply": [
+        1.1898388152524075,
+        1.1898388152524075,
+        1.1898388152524075
+      ],
+      "add": [
+        0.19736476651421211,
+        0.19736476651421211,
+        0.19736476651421211
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_renderman_to_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.5,
+      "saturation": 0.68,
+      "hueShift": 0.12,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.25,
+      "multiply": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "add": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_renderman_to_arnold_order_conflict",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.0699299362281884,
+      "saturation": 1.3444003768664228,
+      "hueShift": 0.11533353295047082,
+      "contrast": 1.3435118412440517,
+      "contrastPivot": 0.49151749341696743,
+      "exposure": 0.0,
+      "multiply": [
+        0.8355735294962695,
+        0.8355735294962695,
+        0.8355735294962695
+      ],
+      "add": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "base_renderman_to_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 1.6,
+      "saturation": 0.55,
+      "hueShift": 0.07000000000000006,
+      "contrast": 1.0,
+      "contrastPivot": 0.18,
+      "exposure": 0.6,
+      "multiply": [
+        1.4,
+        1.4,
+        1.4
+      ],
+      "add": [
+        0.07,
+        0.07,
+        0.07
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "fit_renderman_to_arnold_approximate_compensation",
+    "attrs": {
+      "invert": false,
+      "gamma": 2.2002674476082724,
+      "saturation": 0.6622086751012076,
+      "hueShift": 0.0746821065311592,
+      "contrast": 1.1953514775595337,
+      "contrastPivot": 0.23103435774521539,
+      "exposure": 0.0,
+      "multiply": [
+        1.3251349123224998,
+        1.3251349123224998,
+        1.3251349123224998
+      ],
+      "add": [
+        0.22419669464256584,
+        0.22419669464256584,
+        0.22419669464256584
+      ],
+      "mask": 1.0
+    }
+  },
+  {
+    "id": "bypass_repeat",
+    "bypass": true
+  }
+]

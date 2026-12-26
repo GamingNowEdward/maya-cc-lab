@@ -1,0 +1,43 @@
+{
+  "schema": "synthetic_cc24_v1",
+  "name": "renderman_alpha_probe_24",
+  "description": "Deterministic 6x4 RGBA ACEScg patch grid with constant non-zero RGB and varying file alpha values, used to probe whether RenderMan for Maya file alpha reaches PxrColorCorrect or PxrConstant in the standard color-correct experiment path.",
+  "cols": 6,
+  "rows": 4,
+  "center_fraction": 0.4,
+  "patch_px": 40,
+  "color_space": "ACEScg",
+  "channels": "RGBA",
+  "colors": [
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1],
+    [0.4, 0.25, 0.1]
+  ],
+  "alphas": [
+    0.0, 0.05, 0.1, 0.2, 0.25, 0.5,
+    0.75, 1.0, 0.0, 0.05, 0.1, 0.2,
+    0.25, 0.5, 0.75, 1.0, 0.33, 0.66,
+    0.9, 0.0, 0.25, 0.5, 0.75, 1.0
+  ]
+}

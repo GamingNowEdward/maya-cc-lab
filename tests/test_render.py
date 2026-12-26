@@ -103,6 +103,7 @@ class DryRunTests(unittest.TestCase):
                          ["xsiMode", "updatedMode"]),
             "vray": ("VRayColorCorrection", "VRayLightMtl",
                      ["lightness_mode", "adv_exposure_mode"]),
+            "renderman": ("PxrColorCorrect", "PxrConstant", []),
         }
         for renderer, (cc_node, material, modes) in expected_nodes.items():
             entry = by_renderer[renderer]
@@ -129,12 +130,13 @@ class DryRunTests(unittest.TestCase):
         self.assertIn("Render Sequence", " ".join(plan["instructions"]))
         self.assertIn("abortOnLicenseFail", " ".join(plan["instructions"]))
 
-    def test_default_human_demonstrates_three_nodes_and_controls(self):
+    def test_default_human_demonstrates_nodes_and_controls(self):
         proc = _run_cli([])
         self.assertEqual(proc.returncode, 0, proc.stderr)
         for text in ("DRY RUN (default)", "aiColorCorrect", "aiFlat",
                      "RedshiftColorCorrection", "RedshiftMaterial",
                      "VRayColorCorrection", "VRayLightMtl",
+                     "PxrColorCorrect", "PxrConstant",
                      "sat_0p7_level_2", "bypass", "neutral",
                      "xsiMode, updatedMode", "lightness_mode, adv_exposure_mode",
                      "S=.7 L2", "Render Sequence"):
@@ -188,13 +190,15 @@ class CaseAndLayoutTests(unittest.TestCase):
             neutral = cases[1]["attrs"]
             probe = cases[2]["attrs"]
             self.assertNotIn("bypass", cases[1])
-            self.assertIn("saturation", neutral)
-            self.assertIn("saturation", probe)
             if renderer == "arnold":
+                self.assertIn("saturation", neutral)
+                self.assertIn("saturation", probe)
                 self.assertIn("exposure", neutral)
                 self.assertEqual(probe, {"saturation": 0.7, "exposure": 1.0})
                 self.assertEqual(spec["mode_priority"], ())
             elif renderer == "redshift":
+                self.assertIn("saturation", neutral)
+                self.assertIn("saturation", probe)
                 self.assertEqual(neutral["level"], 1.0)
                 self.assertEqual(neutral["updatedMode"], True)
                 self.assertEqual(probe["level"], 2.0)
@@ -205,7 +209,9 @@ class CaseAndLayoutTests(unittest.TestCase):
                 self.assertEqual(ordered_names[:2], ["xsiMode", "updatedMode"])
                 self.assertEqual(set(ordered_names[2:]), set(
                     ["level", "gamma", "contrast", "saturation", "hue"]))
-            else:
+            elif renderer == "vray":
+                self.assertIn("saturation", neutral)
+                self.assertIn("saturation", probe)
                 self.assertEqual(neutral["adv_brightness"], 1.0)
                 self.assertEqual(neutral["saturation"], 0.0)
                 self.assertEqual(probe["adv_brightness"], 2.0)
@@ -217,9 +223,22 @@ class CaseAndLayoutTests(unittest.TestCase):
                                  ["lightness_mode", "adv_exposure_mode"])
                 self.assertEqual(set(ordered_names[2:]),
                                  {"adv_brightness", "saturation"})
+            else:
+                self.assertEqual(neutral["hsv"], [0.0, 1.0, 1.0])
+                self.assertEqual(neutral["gamma"], [1.0, 1.0, 1.0])
+                self.assertEqual(neutral["contrast"], [0.0, 0.0, 0.0])
+                self.assertEqual(neutral["inputMask"], 1.0)
+                self.assertEqual(neutral["mixMask"], 1.0)
+                self.assertEqual(probe, {"hsv": [0.0, 0.7, 1.0], "exposure": 1.0})
+                self.assertEqual(spec["mode_priority"], ())
+                reversed_attrs = dict(reversed(list(probe.items())))
+                ordered_names = [name for name, _ in specs.ordered_attrs(
+                    "renderman", reversed_attrs)]
+                self.assertEqual(ordered_names, ["exposure", "hsv"])
             self.assertIn(spec["cc_node"], ("aiColorCorrect",
                                             "RedshiftColorCorrection",
-                                            "VRayColorCorrection"))
+                                            "VRayColorCorrection",
+                                            "PxrColorCorrect"))
 
     def test_validate_cases_rejects_invalid_data(self):
         good = [{"id": "bypass", "bypass": True}]
@@ -548,9 +567,10 @@ class MayaBuildOfflineTests(unittest.TestCase):
             for path in sorted(adapter_dir.glob("*.py")))
         self.assertEqual({spec["cc_node"] for spec in specs.RENDERER_SPECS.values()},
                          {"aiColorCorrect", "RedshiftColorCorrection",
-                          "VRayColorCorrection"})
+                          "VRayColorCorrection", "PxrColorCorrect"})
         self.assertEqual({spec["material_node"] for spec in specs.RENDERER_SPECS.values()},
-                         {"aiFlat", "RedshiftMaterial", "VRayLightMtl"})
+                         {"aiFlat", "RedshiftMaterial", "VRayLightMtl",
+                          "PxrConstant"})
         for node in ("file", "place2dTexture"):
             self.assertIn(node, source)
         # Renderer-specific node type names live in config JSON, not in generic builder/adapter code.

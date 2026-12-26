@@ -1,0 +1,15 @@
+[
+  {"id": "bypass", "bypass": true},
+  {
+    "id": "neutral",
+    "attrs": {
+      "xsiMode": false, "updatedMode": true, "level": 1.0, "gamma": 1.0,
+      "contrast": 0.5, "saturation": 1.0, "hue": 0.0
+    }
+  },
+  {"id": "gain", "attrs": {"xsiMode": false, "updatedMode": true, "level": 1.5}},
+  {"id": "gamma", "attrs": {"xsiMode": false, "updatedMode": true, "gamma": 2.0}},
+  {"id": "contrast_probe", "attrs": {"xsiMode": false, "updatedMode": true, "contrast": 0.7}},
+  {"id": "saturation", "attrs": {"xsiMode": false, "updatedMode": true, "saturation": 0.5}},
+  {"id": "hue", "attrs": {"xsiMode": false, "updatedMode": true, "hue": 36.0}}
+]
